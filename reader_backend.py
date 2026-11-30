@@ -51,6 +51,31 @@ def page_data(index, doc_id, number, ids=(), query=''):
             selected=[b for b in blocks if words.intersection(tokens(b['text']))]
     if requested or not boxes:
         boxes=[r for b in selected for r in b['rects']]
+    selected_ids={b['id'] for b in selected}
+    french=index.docs[doc_id].get('language','en').startswith('fr')
+    figures=[f for f in index.pdf_figures.get(doc_id,{}).values() if f['page']==number]
+    captions={f['target_id'] for f in figures}
+    for figure in figures:
+        box=figure['bbox']
+        members={figure['target_id']}
+        description=figure['caption']
+        if figure['crop']!='page':
+            for block in blocks:
+                if block['id'] not in captions and block['rects'] and all(box['x']<=r['x'] and box['y']<=r['y']
+                        and r['x']+r['w']<=box['x']+box['w']
+                        and r['y']+r['h']<=box['y']+box['h'] for r in block['rects']):
+                    members.add(block['id'])
+            prefix=''
+            if figure['alt_source']=='ai':
+                prefix='Description générée par IA. ' if french else 'AI-generated description. '
+            description=f"Figure {figure['number']}. {prefix}"+figure['alt_fr' if french else 'alt_en']
+        first=next(i for i,b in enumerate(blocks) if b['id'] in members)
+        caption=next(b for b in blocks if b['id']==figure['target_id'])
+        replacement={**caption,'text':description,'rects':[box] if figure['crop']!='page' else caption['rects']}
+        blocks=blocks[:first]+[replacement]+[b for b in blocks[first:] if b['id'] not in members]
+        if selected_ids.intersection(members):
+            selected_ids.add(caption['id'])
+    selected=[b for b in blocks if b['id'] in selected_ids]
     with PDF_LOCK,fitz.open(index.docs[doc_id]['path']) as pdf:
         size=pdf[number-1].rect
         width,height=size.width,size.height

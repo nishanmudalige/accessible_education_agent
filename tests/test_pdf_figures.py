@@ -143,3 +143,18 @@ def test_embedded_math_font_and_exponents():
         )
         assert "S_(0)10^(αt)" in text(65)
         assert "∑" in text(101) and "�" not in text(101)
+
+
+def test_reader_replaces_figure_ticks_in_page_and_highlight_reading_order():
+    from app import library
+    from reader_backend import page_data
+
+    index = library()
+    doc = "openintro-statistics-4e"
+    figure = index.pdf_figures[doc]["2.7"]
+    page = page_data(index, doc, 46, ids=["p4", figure["target_id"]])
+    spoken = "Figure 2.7. AI-generated description. " + figure["alt_en"]
+    ids = [b["id"] for b in page["blocks"]]
+    assert ids[ids.index("p3")+1:ids.index("p23")] == [figure["target_id"]]
+    assert page["text"].count(spoken) == 1
+    assert page["passage_texts"] == [spoken]
