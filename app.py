@@ -58,6 +58,8 @@ def answer_figures(selected, evidence, lang="en-CA"):
                             alt_source=image['alt_source'],key=key,url=reader_url(target)+'&'+urlencode({'figure':image['number']}))
             elif passage.get('format')=='html' and re.fullmatch(r'/book-assets/'+re.escape(passage['doc'])+'/'+ASSET_FILENAME,url):
                 figure=dict(local_url=url,alt=image['alt'],key=key,url=reader_url(passage))
+                if image.get('alt_source')=='ai':
+                    figure.update(alt_source='ai',alt=image['alt_fr' if lang=='fr-CA' else 'alt_en'])
             else:
                 continue
             seen.add(url)
@@ -320,7 +322,7 @@ def create_app(config=None, index_provider=None):
                 search_plan={'intent':local_intent(question),'related':None,'language':'en-CA','query_en':question,'query_fr':''}
             else:
                 with stage('plan'):
-                    search_plan=ai.plan(question,language,docs,history)
+                    search_plan=ai.plan(question,'auto',docs,history)
             intent=search_plan.get('intent','lookup')
             generating=intent=='generate'
             lang=language if language!='auto' else search_plan['language']
@@ -328,12 +330,13 @@ def create_app(config=None, index_provider=None):
                 if app.config['BENCHMARK_PLAN_QUALITY']:
                     plan_quality(search_plan, [], plan_skipped=False)
                 return outside(lang)
-            query=question if skip_plan else question+' '+search_plan['query_en']+' '+search_plan['query_fr']
-            if re.search(r'confidence interval|intervalle de confiance', query, re.I) and re.search(
-                    r'\b(mean|meaning|interpret|interpréter|signifie)\b', question, re.I):
-                query+=' confident many samples intervals contain parameter repeated sampling coverage'
+            queries={'en':search_plan['query_en'],'fr':search_plan.get('query_fr','')}
+            if re.search(r'confidence interval|intervalle de confiance',question+' '+queries['en'],re.I) and re.search(
+                    r'\b(mean|meaning|interpret|interpréter|signifie)\b',question,re.I):
+                queries['en']+=' confident many samples intervals contain parameter repeated sampling coverage'
+            question_language=search_plan['language'][:2]
             with stage('retrieve'):
-                hits=get_library().search(query,doc_id,10)
+                hits=get_library().search(question,doc_id,10,queries,question_language)
             # Explicit page requests are bound to a single chosen document, not guessed across books.
             top_score=hits[0]['score'] if hits else 0.0
             explicit_page=False

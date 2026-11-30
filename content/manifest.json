@@ -97,6 +97,30 @@
           "eye_open": " [œil] "
         }
       }
+    },
+    {
+      "id": "methodes-quantitatives",
+      "file": "methodes-quantitatives/book.json",
+      "title": "Méthodes quantitatives en sciences sociales : un grand bol d’R (2e édition, 2024)",
+      "authors": "Philippe Apparicio et Jérémy Gelb",
+      "format": "html",
+      "language": "fr-CA",
+      "subject": "Statistiques descriptives, dispersion, écart type, probabilités, visualisation, régressions, analyses factorielles et classification avec R",
+      "source_url": "https://serieboldr.com/MethodesQuantitatives/",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "id": "grammaire-ouverte",
+      "file": "grammaire-ouverte/book.json",
+      "title": "Grammaire ouverte (2022)",
+      "authors": "James Law",
+      "format": "html",
+      "language": "fr-CA",
+      "subject": "Grammaire française, noms, pronoms, déterminants, adjectifs, conjugaison, modes et temps, subjonctif, négation et interrogation",
+      "source_url": "https://ensign.edtechbooks.org/grammaire_ouverte",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
     }
   ]
 }
