@@ -53,6 +53,50 @@
       "source_url": "https://pressbooks.atlanticoer-relatlantique.ca/liberte1/",
       "license": "Canadian adaptation: CC BY-NC-SA 4.0; underlying Liberté: CC BY-NC-SA 3.0; except where otherwise noted",
       "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+    },
+    {
+      "id": "dionne-calcul-2023",
+      "file": "dionne-calcul-2023.pdf",
+      "title": "Calcul différentiel et intégral (PDF)",
+      "authors": "Benoit Dionne",
+      "language": "fr-CA",
+      "format": "pdf",
+      "license": "CC BY-NC-SA 4.0",
+      "source_url": "https://ruor.uottawa.ca/handle/10393/44594",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "subject": "Fonctions, suites et séries, limites, dérivées, intégrales, équations différentielles, vecteurs et calcul à plusieurs variables",
+      "exclude_search_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "pdf_glyph_labels": {
+        "FontAwesome": {
+          "_416": " [sciences de la vie] ",
+          "_481": " [administration] "
+        },
+        "FontAwesome2": {
+          "wrench": " [génie] "
+        },
+        "FontAwesome3": {
+          "eye_open": " [œil] "
+        }
+      }
     }
   ]
 }

@@ -56,3 +56,8 @@ Writing's original `image1.jpeg` and `image21.jpeg` return 404 and are absent fr
 ## Marked 18.2.1 and DOMPurify 3.4.18
 
 Client-side Markdown parsing and HTML sanitization use the official npm distributions, vendored locally. Marked is MIT licensed (`static/vendor/marked/LICENSE`); DOMPurify offers Apache-2.0 or MPL-2.0 (`static/vendor/dompurify/LICENSE`). See https://marked.js.org/ and https://github.com/cure53/DOMPurify . HTML is sanitized before insertion; MathJax additionally restricts TeX-created URLs and supplies assistive MathML.
+
+Calcul différentiel et intégral — © Benoit Dionne, Université d’Ottawa, 2023.
+https://ruor.uottawa.ca/handle/10393/44594
+CC BY-NC-SA 4.0, sauf indication contraire. https://creativecommons.org/licenses/by-nc-sa/4.0/
+Les figures reproduites sont des extraits du PDF.

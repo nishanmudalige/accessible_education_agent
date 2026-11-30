@@ -448,3 +448,9 @@ python benchmark/run.py --offline-only --book active-calculus-html --index-book 
 ```
 
 Runtime HTML parsing uses `beautifulsoup4` in `requirements.txt`. Markdown (Marked), HTML sanitization (DOMPurify), and accessible formula rendering (MathJax with assistive MathML and safe TeX) are vendored under `static/vendor`; Render needs no npm build. For JavaScript tests, install the locked development dependencies with `npm ci`, then run `npm run test:ui`. These Node dependencies are not used by the deployed application.
+
+### Importing figures from PDF textbooks
+
+Run `python scripts/import_pdf_figures.py <document-id>` from the project environment. The default manifest includes the production library and the Active Calculus benchmark PDF. Use `--manifest PATH` for another library. A PDF needs selectable numbered captions. Set the manifest entry’s `caption_regex` or pass `--caption-regex` with the dotted figure number in capture group 1.
+
+PNG crops, bilingual descriptions, a compressed page-text index, and a local `preview.html` are written to `content/<document-id>-figures/`. Open the preview from disk to review the crops. The reader serves individual PNGs. Normal imports send each new crop and its context to the vision model configured by `OPENAI_FIGURE_MODEL`. Use `--offline` to reuse cached descriptions and use captions for new figures without contacting OpenAI. Use `--refresh` to regenerate descriptions.

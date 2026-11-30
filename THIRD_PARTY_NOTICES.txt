@@ -27,3 +27,8 @@ AccessÉdu is an independent demonstration. It is not an OpenIntro product, offi
 Flask, OpenAI's Python SDK, Gunicorn, python-dotenv and PyMuPDF retain their own licenses. PyMuPDF is offered under AGPL and commercial terms; its obligations are separate from the textbook's Creative Commons license. Review the package licenses when redistributing or changing hosting arrangements. This delivery includes the app's editable source and deployment instructions. No new blanket license is imposed on third-party works, and this notice does not replace their license texts.
 
 The prior Kysely package was consulted as a functional reference. Its Finnish PDF, Anthropic-specific code, hockey/Finland modules, virtual environment, Git history and secrets are not part of this project.
+
+Calcul différentiel et intégral — © Benoit Dionne, Université d’Ottawa, 2023.
+https://ruor.uottawa.ca/handle/10393/44594
+CC BY-NC-SA 4.0, sauf indication contraire. https://creativecommons.org/licenses/by-nc-sa/4.0/
+Les figures reproduites sont des extraits du PDF.

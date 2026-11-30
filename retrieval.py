@@ -14,6 +14,10 @@ import time
 from timing import emit
 from html_books import load_html_book
 import fitz
+import gzip
+import hashlib
+from contextlib import ExitStack
+from pdf_figures import REFERENCE, blocks_for
 
 STOP = set('the a an and or of to in is are it this that how what why explain please book page le la les un une des de du et ou est sont en dans que qui comment pourquoi expliquer livre je me vous mon my for with from on au aux pour avec ce ces il elle'.split())
 GLOSSARY = {
@@ -58,6 +62,7 @@ class LibraryIndex:
     def __init__(self, manifest: Path, doc_id=None):
         self.root = manifest.parent.resolve()
         self.docs, self.pages, self.passages = {}, {}, []
+        self.pdf_figures = {}
         self.bags = []
         self.postings = defaultdict(list)
         entries = manifest_documents(manifest)
@@ -83,26 +88,47 @@ class LibraryIndex:
                     toc = [{'level': level, 'title': title, 'page': page} for level, title, page in pdf.get_toc() if 1 <= page <= len(pdf)]
                     self.docs[doc_id] = {**entry, 'path': path, 'page_count': len(pdf), 'toc': toc}
                     excluded = set(entry.get('exclude_search_pages', []))
-                    for number, page in enumerate(pdf, 1):
-                        blocks = []
-                        for block in page.get_text('dict', sort=True)['blocks']:
-                            if block['type'] != 0:
-                                continue
-                            lines = block.get('lines', [])
-                            text = normalize('\n'.join(''.join(s['text'] for s in line['spans']) for line in lines))
-                            if not text:
-                                continue
-                            # Preserve every textual block in the reader; tiny blocks stay out of ranking.
-                            rects = [{'x': l['bbox'][0]/page.rect.width*100,
-                                      'y': l['bbox'][1]/page.rect.height*100,
-                                      'w': (l['bbox'][2]-l['bbox'][0])/page.rect.width*100,
-                                      'h': (l['bbox'][3]-l['bbox'][1])/page.rect.height*100} for l in lines]
-                            record = {'id': f'p{len(blocks)}', 'doc': doc_id, 'page': number,
-                                      'text': text, 'rects': rects, 'label': page.get_label() or str(number)}
-                            blocks.append(record)
-                            if number not in excluded and len(text) >= 55:
-                                self.passages.append(record)
-                        self.pages[(doc_id, number)] = blocks
+                    directory=self.root/(doc_id+'-figures')
+                    index=directory/'figures.json'
+                    figures={}
+                    by_page=defaultdict(list)
+                    self.pdf_figures[doc_id]=figures
+                    for fig in json.loads(index.read_text()) if index.exists() else []:
+                        number=fig['number']
+                        name=fig['png']
+                        if not REFERENCE.fullmatch('Figure '+number) or name!='figure-'+number+'.png' or not (directory/name).is_file():
+                            continue
+                        figures[number]={**fig,'available':True,'alt':fig['alt_fr' if entry.get('language','').startswith('fr') else 'alt_en'],
+                                         'local_url':f'/pdf-figures/{doc_id}/{name}'}
+                        by_page[fig['page']].append(figures[number])
+                    cache=directory/'blocks.jsonl.gz'
+                    with ExitStack() as stack:
+                        stream=stack.enter_context(gzip.open(cache,'rt',encoding='utf-8')) if cache.exists() else None
+                        if stream and json.loads(next(stream))['sha256']!=hashlib.sha256(path.read_bytes()).hexdigest():
+                            stream=None
+                            figures.clear()
+                            by_page.clear()
+                        for number in range(1,len(pdf)+1):
+                            blocks=json.loads(next(stream)) if stream else blocks_for(pdf[number-1],doc_id,entry.get("pdf_glyph_labels"))
+                            for fig in by_page[number]:
+                                caption=next((r for r in blocks if r['text']==fig['caption'] or
+                                              (REFERENCE.match(r['text']) and REFERENCE.match(r['text'])[1]==fig['number'])),None)
+                                if caption is None:
+                                    caption=dict(id=f'p{len(blocks)}',doc=doc_id,page=number,text=fig['caption'],
+                                                 rects=[fig['bbox']],label=blocks[0]['label'] if blocks else str(number))
+                                    blocks.append(caption)
+                                fig['target_id']=caption['id']
+                                caption.setdefault('images',[]).append(fig)
+                            for record in blocks:
+                                images=record.get('images',[])[:]
+                                for n in dict.fromkeys(REFERENCE.findall(record['text'])):
+                                    if n in figures and figures[n] not in images:
+                                        images.append(figures[n])
+                                if images:
+                                    record.update(images=images,has_figure=True)
+                                if number not in excluded and (len(record['text'])>=55 or images):
+                                    self.passages.append(record)
+                            self.pages[doc_id,number]=blocks
             for passage in self.passages[first_passage:]:
                 bag = Counter(tokens(passage['text']))
                 i = len(self.bags)
