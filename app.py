@@ -1,4 +1,4 @@
-"""AccessÉdu — English / Canadian French accessibility demonstration."""
+"""English / Canadian French accessibility demonstration."""
 from collections import defaultdict, deque
 from functools import lru_cache
 from pathlib import Path
@@ -16,6 +16,7 @@ from dotenv import load_dotenv
 from flask import Flask, abort, jsonify, redirect, render_template, request, send_file, session, url_for
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 
+SITE_NAME = 'CAMIE'
 BASE = Path(__file__).resolve().parent
 load_dotenv(BASE / '.env', override=os.getenv('RENDER','').lower()!='true')
 import ai_service as ai  # Load model overrides after .env.
@@ -139,7 +140,7 @@ def create_app(config=None, index_provider=None):
 
     @app.context_processor
     def common():
-        return {'csrf_token':csrf()}
+        return {'csrf_token':csrf(),'site_name':SITE_NAME}
 
     @app.before_request
     def access_control():
