@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <g id="mark">
     <rect width="64" height="64" rx="15" fill="#D52B1E" style="fill:var(--logo-bg,#D52B1E)"/>
-    <path d="M44 19a18 18 0 1 0 0 26" fill="none" stroke="white" stroke-width="8" stroke-linecap="round" style="stroke:var(--logo-ink,white)"/>
-    <path d="M50 23l2 4 2-1-1 6 4-4v2l3-1-1 3 1 1-6 4 1 1-4-1v4h-2v-4l-4 1 1-1-6-4 1-1-1-3 3 1v-2l4 4-1-6 2 1z" fill="white" style="fill:var(--logo-leaf,white)"/>
+    <path d="M47.77 21.11a20 20 0 1 0 0 21.78" fill="none" stroke="white" stroke-width="7" style="stroke:var(--logo-ink,white)"/>
+    <path d="M48 23l2 4 2-1-1 6 3-3 0.5 2 2-0.5-1 3 1 0.5-5 3 0.5 1-3-0.5V41h-2v-3.5l-3 0.5 0.5-1-5-3 1-0.5-1-3 2 0.5 0.5-2 3 3-1-6 2 1z" fill="white" style="fill:var(--logo-leaf,white)"/>
   </g>
 </svg>
