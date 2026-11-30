@@ -1,0 +1,272 @@
+<main class="content" id="quarto-document-content"><div class="quarto-title">
+<h1 class="title">Méthodes quantitatives en sciences sociales : un grand bol d’R</h1>
+<p class="subtitle lead" data-evidence="true" id="paragraph-a65f6e44046742c4-1">Deuxième édition</p>
+</div>
+<div class="quarto-title-meta-author">
+<div class="quarto-title-meta-heading" data-evidence="true" id="paragraph-c832b1176bd480f8-1">Auteurs</div>
+<div class="quarto-title-meta-heading" data-evidence="true" id="paragraph-988676be74edaee6-1">Affiliations</div>
+<div class="quarto-title-meta-contents">
+<p class="author" data-evidence="true" id="paragraph-87da0cff2903fd27-1"><a href="https://www.usherbrooke.ca/recherche/fr/specialistes/details/philippe.apparicio">Philippe Apparicio</a> </p>
+</div>
+<div class="quarto-title-meta-contents">
+<p class="affiliation" data-evidence="true" id="paragraph-72df941988647cee-1">
+<a href="https://www.usherbrooke.ca/geomatique/">
+            Département de géomatique appliquée<br/>Université de Sherbrooke
+            </a>
+</p>
+</div>
+<div class="quarto-title-meta-contents">
+<p class="author" data-evidence="true" id="paragraph-c78fc9be917310e4-1"><a href="https://scholar.google.com/citations?user=oFofDScAAAAJ&amp;hl=fr">Jérémy Gelb</a> </p>
+</div>
+<div class="quarto-title-meta-contents">
+<p class="affiliation" data-evidence="true" id="paragraph-011f8a5d6f5c241c-1">
+<a href="https://www.artm.quebec/">
+            Autorité régionale de transport métropolitain
+            </a>
+</p>
+</div>
+</div>
+<div class="quarto-title-meta">
+<div>
+<div class="quarto-title-meta-heading" data-evidence="true" id="paragraph-dbfb83c3b23c8b62-1">Date de publication</div>
+<div class="quarto-title-meta-contents">
+<p class="date" data-evidence="true" id="paragraph-620fff792e8c9a1b-1">2024-07-08</p>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-b0e0657ed9fa0d3b-1"><img alt="La couverture illustrée de « Méthodes quantitatives en sciences sociales : un grand bol d’R » présente le titre au centre à droite et les noms des auteurs, Philippe Apparicio et Jérémy Gelb, en bas. D’un bol turquoise incliné marqué d’un R jaillit une éclaboussure orange en forme de croissant qui contient des nuages de points rouges traversés par des droites bleues, des barres colorées et des courbes ondulées ; un hexagone à facettes la surmonte. Aucun axe, aucune unité, aucun point ni aucune région ne porte de légende." class="quarto-cover-image img-fluid" loading="lazy" src="/book-assets/methodes-quantitatives/8c87472bdd19366c1fd198d7.png" title="Méthodes quantitatives en sciences sociales : un grand bol d’R"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<p data-evidence="true" id="paragraph-79df3423ee1bb1cb-1"><strong>Résumé :</strong> Ce livre vise à décrire une panoplie de méthodes quantitatives utilisées en sciences sociales avec le logiciel ouvert R. Il a d’ailleurs été écrit intégralement dans R avec Quarto. Le contenu est pensé pour être accessible à tous et toutes, même à ceux et celles n’ayant presque aucune base en statistique ou en programmation. Les personnes plus expérimentées y découvriront des sections sur des méthodes plus avancées comme les modèles à effets mixtes, les modèles multiniveaux, les modèles généralisés additifs ainsi que les méthodes factorielles et de classification. Ceux et celles souhaitant migrer progressivement d’un autre logiciel statistique vers R trouveront dans cet ouvrage les éléments pour une transition en douceur. La philosophie de ce livre est de donner toutes les clefs de compréhension et de mise en œuvre des méthodes abordées dans R. La présentation des méthodes est basée sur une approche compréhensive et intuitive plutôt que mathématique, sans pour autant que la rigueur statistique soit négligée. La première édition du livre était compilé avec le <em>package</em> bookdown; cette seconde édition est rédigée avec Quarto.</p>
+<p data-evidence="true" id="paragraph-c333f12f8d20e864-1"><strong>Remerciements :</strong> Ce manuel a été réalisé avec le soutien de la fabriqueREL. Fondée en 2019, la fabriqueREL est portée par divers établissements d’enseignement supérieur du Québec et agit en collaboration avec les services de soutien pédagogique et les bibliothèques. Son but est de faire des ressources éducatives libres (REL) le matériel privilégié en enseignement supérieur au Québec.</p>
+<p data-evidence="true" id="paragraph-e41150dcbce5937b-1"><strong>Maquette de la page couverture et identité graphique du livre :</strong> Andrés Henao Florez.</p>
+<p data-evidence="true" id="paragraph-e41504e3e0c26826-1"><strong>Mise en page :</strong> Philippe Apparicio et Marie-Hélène Gadbois Del Carpio.</p>
+<p data-evidence="true" id="paragraph-a656ad07813d8753-1"><strong>Révision linguistique :</strong> Denise Latreille.</p>
+<p data-evidence="true" id="paragraph-d71237ca62d9c6b5-1">© Philippe Apparicio et Jérémy Gelb.</p>
+<p data-evidence="true" id="paragraph-ff412a317cd6a6c1-1"><strong>Pour citer cet ouvrage :</strong> Apparicio P. et J. Gelb (2024). <em>Méthodes quantitatives en sciences sociales : un grand bol d’R</em>. Deuxième édition, Université de Sherbrooke, Département de géomatique appliquée. fabriqueREL. Licence CC BY-SA. <br/><br/></p>
+<div class="quarto-figure quarto-figure-left">
+<figure class="figure" data-evidence="true" id="paragraph-16e5dfabd0c5ecf1-1"><p><img alt="Un encadré rectangulaire aux coins arrondis présente un avis de licence, avec les symboles circulaires CC, BY et SA en haut à gauche et, à leur droite, le nom souligné de la licence Creative Commons Attribution – Partage dans les mêmes conditions 4.0 International. L’avis autorise le partage et l’adaptation, y compris à des fins commerciales, à condition de citer les auteurs originaux et de diffuser les œuvres modifiées sous la même licence. Sous l’encadré figurent le logo vert UdeS à côté du nom « Université de Sherbrooke » et le logo multicolore de fabrique REL avec la mention « Ressources éducatives libres » ; il n’y a ni axes, ni unités, ni points tracés." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/05188c4cc252095bda897470.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+</figure>
+</div>
+<section class="level1 unnumbered" id="préface"><h1 class="unnumbered">Préface</h1>
+<p data-evidence="true" id="paragraph-effe665c38ef4ec6-1">Ce livre vise à décrire une panoplie de méthodes quantitatives utilisées en sciences sociales avec le logiciel ouvert R. Il a d’ailleurs été écrit intégralement dans R avec <a href="https://quarto.org/">Quatro</a>. Le contenu est pensé pour être accessible à tous et toutes, même à ceux et celles n’ayant presque aucune base en statistique ou en programmation. Les personnes plus expérimentées y découvriront des sections sur des méthodes plus avancées comme les modèles à effets mixtes, les modèles multiniveaux, les modèles généralisés additifs ainsi que les méthodes factorielles et de classification. Ceux et celles souhaitant migrer progressivement d’un autre logiciel statistique vers R trouveront dans cet ouvrage les éléments pour une transition en douceur. La philosophie de ce livre est de donner toutes les clefs de compréhension et de mise en œuvre des méthodes abordées dans R. La présentation des méthodes est basée sur une approche compréhensive et intuitive plutôt que mathématique, sans pour autant que la rigueur statistique ne soit négligée. Servez-vous votre boisson chaude ou froide favorite et installez-vous dans votre meilleur fauteuil. Bonne lecture!</p>
+<section class="level2 unnumbered" id="sect001"><h2 class="unnumbered anchored">Un manuel sous la forme d’une ressource éducative libre</h2>
+<p data-evidence="true" id="paragraph-e9a02c7e68701e63-1"><strong>Pourquoi un manuel sous licence libre?</strong></p>
+<p data-evidence="true" id="paragraph-21f9111402c45011-1">Les logiciels libres sont aujourd’hui très répandus. Comparativement aux logiciels propriétaires, l’accès au code source permet à quiconque de l’utiliser, de le modifier, de le dupliquer et de le partager. Le logiciel R, dans lequel sont mises en œuvre les méthodes quantitatives décrites décrites dans ce livre, est d’ailleurs à la fois un langage de programmation et un logiciel libre (sous la licence publique générale <a href="https://fr.wikipedia.org/wiki/Licence_publique_g%C3%A9n%C3%A9rale_GNU">GNU GPL2</a>). Par analogie aux logiciels libres, il existe aussi des <strong>ressources éducatives libres (REL)</strong> « dont la licence accorde les permissions désignées par les 5R (<strong>Retenir — Réutiliser — Réviser — Remixer — Redistribuer</strong>) et donc permet nécessairement la modification » (<a href="https://fabriquerel.org/rel/"><strong><em>fabriqueREL</em></strong></a>). La licence de ce livre, CC BY-SA (<a href="/book/methodes-quantitatives/index#fig-Licence">figure <span>1</span></a>), permet donc de :</p>
+<ul>
+<li data-evidence="true" id="paragraph-801e5ec00719b44a-1"><p><strong>Retenir</strong>, c’est-à-dire télécharger et imprimer gratuitement le livre. Notez qu’il aurait été plutôt surprenant d’écrire un livre payant sur un logiciel libre et donc gratuit. Aussi, nous aurions été très embarrassés que des personnes étudiantes avec des ressources financières limitées doivent payer pour avoir accès au livre, sans pour autant savoir préalablement si le contenu est réellement adapté à leurs besoins.</p></li>
+<li data-evidence="true" id="paragraph-bc1ede4e2539af2f-1"><p><strong>Réutiliser</strong>, c’est-à-dire utiliser la totalité ou une section du livre sans limitation et sans compensation financière. Cela permet ainsi à d’autres personnes enseignantes de l’utiliser dans le cadre d’activités pédagogiques.</p></li>
+<li data-evidence="true" id="paragraph-0206cfaf318c1e0a-1"><p><strong>Réviser</strong>, c’est-à-dire modifier, adapter et traduire le contenu en fonction d’un besoin pédagogique précis puisqu’aucun manuel n’est parfait, tant s’en faut! Le livre a d’ailleurs été écrit intégralement dans R avec <a href="https://quarto.org/">Quatro</a>. Quiconque peut ainsi télécharger gratuitement le code source du livre sur <a href="https://github.com/SerieBoldR/MethodesQuantitatives">github</a> et le modifier à sa guise (voir l’encadré intitulé <em>Suggestions d’adaptation du manuel</em>).</p></li>
+<li data-evidence="true" id="paragraph-a33ca59ff7b95eb6-1"><p><strong>Remixer</strong>, c’est-à-dire « combiner la ressource avec d’autres ressources dont la licence le permet aussi pour créer une nouvelle ressource intégrée » (<a href="https://fabriquerel.org/rel/"><strong><em>fabriqueREL</em></strong></a>).</p></li>
+<li data-evidence="true" id="paragraph-6da04054a47852a1-1"><p><strong>Redistribuer</strong>, c’est-à-dire distribuer, en totalité ou en partie, le manuel ou une version révisée sur d’autres canaux que le site Web du livre (par exemple, sur le site Moodle de votre université ou en faire une version imprimée).</p></li>
+</ul>
+<p data-evidence="true" id="paragraph-88cf2bffcd886061-1">La licence de ce livre, CC BY-SA (<a href="/book/methodes-quantitatives/index#fig-Licence">figure <span>1</span></a>), oblige donc à :</p>
+<ul>
+<li data-evidence="true" id="paragraph-b830372d2f8d07c7-1"><p>Attribuer la paternité de l’auteur dans vos versions dérivées, ainsi qu’une mention concernant les grandes modifications apportées, en utilisant la formulation suivante : Apparicio Philippe et Jérémy Gelb (2024). <em>Méthodes quantitatives en sciences sociales : un grand bol d’R</em>. Deuxième édition, Université de Sherbrooke. fabriqueREL. Licence CC BY-SA.</p></li>
+<li data-evidence="true" id="paragraph-7a20a55cc7e97b7b-1"><p>Utiliser la même licence ou une licence similaire à toutes versions dérivées.</p></li>
+</ul>
+<div class="quarto-figure quarto-figure-center anchored" id="fig-Licence">
+<figure class="figure" data-evidence="true" id="paragraph-bdaba3e47e12a14a-1"><p><img alt="Infographie sur la licence Creative Commons BY-SA, sans axes ni unités : le cartouche en haut à gauche présente les initiales CC, un pictogramme de personne pour l’attribution (BY) et une flèche circulaire pour le partage dans les mêmes conditions (SA). Sur une bande verte, des coches entourées indiquent que l’utilisation et le partage, l’adaptation et la modification ainsi que l’utilisation commerciale sont autorisés ; la rubrique « Modification de licence » ne porte pas de coche. Un panneau gris explique côte à côte les conditions BY et SA, un encadré en haut à droite précise que les œuvres dérivées doivent conserver la licence originale ou une licence compatible, et un bandeau bleu rappelle que l’auteur doit toujours être cité." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/47564619acbda72477d1c5c7.jpg"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 1: Licence Creative Commons du livre</figcaption></figure>
+</div>
+<div class="bloc_astuce">
+<div class="bloc_astuce-header">
+<div class="bloc_astuce-icon">
+</div>
+<p data-evidence="true" id="paragraph-927f64e31006b136-1"><strong>Suggestions d’adaptation du manuel</strong></p>
+</div>
+<div class="bloc_astuce-body">
+<p data-evidence="true" id="paragraph-cca768f43a4d71b8-1">Pour chaque méthode d’analyse spatiale abordée dans le livre, une description détaillée et une mise en œuvre dans R sont disponibles. Par conséquent, plusieurs adaptations du manuel sont possibles :</p>
+<ul>
+<li data-evidence="true" id="paragraph-f345d10ff2806f45-1"><p>Conserver uniquement les chapitres sur les méthodes ciblées dans votre cours.</p></li>
+<li data-evidence="true" id="paragraph-df47213361d6426f-1"><p>En faire une version imprimée et la distribuer aux personnes étudiantes.</p></li>
+<li data-evidence="true" id="paragraph-a5e7dbdfd717c335-1"><p>Modifier la description d’une ou de plusieurs méthodes en effectuant les mises à jour directement dans les chapitres.</p></li>
+<li data-evidence="true" id="paragraph-c3c7c16c5e6b94f1-1"><p>Insérer ses propres jeux de données dans les sections intitulées <em>Mise en œuvre dans R</em>.</p></li>
+<li data-evidence="true" id="paragraph-252acd523db84482-1"><p>Modifier les tableaux et figures.</p></li>
+<li data-evidence="true" id="paragraph-869991f2ddf29591-1"><p>Ajouter une série d’exercices.</p></li>
+<li data-evidence="true" id="paragraph-2d29f490df6d33c0-1"><p>Modifier les quiz de révision.</p></li>
+<li data-evidence="true" id="paragraph-f83a5b7a1d1ee9e0-1"><p>Rédiger un nouveau chapitre.</p></li>
+<li data-evidence="true" id="paragraph-91ef4527e70626a3-1"><p>Modifier des syntaxes R. Plusieurs <em>packages</em> R peuvent être utilisés pour mettre en œuvre telle ou telle méthode. Ces derniers évoluent aussi très vite et de nouveaux <em>packages</em> sont proposés fréquemment. Par conséquent, il peut être judicieux de modifier une syntaxe R du livre en fonction de ses habitudes de programmation dans R (utilisation d’autres <em>packages</em> que ceux utilisés dans le manuel par exemple) ou de bien mettre à jour une syntaxe à la suite de la parution d’un nouveau <em>package</em> plus performant ou intéressant.</p></li>
+<li data-evidence="true" id="paragraph-58c57557eab65503-1"><p>Toute autre adaptation qui permet de répondre au mieux à un besoin pédagogique.</p></li>
+</ul>
+</div>
+</div>
+</section><section class="level2 unnumbered" id="sect002"><h2 class="unnumbered anchored">Un manuel conçu comme un projet collaboratif</h2>
+<p data-evidence="true" id="paragraph-716d8545d438a217-1">Il existe actuellement de nombreux livres sous licence ouverte écrits avec <a href="https://rmarkdown.rstudio.com/">rmarkdown</a> ou <a href="https://quarto.org/">Quarto</a>, répertoriés sur les sites de <a href="https://bookdown.org/">https://bookdown.org/</a> et de <a href="https://quarto.org/docs/gallery/#books">https://quarto.org/docs/gallery/#books</a>. Sans surprise, R étant un logiciel libre dédié aux méthodes statistiques et à la science des données, plusieurs abordent les méthodes quantitatives, notamment :</p>
+<ul>
+<li data-evidence="true" id="paragraph-cf2a6c804b500a74-1"><p><a href="https://bookdown.org/roback/bookdown-BeyondMLR/">Beyond Multiple Linear Regression: Applied Generalized Linear Models and Multilevel Models in R</a> <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-roback2021beyond">Roback et Legler 2021</a>)</span>, CC BY-NC-SA.</p></li>
+<li data-evidence="true" id="paragraph-e83c4529bf81a0a6-1"><p><a href="https://www.econometrics-with-r.org/">Introduction to Econometrics with R</a> <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-hanck2019introduction">Hanck et al. 2019</a>)</span>, CC BY-NC-SA.</p></li>
+<li data-evidence="true" id="paragraph-bfdc9e5b82ab4d40-1"><p><a href="https://moderndive.com/">Statistical Inference via Data Science: A ModernDive into R and the Tidyverse</a> <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-ismay2019statistical">Ismay et Kim 2019</a>)</span>, CC BY-NC-SA.</p></li>
+<li data-evidence="true" id="paragraph-1a12d2047bf1b363-1"><p><a href="https://r-graphics.org/">R Graphics Cookbook, 2nd edition</a> <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-Chang2018">Chang 2018</a>)</span>, CC BY.</p></li>
+</ul>
+<p data-evidence="true" id="paragraph-16db9102010b5b77-1">Par contre, la grande majorité de ces livres numériques rédigés avec R sont en anglais. À notre connaissance, ce projet constitue le premier manuel numérique en français sur les méthodes quantitatives appliquées aux sciences sociales réalisé avec <code>Quatro</code>. La première version du livre étant lancée, il est grand temps de planifier les suivantes! Pour ce faire, nous considérons ce livre comme un <strong>projet collaboratif visant à mobiliser la communauté universitaire francophone qui enseigne les statistiques en sciences sociales avec R</strong>. Plusieurs raisons motivent cette vision collaborative :</p>
+<ul>
+<li data-evidence="true" id="paragraph-768b7f56788b1a7f-1"><p><strong>Rien n’est parfait!</strong> Cette première version comprend sûrement des coquilles et certaines sections mériteraient d’être améliorées. Les commentaires et suggestions visant à améliorer son contenu sont les bienvenus.</p></li>
+<li data-evidence="true" id="paragraph-8105593497e34be7-1"><p><strong>La table des matières doit être impérativement extensible!</strong> De nombreuses méthodes statistiques très utilisées en sciences sociales ne sont pas abordées dans ce livre et mériteraient d’être ajoutées dans une version ultérieure : certaines extensions des régressions linéaires (régressions Rigge et Lasso, Tobit, quantile, etc.), les modèles d’équations simultanées, les analyses de données longitudinales (entre autres, modèles de survie, régression par panel), les modèles d’équations structurelles et bien d’autres! Par conséquent, si vous êtes intéressé(e)s, à ajouter un nouveau chapitre ou une partie du livre, nous vous invitons vivement à communiquer avec nous ou à diffuser sous une licence similaire votre version dérivée. L’objectif étant de continuer à faire tourner la roue du libre et, idéalement, que les futures versions soient corédigées par une communauté d’auteurs et d’autrices spécialistes en méthodes quantitatives.</p></li>
+</ul></section><section class="level2 unnumbered" id="sect003"><h2 class="unnumbered anchored">Comment lire ce livre?</h2>
+<p data-evidence="true" id="paragraph-fcd87333b9b86968-1">Le livre comprend plusieurs types de blocs de texte qui en facilitent la lecture.</p>
+<div class="bloc_package">
+<div class="bloc_package-header">
+<div class="bloc_package-icon">
+</div>
+<p data-evidence="true" id="paragraph-1bf9562536ab3b70-1"><strong>Bloc <em>packages</em></strong></p>
+</div>
+<div class="bloc_package-body">
+<p data-evidence="true" id="paragraph-5fcf057a6adbc44c-1">Habituellement localisé au début d’un chapitre, il comprend la liste des <em>packages</em> R utilisés pour un chapitre.</p>
+</div>
+</div>
+<div class="bloc_objectif">
+<div class="bloc_objectif-header">
+<div class="bloc_objectif-icon">
+</div>
+<p data-evidence="true" id="paragraph-7d1b9d0b40346826-1"><strong>Bloc objectif</strong></p>
+</div>
+<div class="bloc_objectif-body">
+<p data-evidence="true" id="paragraph-93560fe6168ccea3-1">Il comprend une description des objectifs d’un chapitre ou d’une section.</p>
+</div>
+</div>
+<div class="bloc_notes">
+<div class="bloc_notes-header">
+<div class="bloc_notes-icon">
+</div>
+<p data-evidence="true" id="paragraph-4a097fa6293e56fd-1"><strong>Bloc notes</strong></p>
+</div>
+<div class="bloc_notes-body">
+<p data-evidence="true" id="paragraph-d9fabcacf935100f-1">Il comprend une information secondaire sur une notion, une idée abordée dans une section.</p>
+</div>
+</div>
+<div class="bloc_aller_loin">
+<div class="bloc_aller_loin-header">
+<div class="bloc_aller_loin-icon">
+</div>
+<p data-evidence="true" id="paragraph-d8df881db840fb81-1"><strong>Bloc pour aller plus loin</strong></p>
+</div>
+<div class="bloc_aller_loin-body">
+<p data-evidence="true" id="paragraph-31d221dd514042db-1">Il comprend des références ou des extensions d’une méthode abordée dans une section.</p>
+</div>
+</div>
+<div class="bloc_astuce">
+<div class="bloc_astuce-header">
+<div class="bloc_astuce-icon">
+</div>
+<p data-evidence="true" id="paragraph-e9ff683cd8a945b6-1"><strong>Bloc astuce</strong></p>
+</div>
+<div class="bloc_astuce-body">
+<p data-evidence="true" id="paragraph-1bcc7320018aaa21-1">Il décrit un élément qui vous facilitera la vie : une propriété statistique, un <em>package</em>, une fonction, une syntaxe R.</p>
+</div>
+</div>
+<div class="bloc_attention">
+<div class="bloc_attention-header">
+<div class="bloc_attention-icon">
+</div>
+<p data-evidence="true" id="paragraph-12c6c198105148b9-1"><strong>Bloc attention</strong></p>
+</div>
+<div class="bloc_attention-body">
+<p data-evidence="true" id="paragraph-521b48dfd1bf3de3-1">Il comprend une notion ou un élément important à bien maîtriser.</p>
+</div>
+</div>
+<div class="bloc_exercice">
+<div class="bloc_exercice-header">
+<div class="bloc_exercice-icon">
+</div>
+<p data-evidence="true" id="paragraph-3004e1aca17d0a15-1"><strong>Bloc exercice</strong></p>
+</div>
+<div class="bloc_exercice-body">
+<p data-evidence="true" id="paragraph-2211c749cd0b656c-1">Il comprend un court exercice de révision à la fin de chaque chapitre.</p>
+</div>
+</div>
+</section><section class="level2 unnumbered" id="sect003B"><h2 class="unnumbered anchored">Comment utiliser les données du livre pour reproduire les exemples?</h2>
+<p data-evidence="true" id="paragraph-9e2727cd10b3c31a-1">Ce livre comprend des exemples détaillés et appliqués dans R pour chacune des méthodes abordées. Ces exemples se basent sur des jeux de données structurés et mis à disposition avec le livre. Ils sont disponibles sur le <em>repo github</em> dans le sous-dossier <code>data</code>, à l’adresse <a class="uri" href="https://github.com/SerieBoldR/MethodesQuantitatives/tree/main/data">https://github.com/SerieBoldR/MethodesQuantitatives/tree/main/data</a>.</p>
+<p data-evidence="true" id="paragraph-3e0743a456e2f5e8-1">Une autre option est de télécharger le <em>repo</em> complet du livre directement sur <em>github</em> (<a class="uri" href="https://github.com/SerieBoldR/MethodesQuantitatives">https://github.com/SerieBoldR/MethodesQuantitatives</a>) en cliquant sur le bouton <code>Code</code>, puis le bouton <code>Download ZIP</code> (<a href="/book/methodes-quantitatives/index#fig-downloaffromgit">figure <span>2</span></a>). Les données se trouvent alors dans le sous-dossier nommé <code>data</code>.</p>
+<div class="quarto-figure quarto-figure-center anchored" id="fig-downloaffromgit">
+<figure class="figure" data-evidence="true" id="paragraph-3c7f938ffb9af802-1"><p><img alt="Capture d’écran de GitHub montrant le menu ouvert sous le bouton vert « Code » ; il n’y a ni axes, ni unités, ni points tracés. L’onglet « Local » est sélectionné à côté de « Codespaces » ; dans la section « Clone », « HTTPS » est souligné à côté de « SSH » et « GitHub CLI », au-dessus d’un champ rectangulaire contenant une URL et accompagné d’une icône de copie. Les deux dernières lignes proposent « Open with GitHub Desktop » et « Download ZIP »." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/8747cffbbfb206af2f92303b.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 2: Téléchargement de l’intégralité du livre</figcaption></figure>
+</div>
+</section><section class="level2 unnumbered" id="sect004"><h2 class="unnumbered anchored">Liste des <em>packages</em> utilisés</h2>
+<p data-evidence="true" id="paragraph-8b18c9d29001e6d9-1">Pour écrire ce livre, nous avons utilisé de nombreux <em>packages</em> que vous pouvez installer avec le code ci-dessous.</p>
+<div class="cell">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Liste des packages</span></span>
+<span><span class="va">ListePackages</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"actuar"</span>, <span class="st">"AER"</span>, <span class="st">"apaTables"</span>, <span class="st">"boot"</span>, <span class="st">"car"</span>, <span class="st">"caret"</span>, <span class="st">"chorddiag"</span>, <span class="st">"classInt"</span>, </span>
+<span>                   <span class="st">"cluster"</span>, <span class="st">"clusterCrit"</span>, <span class="st">"correlation"</span>, <span class="st">"corrplot"</span>, <span class="st">"DescTools"</span>, <span class="st">"DHARMa"</span>, </span>
+<span>                   <span class="st">"dplyr"</span>, <span class="st">"effectsize"</span>,  <span class="st">"ellipse"</span>, <span class="st">"FactoMineR"</span>, <span class="st">"fastDummies"</span>, <span class="st">"fitdistrplus"</span>, </span>
+<span>                   <span class="st">"fmsb"</span>, <span class="st">"foreign"</span>, <span class="st">"gamlss"</span>, <span class="st">"gamlss.add"</span>, <span class="st">"gamlss.dist"</span>, <span class="st">"geocmeans"</span>, <span class="st">"gganimate"</span>,</span>
+<span>                   <span class="st">"ggeffects"</span>, <span class="st">"ggplot2"</span>, <span class="st">"ggpubr"</span>, <span class="st">"ggpubr"</span>, <span class="st">"ggpubr"</span>, <span class="st">"ggpubr"</span>, <span class="st">"ggspatial"</span>,</span>
+<span>                   <span class="st">"ggthemes"</span>, <span class="st">"gmodels"</span>, <span class="st">"grid"</span>, <span class="st">"gridExtra"</span>, <span class="st">"Hmisc"</span>, <span class="st">"itsadug"</span>, <span class="st">"kableExtra"</span>, </span>
+<span>                   <span class="st">"LaplacesDemon"</span>, <span class="st">"lme4"</span>, <span class="st">"lmtest"</span>, <span class="st">"lubridate"</span>, <span class="st">"MASS"</span>, <span class="st">"merTools"</span>, <span class="st">"metR"</span>, </span>
+<span>                   <span class="st">"mgcv"</span>, <span class="st">"moments"</span>, <span class="st">"MuMIn"</span>, <span class="st">"NbClust"</span>, <span class="st">"nortest"</span>, <span class="st">"pdftools"</span>, <span class="st">"performance"</span>, </span>
+<span>                   <span class="st">"ppcor"</span>, <span class="st">"proxy"</span>, <span class="st">"qqplotr"</span>, <span class="st">"QuantPsyc"</span>, <span class="st">"QuantPsyc"</span>, <span class="st">"QuantPsyc"</span>,</span>
+<span>                   <span class="st">"RColorBrewer"</span>, <span class="st">"reshape2"</span>, <span class="st">"ROCR"</span>, <span class="st">"rstatix"</span>, <span class="st">"sandwich"</span>, <span class="st">"sas7bdat"</span>, <span class="st">"segmented"</span>,</span>
+<span>                   <span class="st">"sf"</span>, <span class="st">"SimDesign"</span>, <span class="st">"sjstats"</span>, <span class="st">"snow"</span>, <span class="st">"splines2"</span>, <span class="st">"stargazer"</span>, <span class="st">"stats"</span>, <span class="st">"stringr"</span>, </span>
+<span>                   <span class="st">"textrank"</span>, <span class="st">"tmap"</span>, <span class="st">"tmap"</span>, <span class="st">"treemap"</span>, <span class="st">"udpipe"</span>, <span class="st">"vcd"</span>, <span class="st">"VGAM"</span>, <span class="st">"VGAM"</span>, <span class="st">"viridis"</span>, </span>
+<span>                   <span class="st">"Weighted.Desc.Stat"</span>, <span class="st">"wordcloud2"</span>, <span class="st">"xlsx"</span><span class="op">)</span></span>
+<span><span class="co"># Packages non installés dans la liste</span></span>
+<span><span class="va">PackagesNonInstalles</span> <span class="op">&lt;-</span> <span class="va">ListePackages</span><span class="op">[</span><span class="op">!</span><span class="op">(</span><span class="va">ListePackages</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/utils/installed.packages.html">installed.packages</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span>,<span class="st">"Package"</span><span class="op">]</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co"># Installation des packages manquants</span></span>
+<span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">new.packages</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html">install.packages</a></span><span class="op">(</span><span class="va">PackagesNonInstalles</span><span class="op">)</span></span></code></pre></div>
+</div>
+</section><section class="level2 unnumbered" id="sect005"><h2 class="unnumbered anchored">Structure du livre</h2>
+<p data-evidence="true" id="paragraph-65305dc137d1e4ad-1">Le livre est organisé autour de cinq grandes parties.</p>
+<p data-evidence="true" id="paragraph-5b12c3026f6cd0d6-1"><strong>Partie 1. La découverte de R.</strong> Dans cette première partie, nous discutons brièvement de l’histoire et de la philosophie de R. Nous voyons ensuite comment installer R et RStudio. Les bases du langage R (particulièrement les principaux objets que sont le vecteur, la matrice, la liste et le <em>dataframe</em>) ainsi que la manipulation des données avec R sont aussi largement abordés dans le <a href="/book/methodes-quantitatives/01-priseenmainR">chapitre <span>1</span></a>.</p>
+<p data-evidence="true" id="paragraph-02d68b760771fb08-1"><strong>Partie 2. Analyses univariées et représentations graphiques</strong>. Cette seconde partie comprend deux chapitres. Dans le <a href="/book/methodes-quantitatives/02-univarie">chapitre <span>2</span></a>, nous décrivons dans un premier temps les différents types de données (primaires <em>versus</em> secondaires, transversales <em>versus</em> longitudinales, spatiales <em>versus</em> aspatiales, individuelles <em>versus</em> agrégées), les différents types de variables quantitatives (discrètes et continues) et qualitatives (nominales et ordinales) et les principales distributions de variables utilisées en sciences sociales (uniforme, Bernoulli, binomiale, géométrique, binomiale négative, poisson, poisson avec excès de zéros, gaussienne, gaussienne asymétrique, log-normale, Student, Cauchy, Chi-carré, exponentielle, Gamma, bêta, Weibull et Pareto). Dans un second temps, nous abordons les statistiques descriptives pour des variables quantitatives (paramètres de tendance centrale, paramètres de position, paramètres de dispersion, paramètres de forme), puis qualitatives (fréquences absolues, relatives et cumulées).</p>
+<p data-evidence="true" id="paragraph-63a524dd0d396eef-1">Dans le <a href="/book/methodes-quantitatives/03-magiedesgraphiques">chapitre <span>3</span></a>, nous illustrons les incroyables capacités graphiques de R en mettant en œuvre les principaux graphiques (histogramme, graphique de densité, nuage de points, graphique en lignes, boîtes à moustache, graphique en violon, graphique en barre, graphique circulaire), quelques graphiques particuliers (graphique en radar, diagramme d’accord, nuage de mots, carte proportionnelle) et une initiation aux cartes choroplèthes.</p>
+<p data-evidence="true" id="paragraph-d6a404605eacc74a-1"><strong>Partie 3. Analyses bivariées.</strong> Cette troisième partie comprend trois chapitres dans lesquelles sont présentées les principales méthodes exploratoires et confirmatoires bivariées permettant d’évaluer la relation entre deux variables. Plus spécifiquement, nous présentons puis mettons en œuvre dans R les méthodes permettant d’explorer les relations entre deux variables quantitatives (covariance, corrélation et régression linéaire simple) dans le <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti">chapitre <span>4</span></a>, deux variables qualitatives (tableau de contingence et test du khi-deux) dans le <a href="/book/methodes-quantitatives/05-bivarieeQualiQuali">chapitre <span>5</span></a> et une variable quantitative avec une variable qualitative avec deux modalités (tests de Student, de Welch et de Wilcoxon) ou avec plus de deux modalités (ANOVA et test de Kruskal-Wallis) dans le <a href="/book/methodes-quantitatives/06-bivarieeQualiQuanti">chapitre <span>6</span></a>.</p>
+<p data-evidence="true" id="paragraph-9dfb2c57f1ea0889-1"><strong>Partie 4. Modèles de régression</strong>. Dans cette quatrième partie sont présentées les principales méthodes de statistique inférentielle utilisées en sciences sociales : la régression linéaire multiple (<a href="/book/methodes-quantitatives/07-regressionlineaire">chapitre <span>7</span></a>), les régressions linéaires généralisées (<a href="/book/methodes-quantitatives/08-GLM">chapitre <span>8</span></a>), les régressions à effets mixtes (<a href="/book/methodes-quantitatives/09-GLMM">chapitre <span>9</span></a>), les régressions multiniveaux (<a href="/book/methodes-quantitatives/10-Multiniveau">chapitre <span>10</span></a>), et les modèles généralisés additifs (<a href="/book/methodes-quantitatives/11-GAM">chapitre <span>11</span></a>).</p>
+<p data-evidence="true" id="paragraph-413f0caf3f70e23f-1"><strong>Partie 5. Analyses exploratoires multivariées</strong>. Dans cette cinquième partie sont abordées les méthodes de statistique exploratoire et descriptive permettant de décrire des tableaux de données comprenant plusieurs variables. Nous décrivons d’abord les méthodes de réduction de données : les méthodes factorielles dans le <a href="/book/methodes-quantitatives/12-AnalysesFactorielles">chapitre <span>12</span></a> (analyses de composantes principales, analyses factorielles de correspondances, analyses factorielles de correspondances multiples) et les méthodes de classification non supervisées dans le <a href="/book/methodes-quantitatives/13-MethodeClassification">chapitre <span>13</span></a> (classification ascendante hiérarchique, k-moyennes, k-médianes, k-médoïdes et leurs extensions en logique floue comme les c-moyennes et c-médianes).</p>
+</section><section class="level2 unnumbered" id="sect006"><h2 class="unnumbered anchored">Pourquoi faut-il programmer en sciences sociales?</h2>
+<p data-evidence="true" id="paragraph-5bf218615f34e03d-1">Vous contrasterez rapidement que R est un véritable langage de programmation. L’apprentissage de ce langage de programmation est-il pour autant pertinent pour les étudiants et étudiantes en sciences sociales? Il est vrai que la programmation n’est pas une compétence qui vient d’emblée à l’esprit lorsque l’on s’intéresse à la recherche aux sciences sociales. Pourtant, elle est de plus en plus importante, et ce, pour plusieurs raisons :</p>
+<ul>
+<li data-evidence="true" id="paragraph-9b009c600966bf65-1"><p>Une part toujours plus grande des phénomènes sociaux se produisent ou peuvent s’observer au travers d’environnements numériques. Être capable d’exploiter efficacement ces outils permet d’extraire des données riches sur des phénomènes complexes, tel qu’en témoignent des études récentes sur la propagation de la désinformation sur les réseaux sociaux <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-allcott2017social">Allcott et Gentzkow 2017</a>)</span>, la migration des personnes <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-spyratos2019quantifying">Spyratos et al. 2019</a>)</span>, la propagation et les risques de contamination de la COVID-19 <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-boulos2020geographical">Boulos et Geraghty 2020</a>)</span>. Le plus souvent, les interfaces (API par exemple) permettant d’accéder à ces données nécessitent des habiletés en programmation.</p></li>
+<li data-evidence="true" id="paragraph-f8960861204104f2-1"><p>La quantité de données numériques ouvertes et accessibles en ligne croit chaque année sur des sujets très divers. La plupart des villes et des gouvernements ont maintenant leur portail de données ouvertes auxquelles s’ajoutent les données produites par des projets collaboratifs comme <a href="https://www.openstreetmap.org">OpenStreetMap</a> ou <a href="https://noise-planet.org/map_noisecapture/index.html">NoisePlanet</a>. Récupérer ces données et les structurer pour les utiliser à des fins de recherche nécessitent le plus souvent des compétences en programmation.</p></li>
+<li data-evidence="true" id="paragraph-87101ad38873d9d5-1"><p>Les méthodes quantitatives connaissent également un développement très important. Les logiciels propriétaires peinent à suivre la cadence de ce développement, contrairement aux logiciels à code source ouvert (comme R) qui permettent d’avoir accès aux dernières méthodes. Il est souvent long et coûteux de développer une interface graphique pour un logiciel, ce qui explique que la plupart de ces programmes en sont dépourvus et nécessitent alors de savoir programmer pour les utiliser.</p></li>
+<li data-evidence="true" id="paragraph-9e249054915f0d8e-1"><p>Savoir programmer donne une liberté considérable en recherche. Cette compétence permet notamment de ne plus être limité(e) aux fonctionnalités proposées par des logiciels spécifiques. Il devient possible d’innover tant en matière de structuration, d’exploration et d’analyse des données que de représentation des résultats en écrivant ses propres fonctions. Cette flexibilité contribue directement à la production d’une recherche de meilleure qualité et plus diversifiée.</p></li>
+<li data-evidence="true" id="paragraph-8860881f30be81d3-1"><p>Programmer permet également d’automatiser des tâches qui autrement seraient extrêmement répétitives comme : déplacer et renommer une centaine de fichiers; retirer les lignes inutiles dans un ensemble de fichiers et les compiler dans une seule base de données; vérifier parmi des milliers d’adresses lesquelles sont valides; récupérer chaque jour les messages postés sur un forum. Autant de tâches faciles à automatiser si l’on sait programmer.</p></li>
+<li data-evidence="true" id="paragraph-d894a1e32670b7fb-1"><p>Dans un logiciel avec une interface graphique, il est compliqué de conserver un historique des opérations effectuées. Programmer permet au contraire de garder une trace de l’ensemble des actions effectuées au cours d’un projet de recherche. En effet, le code utilisé reste disponible et permet de reproduire (ou d’adapter) la méthode et les résultats obtenus, ce qui est essentiel dans le monde de la recherche. À cela s’ajoute le fait que chaque ligne de code que vous écrivez vient s’ajouter à un capital de code que vous possédez, car elles pourront être réutilisées dans d’autres projets!</p></li>
+</ul></section><section class="level2 unnumbered" id="sect007"><h2 class="unnumbered anchored">Remerciements</h2>
+<p data-evidence="true" id="paragraph-c8786693e7816ffe-1">De nombreuses personnes ont contribué à l’élaboration de ce manuel. Ce projet a bénéficié du soutien pédagogique et financier de la <a href="https://fabriquerel.org/"><strong><em>fabriqueREL</em></strong></a> (ressources éducatives libres). Les différentes rencontres avec le comité de suivi nous ont permis de comprendre l’univers des ressources éducatives libres (REL) et notamment leurs <a href="https://fabriquerel.org/rel/">fameux 5R</a> (Retenir — Réutiliser — Réviser — Remixer — Redistribuer), de mieux définir le besoin pédagogique visé par ce manuel, d’identifier des outils et des ressources pédagogiques pertinents pour son élaboration. Ainsi, nous remercions chaleureusement les membres de suivi de la <em>fabriqueREL</em> pour leur support inconditionnel :</p>
+<ul>
+<li data-evidence="true" id="paragraph-60ed08410683581e-1">Myriam Beaudet, bibliothécaire à l’Université de Sherbrooke.</li>
+<li data-evidence="true" id="paragraph-442cf9f5558f0aa4-1">Marianne Dubé, conseillère pédagogique à l’Université de Sherbrooke et coordonnatrice de la fabriqueREL.</li>
+<li data-evidence="true" id="paragraph-2d62dcc4d347051a-1">Myrian Grondin, bibliothécaire à l’Institut national de la recherche scientifique (INRS).</li>
+<li data-evidence="true" id="paragraph-f41e85431708ee80-1">Claude Potvin, conseiller en formation à l’Université Laval.</li>
+<li data-evidence="true" id="paragraph-64037072e6feb397-1">Serge Allary, vice-recteur adjoint aux études de l’Université de Sherbrooke.</li>
+</ul>
+<p data-evidence="true" id="paragraph-9cfc119f08dc2e9e-1">Nous tenons aussi à remercier sincèrement les étudiants et étudiantes du cours <strong>Méthodes quantitatives appliquées aux études urbaines (EUR8219)</strong> du programme de maîtrise en études urbaines de l’INRS. Leurs commentaires et suggestions nous ont permis d’améliorer grandement les versions préliminaires de ce manuel qui ont été utilisées dans le cadre de ce cours.</p>
+<p data-evidence="true" id="paragraph-2bbea6f37e4c6906-1">Nous remercions les membres du comité de révision pour leurs commentaires et suggestions très constructifs. Ce comité est composé de trois étudiantes et deux professeurs de l’<a href="https://inrs.ca/">INRS</a> :</p>
+<ul>
+<li data-evidence="true" id="paragraph-f3f2a604d131a784-1">Victoria Gay-Gauvin, étudiante à la maîtrise en études urbaines.</li>
+<li data-evidence="true" id="paragraph-15bbbf2ef605d825-1">Salomé Vallette, étudiante au doctorat en études urbaines.</li>
+<li data-evidence="true" id="paragraph-e8ed17ce42335b40-1">Diana Pena Ruiz, étudiante au doctorat en études des populations.</li>
+<li data-evidence="true" id="paragraph-deb0b62ef1bd115c-1">
+<a href="https://inrs.ca/la-recherche/professeurs/benoit-laplante/">Benoît Laplante</a>, professeur enseignant aux programmes de maîtrise et de doctorat en études des populations.</li>
+<li data-evidence="true" id="paragraph-4b0a0a01b74829c2-1">
+<a href="https://inrs.ca/la-recherche/professeurs/xavier-leloup/">Xavier Leloup</a>, professeur enseignant au programme de doctorat en études urbaines.</li>
+</ul>
+<p data-evidence="true" id="paragraph-a52f600d652695f5-1">Finalement, nous remercions Denise Latreille, réviseure linguistique et chargée de cours à l’Université Sherbrooke, pour la révision du manuel.</p>
+</section><section class="level2 unnumbered" id="sect008"><h2 class="unnumbered anchored">Dédicace toute spéciale à Cargo et Ambrée</h2>
+<p data-evidence="true" id="paragraph-60b37bfb95e5d2b2-1">Fait cocasse, l’écriture de ce livre a démarré lorsque Philippe Apparicio était famille d’accueil d’un chiot de la <a href="https://www.mira.ca/fr/">Fondation Mira</a>, un organisme à but non lucratif qui forme des chiens-guides et d’assistance pour accroître l’autonomie et l’inclusion sociale des personnes vivant avec un handicap visuel ou moteur, ainsi que des jeunes présentant un trouble du spectre de l’autisme (TSA). En fin de rédaction du livre, ce fut au tour de Jérémy Gelb d’être famille d’accueil d’un autre chiot Mira. Nous remercions chaleureusement la <a href="https://www.mira.ca/fr/">Fondation Mira</a> pour nous avoir donné l’occasion de vivre cette expérience incroyable. Ce livre est donc dédié au beau Cargo et à la belle Ambrée qui nous ont tant supportés dans l’écriture du livre. Il n’y a rien de plus relaxant que d’écrire un livre de statistique avec un chiot qui dort à ses pieds!</p>
+<div class="quarto-figure quarto-figure-center anchored" id="fig-CargoAmbre">
+<figure class="figure" data-evidence="true" id="paragraph-0eea7be8c3e0642b-1"><p><img alt="Deux photographies côte à côte montrent Cargo et Ambrée, chiots de la Fondation Mira. À gauche, un chiot noir et blanc en laisse rouge est couché dans l’herbe et regarde l’objectif, la langue pendante. À droite, un chiot noir au collier rouge, couché sur un tapis à motifs d’os, lève les yeux vers l’objectif, les pattes avant sur le plancher en bois près d’une peluche orange et de balles en corde multicolore." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/8d7b801773745fe608bb31e8.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 3: Cargo et Ambrée, chiots de la Fondation Mira</figcaption></figure>
+</div>
+<div class="references csl-bib-body hanging-indent" id="refs">
+<div class="csl-entry" data-evidence="true" id="ref-allcott2017social">
+Allcott, Hunt et Matthew Gentzkow. 2017. <span>« Social media and fake news in the 2016 election. »</span> <em>Journal of economic perspectives</em> 31 (2): 211‑36. <a href="https://doi.org/10.1257/jep.31.2.211">https://doi.org/10.1257/jep.31.2.211</a>.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-boulos2020geographical">
+Boulos, Maged N Kamel et Estella M Geraghty. 2020. <span>« Geographical tracking and mapping of coronavirus disease COVID-19/severe acute respiratory syndrome coronavirus 2 (SARS-CoV-2) epidemic and associated events around the world: how 21st century GIS technologies are supporting the global fight against outbreaks and epidemics. »</span> <em>International journal of health geographics</em> 19 (1): 1‑12. <a href="https://doi.org/10.1186/s12942-020-00202-8">https://doi.org/10.1186/s12942-020-00202-8</a>.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-Chang2018">
+Chang, Winston. 2018. <em>R Graphics Cookbook, 2nd edition</em>. CRC Press.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-hanck2019introduction">
+Hanck, Christoph, Martin Arnold, Alexander Gerber et Martin Schmelzer. 2019. <em>Introduction to econometrics with R</em>. s.n. <a href="https://www.econometrics-with-r.org/ITER.pdf">https://www.econometrics-with-r.org/ITER.pdf</a>.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-ismay2019statistical">
+Ismay, Chester et Albert Y Kim. 2019. <em>Statistical inference via data science: a ModernDive into R and the tidyverse</em>. CRC Press.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-roback2021beyond">
+Roback, Paul et Julie Legler. 2021. <em>Beyond multiple linear regression: Applied generalized linear models and multilevel models in R</em>. CRC Press.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-spyratos2019quantifying">
+Spyratos, Spyridon, Michele Vespe, Fabrizio Natale, Ingmar Weber, Emilio Zagheni et Marzia Rango. 2019. <span>« Quantifying international human mobility patterns using Facebook Network data. »</span> <em>PloS one</em> 14 (10): e0224134. <a href="https://doi.org/10.1371/journal.pone.0224134">https://doi.org/10.1371/journal.pone.0224134</a>.
+</div>
+</div>
+</section></section></main>

@@ -80,6 +80,7 @@
       link.append(image);
       if(!item.alt)link.setAttribute('aria-label',citation.textContent);
       caption.append(label(el('span','badge book'),'From the source','Tiré de la source'),' ',citation);
+      if(item.alt_source==='ai')caption.append(' ',label(el('small','badge neutral'),'AI-generated description','Description générée par IA'));
       figure.append(link,caption);section.append(figure);
     }
     return section;

@@ -1,4 +1,6 @@
-# AccessÉdu — accessible education agent
+# CAMIE — Canadian Accessible Multilingual Interactive Education
+
+Éducation canadienne accessible, multilingue et interactive.
 
 An independent English ↔ Canadian French demonstration of source-grounded learning, translation and read-aloud. Suggested GitHub repository: **`access-edu-agent`**. The name stays useful when you add other subjects.
 
@@ -196,7 +198,7 @@ git status --short
 The ignore check should list `.env` and `.venv/`. Neither should appear in the staged files. Confirm no unexpected secrets are staged, then commit and create/push the repository:
 
 ```bash
-git commit -m "Create AccessEdu bilingual accessibility demo"
+git commit -m "Create CAMIE bilingual accessibility demo"
 gh repo create access-edu-agent --private --source=. --remote=origin --push
 gh repo view --web
 git remote -v
@@ -207,7 +209,7 @@ If Git asks for an identity, set it for this repository and retry the commit. Re
 ```bash
 git config user.name "Nishan Mudalige"
 git config user.email "YOUR_GITHUB_EMAIL"
-git commit -m "Create AccessEdu bilingual accessibility demo"
+git commit -m "Create CAMIE bilingual accessibility demo"
 ```
 
 The included PDF is about 20.7 MB and can be committed as an ordinary file; Git LFS is not needed for this supplied file. Check future large PDFs before pushing them.
@@ -350,7 +352,7 @@ After editing, stage the files you changed, inspect, commit and push. For exampl
 ```bash
 git add app.py ai_service.py retrieval.py templates/ static/ README.md
 git diff --cached --stat
-git commit -m "Refine AccessEdu reader and bilingual answers"
+git commit -m "Refine CAMIE reader and bilingual answers"
 git push origin main
 ```
 
@@ -448,3 +450,9 @@ python benchmark/run.py --offline-only --book active-calculus-html --index-book 
 ```
 
 Runtime HTML parsing uses `beautifulsoup4` in `requirements.txt`. Markdown (Marked), HTML sanitization (DOMPurify), and accessible formula rendering (MathJax with assistive MathML and safe TeX) are vendored under `static/vendor`; Render needs no npm build. For JavaScript tests, install the locked development dependencies with `npm ci`, then run `npm run test:ui`. These Node dependencies are not used by the deployed application.
+
+### Importing figures from PDF textbooks
+
+Run `python scripts/import_pdf_figures.py <document-id>` from the project environment. The default manifest includes the production library and the Active Calculus benchmark PDF. Use `--manifest PATH` for another library. A PDF needs selectable numbered captions. Set the manifest entry’s `caption_regex` or pass `--caption-regex` with the dotted figure number in capture group 1.
+
+PNG crops, bilingual descriptions, a compressed page-text index, and a local `preview.html` are written to `content/<document-id>-figures/`. Open the preview from disk to review the crops. The reader serves individual PNGs. Normal imports send each new crop and its context to the vision model configured by `OPENAI_FIGURE_MODEL`. Use `--offline` to reuse cached descriptions and use captions for new figures without contacting OpenAI. Use `--refresh` to regenerate descriptions.

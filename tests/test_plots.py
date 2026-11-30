@@ -39,7 +39,8 @@ def test_named_pdf_figure_links_to_verified_caption(monkeypatch):
         session['csrf']='demo'
     result=client.post('/api/ask',headers={'X-CSRF-Token':'demo'},
                        json={'question':'Show me Figure 1.8','doc':'openintro-statistics-4e'}).json
-    assert result['figures']==[] and 'page 16' in result['book_answer']
+    assert result['figures'][0]['local_url'].endswith('/figure-1.8.png')
+    assert client.get(result['figures'][0]['local_url']).mimetype=='image/png'
     assert 'page=16' in result['evidence'][0]['url']
 
 

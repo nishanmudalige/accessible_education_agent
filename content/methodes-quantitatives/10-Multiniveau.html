@@ -1,0 +1,1622 @@
+<main class="content" id="quarto-document-content"><div class="quarto-title" data-evidence="true" id="paragraph-84e205ef28a0e94b-1">
+<h1 class="title"><span class="quarto-section-identifier" id="sec-chap10"><span class="chapter-number">10</span>  <span class="chapter-title">Régressions multiniveaux</span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+<p data-evidence="true" id="paragraph-4dc6e5cd6ba4f9c6-1">Dans le précédent chapitre, nous avons abordé les modèles à effets mixtes qui permettent d’introduire à la fois des effets fixes et aléatoires (GLMM). Dans ce chapitre, nous poursuivons sur cette voie avec une nouvelle extension des modèles GLM : les modèles multiniveaux. Ces modèles sont simplement une extension des modèles à effets mixtes et permettent de modéliser un phénomène avec une structure hiérarchique des données, tel que décrit dans le chapitre précédent.</p>
+<div class="bloc_notes">
+<div class="bloc_notes-header">
+<div class="bloc_notes-icon">
+</div>
+<p data-evidence="true" id="paragraph-9725620e0bcf1fa7-1"><strong>Rappel de la structure hiérarchique des données</strong></p>
+</div>
+<div class="bloc_notes-body">
+<p data-evidence="true" id="paragraph-ba5682be1688a76e-1"><strong>Exemple à deux niveaux :</strong> il s’agit de modéliser un phénomène <span class="math inline">\(y_{ij}\)</span>, soit une variable dépendante <em>Y</em> pour un individu <em>i</em> (niveau 1) niché dans un groupe <em>j</em> (niveau 2). Par exemple, modéliser l’indice de masse corporelle (IMC) de 5000 individus résidant dans 100 quartiers différents.</p>
+<p data-evidence="true" id="paragraph-f6cbb679791282d4-1"><strong>Exemple à trois niveaux :</strong> il s’agit de modéliser un phénomène <span class="math inline">\(y_{ijk}\)</span>, soit une variable dépendante <em>Y</em> pour un individu <em>i</em> (niveau 1), niché dans un groupe <em>j</em> (niveau 2) appartenant à un groupe <em>k</em> (niveau 3). Par exemple, modéliser les notes à un examen de mathématiques d’élèves (niveau 1) nichés dans des classes (niveau 2) nichées dans des écoles (niveau 3).</p>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-0fd1002d876cf6a9-1">Nous avons largement décrit précédemment trois principaux types de modèles d’effets mixtes (GLMM) :</p>
+<ul>
+<li data-evidence="true" id="paragraph-f10a0bd4359ff820-1"><p>Les GLMM avec constantes aléatoires qui permettent d’avoir une constante différente pour chacun des groupes (niveau 2).</p></li>
+<li data-evidence="true" id="paragraph-7d84d45be8d45e97-1"><p>Les GLMM avec pentes aléatoires qui permettent de faire varier une variable indépendante au niveau 1 (coefficient) en fonction des groupes au niveau 2.</p></li>
+<li data-evidence="true" id="paragraph-e8670e220eb5c0fe-1"><p>Les GLMM avec constantes et pentes aléatoires.</p></li>
+</ul>
+<p data-evidence="true" id="paragraph-6dc11aec0b2c2761-1">Les modèles multiniveaux se différencient des modèles à effets mixtes puisqu’ils permettent d’introduire des variables indépendantes mesurées aux niveaux supérieurs (2 et 3).</p>
+<div class="bloc_package">
+<div class="bloc_package-header">
+<div class="bloc_package-icon">
+</div>
+<p data-evidence="true" id="paragraph-f0edd65d6cb26277-1"><strong>Liste des <em>packages</em> utilisés dans ce chapitre</strong></p>
+</div>
+<div class="bloc_package-body">
+<ul>
+<li data-evidence="true" id="paragraph-ba1dfa7ab5866cfb-1">
+<code>lme4</code> pour en œuvre des modèles multiniveaux avec une variable dépendante continue.</li>
+<li data-evidence="true" id="paragraph-88547f7a273dbd6e-1">
+<code>performance</code> pour obtenir le coefficient intraclasse (ICC).</li>
+<li data-evidence="true" id="paragraph-daa91da4468f5a6f-1">
+<code>MuMIn</code> pour obtenir les pseudos R<sup>2</sup>.</li>
+</ul>
+</div>
+</div>
+<section class="level2" id="sec-101"><h2 class="anchored">
+<span class="header-section-number">10.1</span> Modèles multiniveaux : deux intérêts majeurs</h2>
+<p data-evidence="true" id="paragraph-1a0dd4f919a18248-1">Les modèles multiniveaux ont deux principaux avantages : analyser la répartition de la variance entre les différents niveaux et introduire des variables explicatives aux différents niveaux du modèle.</p>
+<section class="level3" id="sec-1011"><h3 class="anchored">
+<span class="header-section-number">10.1.1</span> Répartition de la variance entre les différents niveaux</h3>
+<p data-evidence="true" id="paragraph-2818b1e36dfe1241-1">Les modèles multiniveaux permettent d’estimer comment se répartit la variance entre les différents niveaux du jeu de données. Dans les deux exemples de l’encadré précédent, ils permettraient de répondre aux questions suivantes :</p>
+<ul>
+<li data-evidence="true" id="paragraph-426e0e2d69734243-1"><p>Quel niveau explique le plus l’IMC, le niveau individuel (niveau 1) ou le niveau contextuel (niveau 2)?</p></li>
+<li data-evidence="true" id="paragraph-e01d1a46dce078ff-1"><p>Comment se répartit la variance des notes à l’examen de mathématiques entre les trois niveaux? A-t-on plus de variance pour les individus (niveau 1) ou au sein des classes (niveau 2) ou entre les différentes écoles (niveau 3)?</p></li>
+</ul></section><section class="level3" id="sec-1012"><h3 class="anchored">
+<span class="header-section-number">10.1.2</span> Estimation des coefficients aux différents niveaux</h3>
+<p data-evidence="true" id="paragraph-84d7948e4a4db44e-1">Les modèles multiniveaux permettent d’estimer simultanément les coefficients de plusieurs variables indépendantes introduites à chacun des niveaux du modèle. Autrement dit, de voir comment les variables indépendantes introduites aux différents niveaux influencent la variable dépendante (<em>Y</em>) mesurée au niveau 1. Si nous reprenons l’exemple à trois niveaux (élèves/classes/écoles), plusieurs facteurs peuvent influencer la réussite ou la performance scolaire des élèves aux différents niveaux :</p>
+<ul>
+<li data-evidence="true" id="paragraph-5558505fbbf9c8e4-1"><p><strong>Variables indépendantes au niveau 1</strong> (élève) : âge, sexe, statut socioéconomique, langue maternelle autre que la langue d’enseignement…</p></li>
+<li data-evidence="true" id="paragraph-6f24179f57b12a40-1"><p><strong>Variables indépendantes au niveau 2</strong> (classe) : nombre d’élèves par classe, programme spécialisé ou pas…</p></li>
+<li data-evidence="true" id="paragraph-56e52c0864d2850c-1"><p><strong>Variables indépendantes au niveau 3</strong> (école) : indice de défavorisation de l’école, école publique ou privée, qualité des infrastructures de l’école (bâtiment, gymnase, cour d’école)…</p></li>
+</ul>
+<p data-evidence="true" id="paragraph-004776fd2b1993c9-1">Dans la même veine, afin d’illustrer l’apport des modèles multiniveaux dans le champ de la géographie de la santé, Philibert et Apparicio <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-philibert2007statistiques">2007, 129</a>)</span> signalent que « pour un modèle à deux niveaux, il s’agit de modéliser <span class="math inline">\(y_{ij}\)</span>, par exemple l’IMC d’un individu <em>i</em> (niveau 1) résidant dans un quartier <em>j</em> (niveau 2). Il est alors possible de mettre des variables explicatives tant au niveau 1 (âge, sexe, revenu, niveau d’éducation, etc.) qu’au niveau 2 (niveau de défavorisation sociale du quartier, offre de services et d’équipements sportifs et récréatifs, caractéristiques de l’environnement urbain, etc.). Dans cet exemple, nous pouvons voir comment la modélisation multiniveau permet d’estimer simultanément les effets environnementaux et individuels de manière à distinguer la contribution de chacun des niveaux (ex. : l’effet du revenu des individus et celui de la défavorisation du quartier) dans l’explication des variations géographiques observées ».</p>
+<div class="bloc_aller_loin">
+<div class="bloc_aller_loin-header">
+<div class="bloc_aller_loin-icon">
+</div>
+<p data-evidence="true" id="paragraph-f30890d4adbb3a7d-1"><strong>Évaluer les effets de milieu avec des analyses multiniveaux</strong></p>
+</div>
+<div class="bloc_aller_loin-body">
+<p data-evidence="true" id="paragraph-a0968d90427d726c-1">En santé des populations et en études urbaines, les modèles multiniveaux sont largement mobilisés pour évaluer les effets de milieu (<em>neighbourhoods effects</em> ou <em>area effects</em> en anglais).</p>
+<p data-evidence="true" id="paragraph-77fca40e8f7dd7fc-1">Atkinson et Kintrea <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-atkinson2001disentangling">2001, 2278</a>)</span> définissent les « effets de milieu comme le changement net dans les potentialités de l’existence (<em>life chances</em>) attribuable au fait de vivre dans un quartier (ou une zone) plutôt qu’un autre » [traduction libre]. Les effets de milieu peuvent être positifs ou négatifs et concerner aussi bien les enfants que les adultes.</p>
+<p data-evidence="true" id="paragraph-924431b058fe1b4e-1">Les analyses multiniveaux sont particulièrement adaptées à l’évaluation des effets de milieu. En effet, plusieurs phénomènes — état de santé, comportement ou choix individuels — peuvent être influencés à la fois par des caractéristiques individuelles (âge, sexe, niveau de revenu, niveau d’éducation, etc.) et par des caractéristiques contextuelles (caractéristiques du quartier).</p>
+<p data-evidence="true" id="paragraph-db43816505021f1a-1">Avec un modèle multiniveau, une fois contrôlées les caractéristiques individuelles (variables indépendantes mesurées au niveau 1), il est alors possible d’évaluer l’effet des caractéristiques du quartier (variables indépendantes mesurées au niveau 2) sur un phénomène <span class="math inline">\(y_{ij}\)</span> mesuré pour un individu <em>i</em> résidant dans un quartier <em>j</em>.</p>
+</div>
+</div>
+</section></section><section class="level2" id="sec-102"><h2 class="anchored">
+<span class="header-section-number">10.2</span> Différents types de modèles multiniveaux</h2>
+<section class="level3" id="sec-1021"><h3 class="anchored">
+<span class="header-section-number">10.2.1</span> Description du jeu de données utilisé</h3>
+<p data-evidence="true" id="paragraph-34d7ae3a5b27eb55-1">Dans le cadre de cette section, nous présentons uniquement les modèles à deux niveaux, soit celui pour modéliser un phénomène <span class="math inline">\(y_{ij}\)</span>. Pour ce faire, nous utilisons des données tirées d’une étude de Pham et al. <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-apparicio2017disentangling">2017</a>)</span>. Dans cet article, les auteurs souhaitent évaluer les effets des caractéristiques de la forme urbaine et des caractéristiques socioéconomiques sur la couverture des arbres de rue, et ce, à partir d’un modèle multiniveau. Ils disposent ainsi d’une structure hiérarchique de données avec deux niveaux : les tronçons de rue (niveau 1, n = 10 814) inclus dans un et un seul secteur de recensement (niveau 2, n = 312). La variable dépendante (<span class="math inline">\(y_{ij}\)</span>) est le pourcentage de la superficie du tronçon de rue qui est couverte par des arbres, calculé à partir d’images satellites à haute résolution (Quickbird, 60 cm, septembre 2008). L’ensemble des variables utilisées pour les modèles sont reportées au <a href="/book/methodes-quantitatives/10-Multiniveau#tbl-Multi">tableau <span>10.1</span></a>.</p>
+<p data-evidence="true" id="paragraph-a8f9204f85bcf405-1">Sept variables indépendantes relatives à la forme urbaine sont mesurées pour les tronçons de rue, soit la largeur et la longueur de la rue, l’âge médian des bâtiments (introduit également au carré pour vérifier l’existence d’un effet curvilinéaire; voir la <a href="/book/methodes-quantitatives/07-regressionlineaire#sec-07511">section <span>7.5.1.1</span></a>), les pourcentages de bâtiments résidentiels, de duplex et de triplex, le nombre de bâtiments et finalement la distance moyenne entre le bâtiment et la rue. Les variables indépendantes pour les 312 secteurs de recensement (niveau 2) sont extraites du recensement canadien de 2006 (<a href="/book/methodes-quantitatives/10-Multiniveau#tbl-Multi">tableau <span>10.1</span></a>).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-Multi">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-647d9bc92f82bf8d-1">
+<caption>Tableau 10.1: Statistiques descriptives pour les variables des modèles multiniveaux</caption>
+<thead><tr class="header">
+<th>Nom</th>
+<th>Intitulé</th>
+<th>Type</th>
+<th>Niveau</th>
+<th>Moy.</th>
+<th>Écart type</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>PCTArb</td>
+<td>Arbres sur le tronçon de rue (%)</td>
+<td>VD</td>
+<td>1</td>
+<td>7,2</td>
+<td>10,7</td>
+</tr>
+<tr class="even">
+<td>Width</td>
+<td>Largeur des rues</td>
+<td>VI</td>
+<td>1</td>
+<td>16,0</td>
+<td>7,3</td>
+</tr>
+<tr class="odd">
+<td>Length</td>
+<td>Longueur de rues</td>
+<td>VI</td>
+<td>1</td>
+<td>136,0</td>
+<td>87,8</td>
+</tr>
+<tr class="even">
+<td>AgeMed</td>
+<td>Âge médian des bâtiments</td>
+<td>VI</td>
+<td>1</td>
+<td>1 952,7</td>
+<td>28,3</td>
+</tr>
+<tr class="odd">
+<td>ResiPCT</td>
+<td>Bâtiments résidentiels (%)</td>
+<td>VI</td>
+<td>1</td>
+<td>83,5</td>
+<td>28,0</td>
+</tr>
+<tr class="even">
+<td>DuTriPct</td>
+<td>Duplex ou triplex (%)</td>
+<td>VI</td>
+<td>1</td>
+<td>41,8</td>
+<td>39,3</td>
+</tr>
+<tr class="odd">
+<td>NoLog</td>
+<td>Nombre de bâtiments</td>
+<td>VI</td>
+<td>1</td>
+<td>14,0</td>
+<td>14,4</td>
+</tr>
+<tr class="even">
+<td>Setback</td>
+<td>Distance entre le bâtiment et la rue</td>
+<td>VI</td>
+<td>1</td>
+<td>7,2</td>
+<td>4,3</td>
+</tr>
+<tr class="odd">
+<td>ValLog</td>
+<td>Valeur moyenne des logements (milliers de dollars)</td>
+<td>VI</td>
+<td>2</td>
+<td>267,6</td>
+<td>80,0</td>
+</tr>
+<tr class="even">
+<td>UDipPCT</td>
+<td>Diplômés universitaires (%)</td>
+<td>VI</td>
+<td>2</td>
+<td>16,9</td>
+<td>9,6</td>
+</tr>
+<tr class="odd">
+<td>PCTFRAVI</td>
+<td>Personnes à faible revenu (%)</td>
+<td>VI</td>
+<td>2</td>
+<td>30,3</td>
+<td>11,5</td>
+</tr>
+<tr class="even">
+<td>PCTIMGRE</td>
+<td>Immigrants récents (%)</td>
+<td>VI</td>
+<td>2</td>
+<td>10,0</td>
+<td>7,3</td>
+</tr>
+<tr class="odd">
+<td>AvecEnf</td>
+<td>Ménages avec enfants (%)</td>
+<td>VI</td>
+<td>2</td>
+<td>34,8</td>
+<td>12,6</td>
+</tr>
+<tr class="even">
+<td>FranPCT</td>
+<td>Langue maternelle française (%)</td>
+<td>VI</td>
+<td>2</td>
+<td>66,9</td>
+<td>24,1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section><section class="level3" id="sec-1022"><h3 class="anchored">
+<span class="header-section-number">10.2.2</span> Démarche classique pour les modèles multiniveaux</h3>
+<p data-evidence="true" id="paragraph-ba048be2a0f90c8c-1">La démarche habituelle en analyse multiniveau est de réaliser plusieurs modèles, allant du plus simple au plus complexe. Cette stratégie permet habituellement de bien cerner la répartition de la variance entre les différents niveaux et l’apport des variables explicatives introduites aux différents niveaux. De la sorte, cinq types de modèles peuvent être construits :</p>
+<ol>
+<li data-evidence="true" id="paragraph-e3eef2d6f736c661-1"><p>Le modèle vide (appelé aussi modèle inconditionnel) qui comprend des constantes aléatoires au niveau 2, mais aucune variable explicative.</p></li>
+<li data-evidence="true" id="paragraph-f88a5b2ae6001e8c-1"><p>Le modèle avec uniquement les variables indépendantes au niveau 1 et des constantes aléatoires au niveau 2.</p></li>
+<li data-evidence="true" id="paragraph-35476361e177a291-1"><p>Le modèle complet avec les variables indépendantes aux deux niveaux et des constantes aléatoires.</p></li>
+<li data-evidence="true" id="paragraph-9f595dd75a76a499-1"><p>Le modèle complet avec les variables indépendantes aux deux niveaux, incluant une interaction entre une variable indépendante mesurée au niveau 1 et une autre mesurée au niveau 2.</p></li>
+<li data-evidence="true" id="paragraph-3df5396267426128-1"><p>Le modèle avec les variables indépendantes aux deux niveaux et des constantes et pentes aléatoires.</p></li>
+</ol>
+<p data-evidence="true" id="paragraph-fa1563fd1c1a8fc5-1">Dans les sous-sections suivantes, nous détaillons les quatre premiers modèles en prenant soin de montrer les similitudes qu’ils partagent avec les modèles à effets mixtes vus précédemment. Notez d’emblée que les trois premiers modèles sont les plus fréquemment utilisés.</p>
+<section class="level4" id="sec-10221"><h4 class="anchored">
+<span class="header-section-number">10.2.2.1</span> Modèle vide</h4>
+<p data-evidence="true" id="paragraph-73ee72b69f34ce36-1">Comme son nom l’indique, le modèle vide ne comprend aucune variable explicative. Il consiste simplement à faire varier la constante du niveau 1 avec des effets aléatoires au niveau 2, ce qui explique qu’il est souvent comparé à une ANOVA avec des effets aléatoires. En d’autres termes, ce modèle correspond à un GLMM avec constantes aléatoires dans lequel aucune variable indépendante n’est incluse au niveau 1. D’ailleurs, si vous comparez l’<a href="/book/methodes-quantitatives/10-Multiniveau#eq-multiniveauModeleVide">équation <span>10.1</span></a> avec l’<a href="/book/methodes-quantitatives/09-GLMM#eq-glmm2">équation <span>9.2</span></a> au chapitre précédent, vous constaterez que seul le paramètre <span class="math inline">\(\beta_1 x_1\)</span> a été ôté et qu’il comprend aussi deux variances : l’une fixe au niveau 1 (<span class="math inline">\(\sigma_e\)</span>) et l’autre aléatoire (stochastique) au niveau 2 (<span class="math inline">\(\sigma_{\upsilon}\)</span>).</p>
+<p data-evidence="true" id="paragraph-994e594cd94c44bd-1"><span id="eq-multiniveauModeleVide"><span class="math display">\[
+\begin{aligned}
+&amp;Y \sim Normal(\mu,\sigma_e)\\
+&amp;g(\mu) = \beta_0 + \upsilon \\
+&amp;\upsilon \sim Normal(0, \sigma_{\upsilon}) \\
+&amp;g(x) = x
+\end{aligned}
+\tag{10.1}\]</span></span></p>
+<p data-evidence="true" id="paragraph-5b95f17e631f6753-1"><strong>Quel est alors l’intérêt de réaliser un modèle si simple?</strong> À partir des deux variances, il est possible de calculer le <strong>coefficient de corrélation intraclasse</strong> (<em>intraclass-correlation</em> (ICC) en anglais) qui est le rapport entre la variance aléatoire et la somme des variances des deux niveaux, soit fixe et aléatoire (<a href="/book/methodes-quantitatives/10-Multiniveau#eq-multiniveauIcc">équation <span>10.2</span></a>). Ce coefficient varie ainsi de 0 à 1 et indique la proportion de la variance de la variable dépendante qui est imputable au niveau 2. Tous(tes) les auteur(e)s s’entendent sur le fait qu’il est impératif de commencer une analyse de multiniveau en calculant ce modèle vide qui nous informe de la répartition de la variance entre les deux niveaux <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-raudenbush2002hierarchical">Raudenbush et Bryk 2002</a>; <a href="/book/methodes-quantitatives/references#ref-gelman2006data">Gelman et Hill 2006</a>; <a href="/book/methodes-quantitatives/references#ref-tabachnick2007">Tabachnick, Fidell et Ullman 2007</a>; <a href="/book/methodes-quantitatives/references#ref-bressoux2010">Bressoux 2010</a>)</span>. Nous pourrons ensuite analyser l’évolution de ce coefficient dans les modèles subséquents.</p>
+<p data-evidence="true" id="paragraph-1188fdeb3e834aa7-1"><span id="eq-multiniveauIcc"><span class="math display">\[
+\rho = \frac{\sigma_{\upsilon}}{\sigma_{\upsilon} + \sigma_{e}}
+\tag{10.2}\]</span></span></p>
+<p data-evidence="true" id="paragraph-df7ed77a93a0259a-1">Les résultats du modèle vide (inconditionnel) à partir des données de Pham et al. <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-apparicio2017disentangling">2017</a>)</span> sont présentés au <a href="/book/methodes-quantitatives/10-Multiniveau#tbl-ModeleVide">tableau <span>10.2</span></a>. La variance du niveau 1 est de 92,93 contre 19,82 au niveau 2. Le coefficient de corrélation intraclasse vaut alors : <span class="math inline">\(\mbox{19,82} / \mbox{(19,82} + \mbox{92,93}) = \mbox{0,1758}\)</span>. Cela signifie que 18 % de la variance de la variable dépendante sont imputables au niveau 2 (des secteurs de recensement) et 82 % au niveau 1 (des tronçons). Nous verrons comment évolue ce coefficient dans les modèles subséquents.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-ModeleVide">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-9bb36e91dec17265-1">
+<caption>Tableau 10.2: Résultats du modèle vide (modèle 1)</caption>
+<thead><tr class="header">
+<th>Paramètre</th>
+<th>Coefficient</th>
+<th>Erreur type</th>
+<th>Valeur de T</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Effets fixes (niveau 1)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Constante</td>
+<td>7,337</td>
+<td>0,277</td>
+<td>26,466</td>
+</tr>
+<tr class="odd">
+<td>Répartition de la variance</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Variance (niveau 1)</td>
+<td>19,818</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Variance (niveau 2)</td>
+<td>92,925</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Coefficient de corrélation intraclasse</td>
+<td>0,176</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Qualité d’ajustement du modèle</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>AIC</td>
+<td>80 305,219</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>R<sup>2</sup> marginal</td>
+<td>0,000</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>R<sup>2</sup> conditionnel</td>
+<td>0,176</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section><section class="level4" id="sec-10222"><h4 class="anchored">
+<span class="header-section-number">10.2.2.2</span> Modèle avec les variables indépendantes du niveau 1</h4>
+<p data-evidence="true" id="paragraph-e63542861535b625-1">Dans ce second modèle, nous introduisons uniquement les variables explicatives au niveau 1. Par conséquent, ce modèle est tout simplement un modèle à effets mixtes (GLMM) avec des constantes aléatoires largement décrit à la <a href="/book/methodes-quantitatives/09-GLMM#sec-0921">section <span>9.2.1</span></a>). Si vous comparez l’équation du modèle vide (<a href="/book/methodes-quantitatives/10-Multiniveau#eq-multiniveauModeleVide">équation <span>10.1</span></a>) avec l’équation de ce modèle (<a href="/book/methodes-quantitatives/10-Multiniveau#eq-multiniveauModele2">équation <span>10.3</span></a>), vous constaterez que le paramètre <span class="math inline">\(\beta_1 x_1\)</span> a été ajouté. Il correspond au coefficient pour la variable indépendante <span class="math inline">\(X_1\)</span> mesurée au niveau 1 (effet fixe). Nous pourrions alors ajouter d’autres paramètres pour les autres variables indépendantes du modèle, soit <span class="math inline">\(\beta_1 x_1 + \beta_2 x_2+ \ldots + \beta_k x_k\)</span> (<span class="math inline">\(k\)</span> étant le nombre de variables explicatives mesurées au niveau 1, effets fixes).</p>
+<p data-evidence="true" id="paragraph-f5ed301addcf85d4-1"><span id="eq-multiniveauModele2"><span class="math display">\[
+\begin{aligned}
+&amp;Y \sim Normal(\mu,\sigma_e)\\
+&amp;g(\mu) = \beta_0 + \beta_1 x_1 + \upsilon \\
+&amp;\upsilon \sim Normal(0, \sigma_{\upsilon})) \\
+&amp;g(x) = x
+\end{aligned}
+\tag{10.3}\]</span></span></p>
+<p data-evidence="true" id="paragraph-fcaaa7422c36d2ba-1">Les résultats du second modèle sont présentés au <a href="/book/methodes-quantitatives/10-Multiniveau#tbl-Modele2">tableau <span>10.3</span></a>.</p>
+<p data-evidence="true" id="paragraph-fe104b19dbef35c4-1"><strong>La répartition de la variance entre les deux niveaux</strong>. La variance du niveau 1 est désormais de 15,263 contre 80,317 au niveau 2, ce qui permet d’obtenir un coefficient de corrélation intraclasse de 0,1597. Cela signifie que de 16 % de la variance de la variable dépendante sont imputables au niveau 2 (des secteurs de recensement), une fois contrôlées les caractéristiques des tronçons.</p>
+<p data-evidence="true" id="paragraph-48a7270c9896086e-1"><strong>La qualité d’ajustement du modèle</strong>. Dans le chapitre précédent sur les GLMM, nous avons largement décrit plusieurs mesures de la qualité d’ajustement du modèle, notamment l’AIC et les R<sup>2</sup> marginal et conditionnel. À titre de rappel, voici comment interpréter ces mesures :</p>
+<ul>
+<li data-evidence="true" id="paragraph-811f4515faa313e3-1"><p>Plus la valeur de l’AIC est faible, mieux le modèle est ajusté. En comparant les valeurs d’AIC du modèle vide et du modèle avec les variables explicatives du niveau 1 (80 305 <em>versus</em> 78 785), nous constatons, sans surprise, que ce dernier modèle est plus performant.</p></li>
+<li data-evidence="true" id="paragraph-4b914d5f098ce811-1"><p>Le R<sup>2</sup> marginal indique la proportion de la variance expliquée uniquement si les effets fixes sont pris en compte (ici, 0,129). Quant au R<sup>2</sup> conditionnel, il indique la proportion de la variance expliquée à la fois par les effets fixes et aléatoires (ici, 0,268). L’écart important entre les deux R<sup>2</sup> signale que les secteurs de recensement (effets aléatoires, niveau 2) jouent un rôle important dans le modèle.</p></li>
+</ul>
+<p data-evidence="true" id="paragraph-0aba142cb277d792-1"><strong>Quelles informations peut-on tirer des coefficients de régression?</strong> Les variables indépendantes relatives à la forme urbaine les plus importantes sont : le pourcentage de bâtiments résidentiels (<code>ResiPCT</code>), la largeur de la rue (<code>Width</code>) et le nombre de bâtiments (<code>NoLog</code>). Aussi, la distance entre le bâtiment et la rue (<code>Setback</code>) est associée positivement avec la variable dépendante. En effet, à chaque ajout d’un mètre de la distance moyenne entre les bâtiments et le tronçon de rue, la couverture des arbres sur le tronçon augmente de 0,202 point de pourcentage, toutes choses étant égales par ailleurs.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-Modele2">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-0dc2b1ca92dd4196-1">
+<caption>Tableau 10.3: Résultats du modèle avec les variables indépendantes au niveau 1 (modèle 2)</caption>
+<thead><tr class="header">
+<th>Paramètre</th>
+<th>Coefficient</th>
+<th>Erreur type</th>
+<th>Valeur de T</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Effets fixes (niveau 1)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Constante</td>
+<td>-1 028,618</td>
+<td>179,736</td>
+<td>-5,723</td>
+</tr>
+<tr class="odd">
+<td>Width</td>
+<td>-0,129</td>
+<td>0,013</td>
+<td>-10,160</td>
+</tr>
+<tr class="even">
+<td>Length</td>
+<td>0,011</td>
+<td>0,002</td>
+<td>6,322</td>
+</tr>
+<tr class="odd">
+<td>AgeMed</td>
+<td>1,103</td>
+<td>0,186</td>
+<td>5,946</td>
+</tr>
+<tr class="even">
+<td>AgeMed2</td>
+<td>0,000</td>
+<td>0,000</td>
+<td>-6,158</td>
+</tr>
+<tr class="odd">
+<td>ResiPCT</td>
+<td>0,047</td>
+<td>0,003</td>
+<td>13,558</td>
+</tr>
+<tr class="even">
+<td>DuTriPct</td>
+<td>-0,013</td>
+<td>0,003</td>
+<td>-4,842</td>
+</tr>
+<tr class="odd">
+<td>NoLog</td>
+<td>0,147</td>
+<td>0,011</td>
+<td>13,938</td>
+</tr>
+<tr class="even">
+<td>Setback</td>
+<td>0,202</td>
+<td>0,023</td>
+<td>8,792</td>
+</tr>
+<tr class="odd">
+<td>Répartition de la variance</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Variance (niveau 1)</td>
+<td>15,263</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Variance (niveau 2)</td>
+<td>80,317</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Coefficient de corrélation intraclasse</td>
+<td>0,160</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Qualité d’ajustement du modèle</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>AIC</td>
+<td>78 785,827</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>R<sup>2</sup> marginal</td>
+<td>0,129</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>R<sup>2</sup> conditionnel</td>
+<td>0,268</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-357416cb09f960b7-1">Remarquez la valeur de la constante : −1028,618. À titre de rappel, la constante est la valeur que prend la variable dépendante quand toutes les variables indépendantes sont égales à 0. Or, il est impossible qu’elles soient toutes égales à zéro.</p>
+<div class="bloc_astuce">
+<div class="bloc_astuce-header">
+<div class="bloc_astuce-icon">
+</div>
+<p data-evidence="true" id="paragraph-c5db08b966289aee-1"><strong>Centrage des variables quantitatives mesurées au niveau 1</strong></p>
+</div>
+<div class="bloc_astuce-body">
+<p data-evidence="true" id="paragraph-70e1ede83779bc79-1">En analyse multiniveau, il est très courant et souvent recommandé de centrer les variables explicatives quantitatives au niveau 1. Deux options sont alors possibles :</p>
+<ol>
+<li data-evidence="true" id="paragraph-3fadba14a2f01cad-1">Pour une variable indépendante donnée, les observations sont centrées sur leur moyenne générale, c’est-à-dire la moyenne de l’ensemble des observations du jeu de données, soit <span class="math inline">\(X_{ij} - \bar{X}\)</span>. Dans ce cas, la constante est donc la valeur que prend la variable <span class="math inline">\(Y\)</span> quand toutes les variables indépendantes sont égales à leur moyenne respective.</li>
+<li data-evidence="true" id="paragraph-daed77d709a78b36-1">Chaque observation est centrée sur la moyenne de son groupe respectif, soit <span class="math inline">\(X_{ij} - \bar{X}_{.j}\)</span>.</li>
+</ol>
+<p data-evidence="true" id="paragraph-a294ca6e8fe7ee3b-1">Comme signalé par Bressoux <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-bressoux2010">2010, 328</a>)</span>, « dans le premier cas, la variance des pentes sera estimée pour l’individu moyen dans la distribution générale, tandis que dans le second elle est estimée pour l’individu moyen de chaque groupe ».</p>
+<p data-evidence="true" id="paragraph-7b367c5e17fadd62-1">Autrement dit, comparativement à un modèle sans centrage, les valeurs des coefficients pour les variables indépendantes sont les mêmes dans le premier cas (seule la valeur de la constante va changer) tandis qu’elles sont différentes dans le second cas.</p>
+<p data-evidence="true" id="paragraph-b325e4659bd78df1-1">Attention, il ne faut pas appliquer de centrage sur une variable qualitative, qu’elle soit dichotomique, nominale ou ordinale.</p>
+<p data-evidence="true" id="paragraph-7ca9b1708318a2ff-1"><strong>Pourquoi la pratique du centrage en analyse multiniveau est si courante?</strong></p>
+<p data-evidence="true" id="paragraph-b9c1276fcb1db2bb-1">Dans la plupart des livres sur les régressions multiniveaux, le centrage est recommandé, notamment dans l’ouvrage classique de Raudenbush et Bryk <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-raudenbush2002hierarchical">2002</a>)</span>. Rappelons que ces modèles sont largement utilisés en éducation avec une structure hiérarchique classique élève/école/classe. Nous nous intéressons alors à l’individu moyen (l’élève), ce qui explique que le centrage est habituellement appliqué. Par exemple, ne pas centrer l’âge des élèves fait que la constante qui est obtenue est peu interprétable : difficile d’évaluer la note moyenne à un examen quand la variable <em>âge de l’élève</em> a la valeur de 0, tout comme les autres variables explicatives quantitatives relatives à l’élève.</p>
+<p data-evidence="true" id="paragraph-52f8370a46699948-1"><strong>Centrage et réduction de l’ensemble des variables du modèle</strong></p>
+<p data-evidence="true" id="paragraph-51477c257d64ee9c-1">Il est à noter que certains auteurs centrent et réduisent l’ensemble des variables du modèle. À titre de rappel, le centrage consiste à soustraire à chaque valeur la moyenne de la variable; la réduction, à la diviser par l’écart-type de la variable (<a href="/book/methodes-quantitatives/02-univarie#sec-02552">section <span>2.5.5.2</span></a>). Pour chaque variable, la moyenne est alors égale à 0 et l’écart-type à 1. Les coefficients s’interprètent alors en termes d’augmentation d’une unité d’écart-type tant pour la VI que la VD. Ils correspondent alors à des coefficients de régression standardisés (abordés dans la <a href="/book/methodes-quantitatives/07-regressionlineaire#sec-0742">section <span>7.4.2</span></a>). Ce processus de centrage et de réduction des variables peut être motivé par des problèmes de convergence du modèle (lorsque l’algorithme d’optimisation n’arrive pas à trouver une solution pour produire les coefficients).</p>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-d38172ef5c5e9dc4-1">Par conséquent, nous vous proposons de centrer les variables du niveau 1 de notre jeu de données. Si vous comparez les tableaux <a href="/book/methodes-quantitatives/10-Multiniveau#tbl-Modele2"><span>10.3</span></a> et <a href="/book/methodes-quantitatives/10-Multiniveau#tbl-Modele2b"><span>10.4</span></a>, vous constaterez que les valeurs relatives aux coefficients, aux mesures de la répartition de la variance et à la qualité d’ajustement du modèle sont les mêmes. Seule la valeur de la constante change : elle passe de −1028,618 à 7,228. Elle s’interprète désormais de la façon suivante : si toutes les variables explicatives sont égales à leurs moyennes respectives, alors le pourcentage de la superficie du tronçon couverte par des arbres est égal à 7,228 %.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-Modele2b">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-7667408d37ed3420-1">
+<caption>Tableau 10.4: Résultats du modèle avec les variables indépendantes centrées au niveau 1 (modèle 2)</caption>
+<thead><tr class="header">
+<th>Paramètre</th>
+<th>Coefficient</th>
+<th>Erreur type</th>
+<th>Valeur de T</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Effets fixes (niveau 1)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Constante</td>
+<td>7,228</td>
+<td>0,248</td>
+<td>29,151</td>
+</tr>
+<tr class="odd">
+<td>Width.c</td>
+<td>-0,129</td>
+<td>0,013</td>
+<td>-10,160</td>
+</tr>
+<tr class="even">
+<td>Length.c</td>
+<td>0,011</td>
+<td>0,002</td>
+<td>6,322</td>
+</tr>
+<tr class="odd">
+<td>AgeMed.c</td>
+<td>1,103</td>
+<td>0,186</td>
+<td>5,946</td>
+</tr>
+<tr class="even">
+<td>AgeMed2.c</td>
+<td>0,000</td>
+<td>0,000</td>
+<td>-6,158</td>
+</tr>
+<tr class="odd">
+<td>ResiPCT.c</td>
+<td>0,047</td>
+<td>0,003</td>
+<td>13,558</td>
+</tr>
+<tr class="even">
+<td>DuTriPct.c</td>
+<td>-0,013</td>
+<td>0,003</td>
+<td>-4,842</td>
+</tr>
+<tr class="odd">
+<td>NoLog.c</td>
+<td>0,147</td>
+<td>0,011</td>
+<td>13,938</td>
+</tr>
+<tr class="even">
+<td>Setback.c</td>
+<td>0,202</td>
+<td>0,023</td>
+<td>8,792</td>
+</tr>
+<tr class="odd">
+<td>Répartition de la variance</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Variance (niveau 1)</td>
+<td>15,263</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Variance (niveau 2)</td>
+<td>80,317</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Coefficient de corrélation intraclasse</td>
+<td>0,160</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Qualité d’ajustement du modèle</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>AIC</td>
+<td>78 785,827</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>R<sup>2</sup> marginal</td>
+<td>0,129</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>R<sup>2</sup> conditionnel</td>
+<td>0,268</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section><section class="level4" id="sec-10223"><h4 class="anchored">
+<span class="header-section-number">10.2.2.3</span> Modèle complet avec les variables indépendantes aux niveaux 1 et 2</h4>
+<p data-evidence="true" id="paragraph-fdf6828fdcc3491b-1">Le troisième type de modèle consiste à introduire à la fois les variables explicatives mesurées au niveau 1 et au niveau 2 (<a href="/book/methodes-quantitatives/10-Multiniveau#eq-multiniveauModele3">équation <span>10.4</span></a>). Il est communément appelé le modèle complet. Les variables explicatives du niveau 2 sont aussi considérées comme des effets fixes.</p>
+<p data-evidence="true" id="paragraph-1c3cc8171eef610c-1"><span id="eq-multiniveauModele3"><span class="math display">\[
+\begin{aligned}
+&amp;Y \sim Normal(\mu,\sigma_e)\\
+&amp;g(\mu)  = \underbrace{\beta_0 + \beta_1 x_1}_{\mbox{effets fixes (niveau 1)}}+ \underbrace{\beta_2 z_2}_{\mbox{effets fixes (niveau 2)}}+\epsilon \\
+&amp;\upsilon \sim Normal(0, \sigma_{\upsilon}) \\
+&amp;g(x) = x
+\end{aligned}
+\tag{10.4}\]</span></span></p>
+<p data-evidence="true" id="paragraph-a4326c21a55d29f9-1">Les résultats du troisième modèle sont présentés au <a href="/book/methodes-quantitatives/10-Multiniveau#tbl-Modele3">tableau <span>10.5</span></a>. Ce modèle permet d’évaluer les effets des caractéristiques socioéconomiques (mesurés au niveau des secteurs de recensement) sur la couverture des arbres des îlots, une fois contrôlées les caractéristiques de la forme urbaine des tronçons. Rappelons que dans ce modèle, les constantes sont aléatoires et les variables indépendantes au niveau 1 sont centrées.</p>
+<p data-evidence="true" id="paragraph-c4d9d7c5a5265f0d-1"><strong>Quelles informations peut-on tirer des coefficients de régression du niveau 2?</strong> D’emblée, deux caractéristiques n’ont pas d’effet significatif sur la variable dépendante, soit les pourcentages de diplômés universitaires et de ménages avec enfants. Par contre, toutes choses étant égales par ailleurs, la valeur moyenne des logements et le pourcentage d’immigrants récents sont associés à une augmentation de la couverture végétale. À l’inverse, le pourcentage de personnes à faible revenu est associé à une diminution de la couverture végétale.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-Modele3">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-c371f8f60927d603-1">
+<caption>Tableau 10.5: Résultats du modèle avec les variables indépendantes aux niveaux 1 et 2 (modèle 3)</caption>
+<thead><tr class="header">
+<th>Paramètre</th>
+<th>Coefficient</th>
+<th>Erreur type</th>
+<th>Valeur de T</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Effets fixes (niveau 1 : tronçons)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Constante</td>
+<td>-0,518</td>
+<td>3,227</td>
+<td>-0,160</td>
+</tr>
+<tr class="odd">
+<td>Width.c</td>
+<td>-0,132</td>
+<td>0,013</td>
+<td>-10,375</td>
+</tr>
+<tr class="even">
+<td>Length.c</td>
+<td>0,011</td>
+<td>0,002</td>
+<td>6,265</td>
+</tr>
+<tr class="odd">
+<td>AgeMed.c</td>
+<td>1,097</td>
+<td>0,185</td>
+<td>5,920</td>
+</tr>
+<tr class="even">
+<td>AgeMed2.c</td>
+<td>0,000</td>
+<td>0,000</td>
+<td>-6,136</td>
+</tr>
+<tr class="odd">
+<td>ResiPCT.c</td>
+<td>0,046</td>
+<td>0,003</td>
+<td>13,352</td>
+</tr>
+<tr class="even">
+<td>DuTriPct.c</td>
+<td>-0,013</td>
+<td>0,003</td>
+<td>-4,737</td>
+</tr>
+<tr class="odd">
+<td>NoLog.c</td>
+<td>0,148</td>
+<td>0,011</td>
+<td>13,985</td>
+</tr>
+<tr class="even">
+<td>Setback.c</td>
+<td>0,194</td>
+<td>0,023</td>
+<td>8,428</td>
+</tr>
+<tr class="odd">
+<td>Effets fixes (niveau 2 : secteurs de recensement)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>ValLog</td>
+<td>0,016</td>
+<td>0,004</td>
+<td>4,126</td>
+</tr>
+<tr class="odd">
+<td>UDipPCT</td>
+<td>0,014</td>
+<td>0,035</td>
+<td>0,396</td>
+</tr>
+<tr class="even">
+<td>PCTFRAVI</td>
+<td>-0,088</td>
+<td>0,030</td>
+<td>-2,988</td>
+</tr>
+<tr class="odd">
+<td>PCTIMGRE</td>
+<td>0,237</td>
+<td>0,049</td>
+<td>4,870</td>
+</tr>
+<tr class="even">
+<td>AvecEnf</td>
+<td>0,001</td>
+<td>0,032</td>
+<td>0,018</td>
+</tr>
+<tr class="odd">
+<td>FranPCT</td>
+<td>0,052</td>
+<td>0,016</td>
+<td>3,183</td>
+</tr>
+<tr class="even">
+<td>Répartition de la variance</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Variance (niveau 1)</td>
+<td>12,121</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Variance (niveau 2)</td>
+<td>80,347</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Coefficient de corrélation intraclasse</td>
+<td>0,131</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Qualité d’ajustement du modèle</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>AIC</td>
+<td>78 776,845</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>R<sup>2</sup> marginal</td>
+<td>0,160</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>R<sup>2</sup> conditionnel</td>
+<td>0,270</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section><section class="level4" id="sec-10224"><h4 class="anchored">
+<span class="header-section-number">10.2.2.4</span> Modèle avec une interaction entre deux niveaux</h4>
+<p data-evidence="true" id="paragraph-faec7a67f2c25635-1">Dans la <a href="/book/methodes-quantitatives/07-regressionlineaire#sec-0754">section <span>7.5.4</span></a>, nous avons vu comment introduire des variables d’interaction dans une régression linéaire multiple, soit entre deux variables continues (<a href="/book/methodes-quantitatives/07-regressionlineaire#sec-07541">section <span>7.5.4.1</span></a>), soit entre une variable continue et une variable dichotomique (<a href="/book/methodes-quantitatives/07-regressionlineaire#sec-07542">section <span>7.5.4.2</span></a>), soit entre deux variables dichotomiques (<a href="/book/methodes-quantitatives/07-regressionlineaire#sec-07543">section <span>7.5.4.3</span></a>). En analyse multiniveau, il peut être pertinent d’introduire une interaction entre une variable mesurée au niveau 1 et une autre mesurée au niveau 2 (<a href="/book/methodes-quantitatives/10-Multiniveau#eq-multiniveauModele4">équation <span>10.5</span></a>).</p>
+<p data-evidence="true" id="paragraph-25ca06f1b1a95940-1"><span id="eq-multiniveauModele4"><span class="math display">\[
+\begin{aligned}
+&amp;Y \sim Normal(\mu,\sigma_e)\\
+&amp;g(\mu)  = \underbrace{\beta_0 + \beta_1 x_1}_{\mbox{effets fixes (niv. 1)}}+ \underbrace{\beta_2 z_2}_{\mbox{effets fixes (niv. 2)}}+ \underbrace{\beta_3 (x_1 \times z_2)}_{\mbox{interaction (niv. 1 et 2)}}+ \epsilon \\
+&amp;\upsilon \sim Normal(0, \sigma_{\upsilon})) \\
+&amp;g(x) = x
+\end{aligned}
+\tag{10.5}\]</span></span></p>
+<p data-evidence="true" id="paragraph-4643e8285fb8939a-1">Dans le <a href="/book/methodes-quantitatives/10-Multiniveau#tbl-Modele4">tableau <span>10.6</span></a>, nous introduisons une variable d’interaction entre la <em>distance entre le bâtiment et la rue</em> (<code>Setback.c</code>) et le <em>pourcentage de personnes à faible revenu</em> (<code>PCTFRAVI</code>). On constate alors que <code>PCTFRAVI</code> est associé négativement avec la variable dépendante (<span class="math inline">\(\beta =\)</span> −0,079, <em>t</em> = −2,684). Toutefois, lorsqu’elle est mise en interaction avec la variable <code>Setback.c</code>, cette variable est significative et positive (<span class="math inline">\(\beta =\)</span> 0,008, <em>t</em> = 4,591).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-Modele4">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-12fb8fb4288286aa-1">
+<caption>Tableau 10.6: Résultats du modèle avec une variable d’interaction entre les deux niveaux 1 et 2 (modèle 4)</caption>
+<thead><tr class="header">
+<th>Paramètre</th>
+<th>Coefficient</th>
+<th>Erreur type</th>
+<th>Valeur de T</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Effets fixes (niveau 1 : tronçons)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Constante</td>
+<td>-0,009</td>
+<td>3,198</td>
+<td>-0,003</td>
+</tr>
+<tr class="odd">
+<td>Width.c</td>
+<td>-0,136</td>
+<td>0,013</td>
+<td>-10,660</td>
+</tr>
+<tr class="even">
+<td>Length.c</td>
+<td>0,011</td>
+<td>0,002</td>
+<td>6,289</td>
+</tr>
+<tr class="odd">
+<td>AgeMed.c</td>
+<td>1,092</td>
+<td>0,185</td>
+<td>5,894</td>
+</tr>
+<tr class="even">
+<td>AgeMed2.c</td>
+<td>0,000</td>
+<td>0,000</td>
+<td>-6,114</td>
+</tr>
+<tr class="odd">
+<td>ResiPCT.c</td>
+<td>0,046</td>
+<td>0,003</td>
+<td>13,239</td>
+</tr>
+<tr class="even">
+<td>DuTriPct.c</td>
+<td>-0,013</td>
+<td>0,003</td>
+<td>-4,742</td>
+</tr>
+<tr class="odd">
+<td>NoLog.c</td>
+<td>0,145</td>
+<td>0,011</td>
+<td>13,747</td>
+</tr>
+<tr class="even">
+<td>Setback.c</td>
+<td>0,003</td>
+<td>0,048</td>
+<td>0,072</td>
+</tr>
+<tr class="odd">
+<td>Effets fixes (niveau 2 : secteurs de recensement)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>ValLog</td>
+<td>0,016</td>
+<td>0,004</td>
+<td>4,141</td>
+</tr>
+<tr class="odd">
+<td>UDipPCT</td>
+<td>0,009</td>
+<td>0,035</td>
+<td>0,268</td>
+</tr>
+<tr class="even">
+<td>PCTFRAVI</td>
+<td>-0,079</td>
+<td>0,029</td>
+<td>-2,684</td>
+</tr>
+<tr class="odd">
+<td>PCTIMGRE</td>
+<td>0,219</td>
+<td>0,048</td>
+<td>4,543</td>
+</tr>
+<tr class="even">
+<td>AvecEnf</td>
+<td>-0,007</td>
+<td>0,032</td>
+<td>-0,221</td>
+</tr>
+<tr class="odd">
+<td>FranPCT</td>
+<td>0,050</td>
+<td>0,016</td>
+<td>3,072</td>
+</tr>
+<tr class="even">
+<td>Variable d’interaction (niv. 1 et 2)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Setback X PCTFRAVI</td>
+<td>0,008</td>
+<td>0,002</td>
+<td>4,591</td>
+</tr>
+<tr class="even">
+<td>Répartition de la variance</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Variance (niveau 1)</td>
+<td>11,829</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Variance (niveau 2)</td>
+<td>80,239</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Coefficient de corrélation intraclasse</td>
+<td>0,128</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Qualité d’ajustement du modèle</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>AIC</td>
+<td>78 768,659</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>R<sup>2</sup> marginal</td>
+<td>0,163</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>R<sup>2</sup> conditionnel</td>
+<td>0,270</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section></section></section><section class="level2" id="sec-103"><h2 class="anchored">
+<span class="header-section-number">10.3</span> Conditions d’application des régressions multiniveaux</h2>
+<p data-evidence="true" id="paragraph-fdfe657d5a043d3b-1">Puisque les modèles multiniveaux sont une extension des modèles à effets mixtes (GLMM), nous retrouvons globalement les mêmes conditions d’application (voir la <a href="/book/methodes-quantitatives/09-GLMM#sec-093">section <span>9.3</span></a>), dont les principales sont :</p>
+<ol>
+<li data-evidence="true" id="paragraph-2d453ef532d9d8aa-1">l’absence de multicolinéarité excessive,</li>
+<li data-evidence="true" id="paragraph-0abbc3b34d54f9ca-1">la normalité des résidus,</li>
+<li data-evidence="true" id="paragraph-8de8f75187e8511a-1">l’absence d’observations trop influentes dans le modèle.</li>
+</ol>
+<p data-evidence="true" id="paragraph-f514fce6a839e595-1"><strong>Combien de groupes au niveau 2?</strong> Dans la <a href="/book/methodes-quantitatives/09-GLMM#sec-093">section <span>9.3</span></a>, nous avons vu que dans un modèle GLMM, plusieurs auteur(e)s, notamment Gelman et Hill <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-gelman2006data">2006</a>)</span>, préconisent un minimum de cinq groupes dans un modèle à effets mixtes. Toutefois, dans un modèle complet d’une régression multiniveau, nous introduisons aussi des variables indépendantes au niveau 2. Par conséquent, le nombre de groupes doit être augmenté significativement, et ce, idéalement proportionnellement au nombre des variables indépendantes ajoutées au niveau 2. En ce sens, Bressoux <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-bressoux2010">2010, 325</a>)</span> conseille d’avoir au moins 10 groupes pour chaque variable indépendante mesurée au niveau 2. Toujours selon Bressoux <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-bressoux2010">2010, 325</a>)</span>, certains auteurs recommandent même 20 groupes par variable indépendante au niveau 2. En conséquence, bien qu’aucune règle de pouce soit clairement admise, il est clair qu’un modèle complet multiniveau nécessite un nombre de groupes conséquent.</p>
+</section><section class="level2" id="sec-104"><h2 class="anchored">
+<span class="header-section-number">10.4</span> Mise en œuvre dans R</h2>
+<p data-evidence="true" id="paragraph-b540fd7a9b52e745-1">Pour mettre en œuvre des modèles multiniveaux avec une variable dépendante continue, nous utilisons la fonction <code>lmer</code> du <em>package</em> <code>lme4</code>. Pour d’autres distributions, nous pouvons utiliser la fonction <code>glmer</code> implémentant différentes familles de modèles GLM, notamment binomiale (modèle multiniveau logistique), gaussien, Gamma, inverse gaussien, Poisson, Quasi-poisson, etc. Comme pour les modèles GLMM, lorsque d’autres distributions sont nécessaires, il est possible d’utiliser le <em>package</em> <code>gamlss</code>.</p>
+<section class="level3" id="sec-1041"><h3 class="anchored">
+<span class="header-section-number">10.4.1</span> Le modèle vide</h3>
+<p data-evidence="true" id="paragraph-b249136a11fa7df6-1">Dans le code R ci-dessous, la syntaxe <code>lmer(PCTArb ~ 1 + (1| SRNOM),  data = Multiniveau)</code> permet de construire le modèle vide avec la variable indépendante <code>PCTArb</code> et <code>SRNOM</code> comme variable définissant les groupes au niveau 2, soit les 312 secteurs de recensement. À titre de rappel, le modèle vide ne comprend aucune variable indépendante.</p>
+<div class="cell">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/lme4/lme4/">"lme4"</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st">"MuMIn"</span><span class="op">)</span></span>
+<span><span class="co"># chargement du jeu de données</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/load.html">load</a></span><span class="op">(</span><span class="st">"data/multiniveau/dataArbres.RData"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># MODÈLE 1 : modèle vide (sans prédicteurs)</span></span>
+<span><span class="co">#------------------------------------------------------</span></span>
+<span><span class="co"># Écrire Y ~ 1 signifie que le modèle est vide</span></span>
+<span><span class="co"># 1| SRNOM : signifie que l'on fait varier la constante avec la variable SRNOM</span></span>
+<span><span class="va">Modele1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html">lmer</a></span><span class="op">(</span><span class="va">PCTArb</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span><span class="op">|</span> <span class="va">SRNOM</span><span class="op">)</span>,  data <span class="op">=</span> <span class="va">Multiniveau</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Nombre de groupes</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"nombre de groupes ="</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html">unique</a></span><span class="op">(</span><span class="va">Multiniveau</span><span class="op">$</span><span class="va">SRNOM</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>nombre de groupes = 312</code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-e6e50a532324d9f9-1">La fonction <code>summary(Modele1)</code> permet d’afficher les résultats du modèle. Dans la section intitulée <code>Random effects</code>, la variance pour le niveau 2 (<code>SRNOM (Intercept)</code>) est de 19,82 contre 92,93 pour le niveau 1 (<code>Residual</code>). Le coefficient de corrélation intraclasse (ICC) est donc égal à <span class="math inline">\(\mbox{19,82 / (19,82+92,93)} \times \mbox{100 = 17,58}\)</span>%.</p>
+<div class="cell">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Résultats du modèle</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">Modele1</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Linear mixed model fit by REML ['lmerMod']
+Formula: PCTArb ~ 1 + (1 | SRNOM)
+   Data: Multiniveau
+
+REML criterion at convergence: 80299.2
+
+Scaled residuals:
+    Min      1Q  Median      3Q     Max
+-1.9413 -0.5295 -0.2235  0.2175  8.4695
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ SRNOM    (Intercept) 19.82    4.452
+ Residual             92.93    9.640
+Number of obs: 10814, groups:  SRNOM, 312
+
+Fixed effects:
+            Estimate Std. Error t value
+(Intercept)   7.3373     0.2772   26.47</code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-c42f729509a9f477-1">Notez qu’il est possible d’obtenir directement la valeur de l’ICC avec la fonction <code>icc(Modele1)</code> du <em>package</em> <code>performance</code> et les statistiques d’ajustement du modèle avec les fonctions <code>logLik</code>, <code>AIC</code> et <code>BIC</code>.</p>
+<div class="cell">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Calcul de l'ICC (coefficient intraclasse)</span></span>
+<span><span class="fu">performance</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/performance/reference/icc.html">icc</a></span><span class="op">(</span><span class="va">Modele1</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># Intraclass Correlation Coefficient
+
+    Adjusted ICC: 0.176
+  Unadjusted ICC: 0.176</code></pre>
+</div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ICC1</span> <span class="op">&lt;-</span> <span class="fu">performance</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/performance/reference/icc.html">icc</a></span><span class="op">(</span><span class="va">Modele1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Part de la variance de la variable dépendante imputable au niveau 2 : "</span>, </span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">ICC1</span><span class="op">$</span><span class="va">ICC_adjusted</span><span class="op">*</span><span class="fl">100</span>,<span class="fl">2</span><span class="op">)</span>, <span class="st">"%"</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Part de la variance de la variable dépendante imputable au niveau 2 : 17.58%</code></pre>
+</div>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Qualité d'ajustement du modèle</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Statistiques d'ajustement du modèle :"</span>,</span>
+<span>    <span class="st">"\n-2 Log V = "</span>, <span class="op">-</span><span class="fl">2</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html">logLik</a></span><span class="op">(</span><span class="va">Modele1</span><span class="op">)</span>,</span>
+<span>    <span class="st">"\nAIC ="</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html">AIC</a></span><span class="op">(</span><span class="va">Modele1</span><span class="op">)</span>, </span>
+<span>    <span class="st">"\nBIC ="</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html">BIC</a></span><span class="op">(</span><span class="va">Modele1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Statistiques d'ajustement du modèle :
+-2 Log V =  80299.22
+AIC = 80305.22
+BIC = 80327.08</code></pre>
+</div>
+</div>
+</section><section class="level3" id="sec-1042"><h3 class="anchored">
+<span class="header-section-number">10.4.2</span> Modèle avec les variables indépendantes du niveau 1</h3>
+<p data-evidence="true" id="paragraph-6294e1e352a14a0d-1">Le second modèle consiste à introduire les variables indépendantes mesurées pour les tronçons de rue (niveau 1). Notez comment sont centrées préalablement les variables explicatives.</p>
+<div class="cell">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Centrage des variables indépendantes</span></span>
+<span><span class="va">VINiv1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Width"</span> , <span class="st">"Length"</span> , <span class="st">"AgeMed"</span> , <span class="st">"AgeMed2"</span> , <span class="st">"ResiPCT"</span> , <span class="st">"DuTriPct"</span> , <span class="st">"NoLog"</span> , <span class="st">"Setback"</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">e</span> <span class="kw">in</span> <span class="va">VINiv1</span><span class="op">)</span><span class="op">{</span></span>
+<span>  <span class="va">e.c</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="va">e</span>, <span class="st">".c"</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span>
+<span>  <span class="va">Multiniveau</span><span class="op">[[</span><span class="va">e.c</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">Multiniveau</span><span class="op">[[</span><span class="va">e</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">Multiniveau</span><span class="op">[[</span><span class="va">e</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co"># MODÈLE 2 : modèle avec les prédicteurs au niveau 1 (rues) </span></span>
+<span><span class="co"># ------------------------------------------------------</span></span>
+<span><span class="va">Modele2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html">lmer</a></span><span class="op">(</span><span class="va">PCTArb</span> <span class="op">~</span></span>
+<span>                  <span class="co"># Variables indépendantes au niveau 1</span></span>
+<span>                   <span class="va">Width.c</span><span class="op">+</span><span class="va">Length.c</span><span class="op">+</span><span class="va">AgeMed.c</span><span class="op">+</span><span class="va">AgeMed2.c</span><span class="op">+</span><span class="va">ResiPCT.c</span><span class="op">+</span><span class="va">DuTriPct.c</span><span class="op">+</span><span class="va">NoLog.c</span><span class="op">+</span><span class="va">Setback.c</span><span class="op">+</span></span>
+<span>                   <span class="op">(</span><span class="fl">1</span><span class="op">|</span> <span class="va">SRNOM</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">Multiniveau</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Résultats du modèle</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">Modele2</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Linear mixed model fit by REML ['lmerMod']
+Formula: PCTArb ~ Width.c + Length.c + AgeMed.c + AgeMed2.c + ResiPCT.c +
+    DuTriPct.c + NoLog.c + Setback.c + (1 | SRNOM)
+   Data: Multiniveau
+
+REML criterion at convergence: 78763.8
+
+Scaled residuals:
+    Min      1Q  Median      3Q     Max
+-2.9065 -0.5536 -0.1941  0.2569  9.4205
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ SRNOM    (Intercept) 15.26    3.907
+ Residual             80.32    8.962
+Number of obs: 10814, groups:  SRNOM, 312
+
+Fixed effects:
+              Estimate Std. Error t value
+(Intercept)  7.228e+00  2.479e-01  29.151
+Width.c     -1.292e-01  1.272e-02 -10.160
+Length.c     1.085e-02  1.717e-03   6.322
+AgeMed.c     1.103e+00  1.856e-01   5.946
+AgeMed2.c   -2.950e-04  4.791e-05  -6.158
+ResiPCT.c    4.699e-02  3.466e-03  13.558
+DuTriPct.c  -1.299e-02  2.683e-03  -4.842
+NoLog.c      1.473e-01  1.057e-02  13.938
+Setback.c    2.018e-01  2.295e-02   8.792
+
+Correlation of Fixed Effects:
+           (Intr) Wdth.c Lngth. AgMd.c AgMd2. RsPCT. DTrPc. NoLg.c
+Width.c    -0.003
+Length.c    0.011 -0.216
+AgeMed.c    0.000  0.010 -0.014
+AgeMed2.c   0.002 -0.011  0.013 -1.000
+ResiPCT.c   0.056  0.095  0.208  0.023 -0.024
+DuTriPct.c -0.010  0.022  0.086 -0.074  0.077  0.025
+NoLog.c    -0.030  0.156 -0.785 -0.008  0.009 -0.269 -0.127
+Setback.c   0.048 -0.018 -0.146  0.007 -0.008 -0.014  0.035  0.038
+fit warnings:
+Some predictor variables are on very different scales: consider rescaling</code></pre>
+</div>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Calcul de l'ICC (coefficient intraclasse)</span></span>
+<span><span class="fu">performance</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/performance/reference/icc.html">icc</a></span><span class="op">(</span><span class="va">Modele2</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># Intraclass Correlation Coefficient
+
+    Adjusted ICC: 0.160
+  Unadjusted ICC: 0.139</code></pre>
+</div>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ICC2</span> <span class="op">&lt;-</span> <span class="fu">performance</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/performance/reference/icc.html">icc</a></span><span class="op">(</span><span class="va">Modele2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Part de la variance de la variable dépendante "</span>,</span>
+<span>    <span class="st">"\nimputable au niveau 2 : "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">ICC2</span><span class="op">$</span><span class="va">ICC_adjusted</span><span class="op">*</span><span class="fl">100</span>,<span class="fl">2</span><span class="op">)</span>, <span class="st">"%"</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Part de la variance de la variable dépendante
+imputable au niveau 2 : 15.97%</code></pre>
+</div>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Calcul des R2 conditionnel et marginal avec les fonctions</span></span>
+<span><span class="co"># r.squaredGLMM ou r2_nakagawa du package performance</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/MuMIn/man/r.squaredGLMM.html">r.squaredGLMM</a></span><span class="op">(</span><span class="va">Modele2</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           R2m       R2c
+[1,] 0.1292872 0.2683329</code></pre>
+</div>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">r2_nakagawa</span><span class="op">(</span><span class="va">Modele2</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># R2 for Mixed Models
+
+  Conditional R2: 0.268
+     Marginal R2: 0.129</code></pre>
+</div>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Qualité d'ajustement du modèle</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Statistiques d'ajustement du modèle"</span>,</span>
+<span>    <span class="st">"\n-2 Log L = "</span>, <span class="op">-</span><span class="fl">2</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html">logLik</a></span><span class="op">(</span><span class="va">Modele2</span><span class="op">)</span>,</span>
+<span>    <span class="st">"\nAIC ="</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html">AIC</a></span><span class="op">(</span><span class="va">Modele2</span><span class="op">)</span>, </span>
+<span>    <span class="st">"\nBIC ="</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html">BIC</a></span><span class="op">(</span><span class="va">Modele2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Statistiques d'ajustement du modèle
+-2 Log L =  78763.83
+AIC = 78785.83
+BIC = 78866</code></pre>
+</div>
+</div>
+</section><section class="level3" id="sec-1043"><h3 class="anchored">
+<span class="header-section-number">10.4.3</span> Modèle avec les variables indépendantes aux niveaux 1 et 2</h3>
+<p data-evidence="true" id="paragraph-0be84eeeca4b93eb-1">Le troisième modèle comprend à la fois les variables indépendantes mesurées aux deux niveaux (tronçons et secteurs de recensement).</p>
+<div class="cell">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># MODÈLE 3 : modèle complet avec les prédicteurs aux niveaux 1 et 2</span></span>
+<span><span class="co"># ------------------------------------------------------</span></span>
+<span><span class="va">Modele3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html">lmer</a></span><span class="op">(</span><span class="va">PCTArb</span> <span class="op">~</span></span>
+<span>                  <span class="co"># Variables indépendantes au niveau 1</span></span>
+<span>                   <span class="va">Width.c</span><span class="op">+</span><span class="va">Length.c</span><span class="op">+</span><span class="va">AgeMed.c</span><span class="op">+</span><span class="va">AgeMed2.c</span><span class="op">+</span><span class="va">ResiPCT.c</span><span class="op">+</span><span class="va">DuTriPct.c</span><span class="op">+</span><span class="va">NoLog.c</span><span class="op">+</span><span class="va">Setback.c</span><span class="op">+</span></span>
+<span>                  <span class="co"># Variables indépendantes au niveau 2</span></span>
+<span>                  <span class="va">ValLog</span><span class="op">+</span><span class="va">UDipPCT</span><span class="op">+</span><span class="va">PCTFRAVI</span><span class="op">+</span><span class="va">PCTIMGRE</span><span class="op">+</span><span class="va">AvecEnf</span><span class="op">+</span><span class="va">FranPCT</span><span class="op">+</span></span>
+<span>                  <span class="op">(</span><span class="fl">1</span><span class="op">|</span> <span class="va">SRNOM</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">Multiniveau</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Résultats du modèle</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">Modele3</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Linear mixed model fit by REML ['lmerMod']
+Formula: PCTArb ~ Width.c + Length.c + AgeMed.c + AgeMed2.c + ResiPCT.c +
+    DuTriPct.c + NoLog.c + Setback.c + ValLog + UDipPCT + PCTFRAVI +
+    PCTIMGRE + AvecEnf + FranPCT + (1 | SRNOM)
+   Data: Multiniveau
+
+REML criterion at convergence: 78742.8
+
+Scaled residuals:
+    Min      1Q  Median      3Q     Max
+-3.0461 -0.5558 -0.1939  0.2622  9.4190
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ SRNOM    (Intercept) 12.12    3.482
+ Residual             80.35    8.964
+Number of obs: 10814, groups:  SRNOM, 312
+
+Fixed effects:
+              Estimate Std. Error t value
+(Intercept) -5.175e-01  3.227e+00  -0.160
+Width.c     -1.319e-01  1.271e-02 -10.375
+Length.c     1.076e-02  1.717e-03   6.265
+AgeMed.c     1.097e+00  1.854e-01   5.920
+AgeMed2.c   -2.936e-04  4.785e-05  -6.136
+ResiPCT.c    4.649e-02  3.482e-03  13.352
+DuTriPct.c  -1.268e-02  2.677e-03  -4.737
+NoLog.c      1.478e-01  1.057e-02  13.985
+Setback.c    1.944e-01  2.307e-02   8.428
+ValLog       1.591e-02  3.856e-03   4.126
+UDipPCT      1.405e-02  3.546e-02   0.396
+PCTFRAVI    -8.837e-02  2.958e-02  -2.988
+PCTIMGRE     2.367e-01  4.860e-02   4.870
+AvecEnf      5.778e-04  3.226e-02   0.018
+FranPCT      5.213e-02  1.638e-02   3.183
+fit warnings:
+Some predictor variables are on very different scales: consider rescaling</code></pre>
+</div>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Qualité d'ajustement du modèle</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Statistiques d'ajustement du modèle"</span>,</span>
+<span>    <span class="st">"\n-2 Log L = "</span>, <span class="op">-</span><span class="fl">2</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html">logLik</a></span><span class="op">(</span><span class="va">Modele3</span><span class="op">)</span>,</span>
+<span>    <span class="st">"\nAIC ="</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html">AIC</a></span><span class="op">(</span><span class="va">Modele3</span><span class="op">)</span>, <span class="st">"\nBIC ="</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html">BIC</a></span><span class="op">(</span><span class="va">Modele3</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Statistiques d'ajustement du modèle
+-2 Log L =  78742.85
+AIC = 78776.85
+BIC = 78900.75</code></pre>
+</div>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Calcul de l'ICC (coefficient intraclasse)</span></span>
+<span><span class="fu">performance</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/performance/reference/icc.html">icc</a></span><span class="op">(</span><span class="va">Modele3</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># Intraclass Correlation Coefficient
+
+    Adjusted ICC: 0.131
+  Unadjusted ICC: 0.110</code></pre>
+</div>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ICC3</span> <span class="op">&lt;-</span> <span class="fu">performance</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/performance/reference/icc.html">icc</a></span><span class="op">(</span><span class="va">Modele3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Part de la variance de la variable dépendante "</span>,</span>
+<span>    <span class="st">"\nimputable au niveau 2 : "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">ICC3</span><span class="op">$</span><span class="va">ICC_adjusted</span><span class="op">*</span><span class="fl">100</span>,<span class="fl">2</span><span class="op">)</span>, <span class="st">"%"</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Part de la variance de la variable dépendante
+imputable au niveau 2 : 13.11%</code></pre>
+</div>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Calcul des R2 conditionnel et marginal avec les fonctions</span></span>
+<span><span class="co"># r.squaredGLMM ou r2_nakagawa du package performance</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/MuMIn/man/r.squaredGLMM.html">r.squaredGLMM</a></span><span class="op">(</span><span class="va">Modele3</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           R2m      R2c
+[1,] 0.1598477 0.269979</code></pre>
+</div>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">r2_nakagawa</span><span class="op">(</span><span class="va">Modele3</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># R2 for Mixed Models
+
+  Conditional R2: 0.270
+     Marginal R2: 0.160</code></pre>
+</div>
+</div>
+</section><section class="level3" id="sec-10414"><h3 class="anchored">
+<span class="header-section-number">10.4.4</span> Modèle complet avec une interaction</h3>
+<p data-evidence="true" id="paragraph-6f527494902df2d5-1">Le quatrième modèle consiste à ajouter au modèle complet une interaction entre deux variables des deux niveaux.</p>
+<div class="cell">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Variance d'interaction</span></span>
+<span><span class="va">Multiniveau</span><span class="op">$</span><span class="va">PCTFRAVI_Setback</span> <span class="op">&lt;-</span>  <span class="va">Multiniveau</span><span class="op">$</span><span class="va">PCTFRAVI</span> <span class="op">*</span> <span class="va">Multiniveau</span><span class="op">$</span><span class="va">Setback.c</span></span>
+<span></span>
+<span><span class="co"># MODÈLE 4 : interaction aux deux niveaux</span></span>
+<span><span class="co"># ------------------------------------------------------</span></span>
+<span><span class="va">Modele4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html">lmer</a></span><span class="op">(</span><span class="va">PCTArb</span> <span class="op">~</span></span>
+<span>                  <span class="co"># Variables indépendantes au niveau 1</span></span>
+<span>                   <span class="va">Width.c</span><span class="op">+</span><span class="va">Length.c</span><span class="op">+</span><span class="va">AgeMed.c</span><span class="op">+</span><span class="va">AgeMed2.c</span><span class="op">+</span><span class="va">ResiPCT.c</span><span class="op">+</span><span class="va">DuTriPct.c</span><span class="op">+</span><span class="va">NoLog.c</span><span class="op">+</span><span class="va">Setback.c</span><span class="op">+</span></span>
+<span>                  <span class="co"># Variables indépendantes au niveau 2</span></span>
+<span>                  <span class="va">ValLog</span><span class="op">+</span><span class="va">UDipPCT</span><span class="op">+</span><span class="va">PCTFRAVI</span><span class="op">+</span><span class="va">PCTIMGRE</span><span class="op">+</span><span class="va">AvecEnf</span><span class="op">+</span><span class="va">FranPCT</span><span class="op">+</span></span>
+<span>                  <span class="co"># Variable d'interaction</span></span>
+<span>                  <span class="va">PCTFRAVI_Setback</span><span class="op">+</span></span>
+<span><span class="op">(</span><span class="fl">1</span><span class="op">|</span> <span class="va">SRNOM</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">Multiniveau</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Résultats du modèle</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">Modele4</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Linear mixed model fit by REML ['lmerMod']
+Formula: PCTArb ~ Width.c + Length.c + AgeMed.c + AgeMed2.c + ResiPCT.c +
+    DuTriPct.c + NoLog.c + Setback.c + ValLog + UDipPCT + PCTFRAVI +
+    PCTIMGRE + AvecEnf + FranPCT + PCTFRAVI_Setback + (1 | SRNOM)
+   Data: Multiniveau
+
+REML criterion at convergence: 78732.7
+
+Scaled residuals:
+    Min      1Q  Median      3Q     Max
+-3.0148 -0.5568 -0.1922  0.2598  9.4261
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ SRNOM    (Intercept) 11.83    3.439
+ Residual             80.24    8.958
+Number of obs: 10814, groups:  SRNOM, 312
+
+Fixed effects:
+                   Estimate Std. Error t value
+(Intercept)      -0.0094840  3.1984732  -0.003
+Width.c          -0.1356543  0.0127250 -10.660
+Length.c          0.0107911  0.0017159   6.289
+AgeMed.c          1.0915688  0.1851983   5.894
+AgeMed2.c        -0.0002923  0.0000478  -6.114
+ResiPCT.c         0.0460769  0.0034803  13.239
+DuTriPct.c       -0.0126785  0.0026735  -4.742
+NoLog.c           0.1453667  0.0105748  13.747
+Setback.c         0.0034430  0.0475943   0.072
+ValLog            0.0158168  0.0038196   4.141
+UDipPCT           0.0094041  0.0351462   0.268
+PCTFRAVI         -0.0788297  0.0293729  -2.684
+PCTIMGRE          0.2193705  0.0482873   4.543
+AvecEnf          -0.0070626  0.0319907  -0.221
+FranPCT           0.0498673  0.0162308   3.072
+PCTFRAVI_Setback  0.0081695  0.0017794   4.591
+fit warnings:
+Some predictor variables are on very different scales: consider rescaling</code></pre>
+</div>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Qualité d'ajustement du modèle</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Statistiques d'ajustement du modèle"</span>,</span>
+<span>    <span class="st">"\n-2 Log L = "</span>, <span class="op">-</span><span class="fl">2</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html">logLik</a></span><span class="op">(</span><span class="va">Modele4</span><span class="op">)</span>,</span>
+<span>    <span class="st">"\nAIC ="</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html">AIC</a></span><span class="op">(</span><span class="va">Modele3</span><span class="op">)</span>, <span class="st">"\nBIC ="</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html">BIC</a></span><span class="op">(</span><span class="va">Modele4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Statistiques d'ajustement du modèle
+-2 Log L =  78732.66
+AIC = 78776.85
+BIC = 78899.85</code></pre>
+</div>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Calcul de l'ICC (coefficient intraclasse)</span></span>
+<span><span class="fu">performance</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/performance/reference/icc.html">icc</a></span><span class="op">(</span><span class="va">Modele4</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># Intraclass Correlation Coefficient
+
+    Adjusted ICC: 0.128
+  Unadjusted ICC: 0.108</code></pre>
+</div>
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ICC4</span> <span class="op">&lt;-</span> <span class="fu">performance</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/performance/reference/icc.html">icc</a></span><span class="op">(</span><span class="va">Modele4</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Part de la variance de la variable dépendante "</span>,</span>
+<span>    <span class="st">"\nimputable au niveau 2 : "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">ICC4</span><span class="op">$</span><span class="va">ICC_adjusted</span><span class="op">*</span><span class="fl">100</span>,<span class="fl">2</span><span class="op">)</span>, <span class="st">"%"</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Part de la variance de la variable dépendante
+imputable au niveau 2 : 12.85%</code></pre>
+</div>
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Calcul des R2 conditionnel et marginal avec les fonctions</span></span>
+<span><span class="co"># r.squaredGLMM ou r2_nakagawa du package performance</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/MuMIn/man/r.squaredGLMM.html">r.squaredGLMM</a></span><span class="op">(</span><span class="va">Modele4</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           R2m      R2c
+[1,] 0.1628372 0.270394</code></pre>
+</div>
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">r2_nakagawa</span><span class="op">(</span><span class="va">Modele4</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># R2 for Mixed Models
+
+  Conditional R2: 0.270
+     Marginal R2: 0.163</code></pre>
+</div>
+</div>
+</section><section class="level3" id="sec-1045"><h3 class="anchored">
+<span class="header-section-number">10.4.5</span> Comparaison des quatre modèles</h3>
+<p data-evidence="true" id="paragraph-80d46cd590c97275-1">Pour comparer les modèles, nous utilisons habituellement les statistiques d’ajustement du modèle vues plus haut, soit le maximum de vraisemblance (<em>−2 Log-likelihood</em>), l’AIC, l’ICC et les R<sup>2</sup> marginal et conditionnel.</p>
+<div class="cell">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">c_logLik</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html">logLik</a></span><span class="op">(</span><span class="va">Modele1</span><span class="op">)</span>,<span class="fu"><a href="https://rdrr.io/r/stats/logLik.html">logLik</a></span><span class="op">(</span><span class="va">Modele2</span><span class="op">)</span>,<span class="fu"><a href="https://rdrr.io/r/stats/logLik.html">logLik</a></span><span class="op">(</span><span class="va">Modele3</span><span class="op">)</span>,<span class="fu"><a href="https://rdrr.io/r/stats/logLik.html">logLik</a></span><span class="op">(</span><span class="va">Modele4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ICC</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu">performance</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/performance/reference/icc.html">icc</a></span><span class="op">(</span><span class="va">Modele1</span><span class="op">)</span><span class="op">$</span><span class="va">ICC_adjusted</span>,</span>
+<span>         <span class="fu">performance</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/performance/reference/icc.html">icc</a></span><span class="op">(</span><span class="va">Modele2</span><span class="op">)</span><span class="op">$</span><span class="va">ICC_adjusted</span>,</span>
+<span>         <span class="fu">performance</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/performance/reference/icc.html">icc</a></span><span class="op">(</span><span class="va">Modele3</span><span class="op">)</span><span class="op">$</span><span class="va">ICC_adjusted</span>,</span>
+<span>         <span class="fu">performance</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/performance/reference/icc.html">icc</a></span><span class="op">(</span><span class="va">Modele4</span><span class="op">)</span><span class="op">$</span><span class="va">ICC_adjusted</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">R2m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/MuMIn/man/r.squaredGLMM.html">r.squaredGLMM</a></span><span class="op">(</span><span class="va">Modele1</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>         <span class="fu"><a href="https://rdrr.io/pkg/MuMIn/man/r.squaredGLMM.html">r.squaredGLMM</a></span><span class="op">(</span><span class="va">Modele2</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>         <span class="fu"><a href="https://rdrr.io/pkg/MuMIn/man/r.squaredGLMM.html">r.squaredGLMM</a></span><span class="op">(</span><span class="va">Modele3</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>         <span class="fu"><a href="https://rdrr.io/pkg/MuMIn/man/r.squaredGLMM.html">r.squaredGLMM</a></span><span class="op">(</span><span class="va">Modele4</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">R2c</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/MuMIn/man/r.squaredGLMM.html">r.squaredGLMM</a></span><span class="op">(</span><span class="va">Modele1</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>         <span class="fu"><a href="https://rdrr.io/pkg/MuMIn/man/r.squaredGLMM.html">r.squaredGLMM</a></span><span class="op">(</span><span class="va">Modele2</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>         <span class="fu"><a href="https://rdrr.io/pkg/MuMIn/man/r.squaredGLMM.html">r.squaredGLMM</a></span><span class="op">(</span><span class="va">Modele3</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>         <span class="fu"><a href="https://rdrr.io/pkg/MuMIn/man/r.squaredGLMM.html">r.squaredGLMM</a></span><span class="op">(</span><span class="va">Modele4</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>            Modele <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Modèle 1 (vide)"</span>, </span>
+<span>                       <span class="st">"Modèle 2 (VI : niv. 1)"</span>, </span>
+<span>                       <span class="st">"Modèle 3 (VI : niv. 1 et 2)"</span>,</span>
+<span>                       <span class="st">"Modèle 4 (interaction niv. 1 et 2"</span><span class="op">)</span>,</span>
+<span>            dl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html">AIC</a></span><span class="op">(</span><span class="va">Modele1</span>, <span class="va">Modele2</span>, <span class="va">Modele3</span>, <span class="va">Modele4</span><span class="op">)</span><span class="op">$</span><span class="va">df</span>,</span>
+<span>            Moins2LogLik <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span><span class="op">*</span><span class="va">c_logLik</span>,<span class="fl">0</span><span class="op">)</span>,</span>
+<span>            AIC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html">AIC</a></span><span class="op">(</span><span class="va">Modele1</span>, <span class="va">Modele2</span>, <span class="va">Modele3</span>, <span class="va">Modele4</span><span class="op">)</span><span class="op">$</span><span class="va">AIC</span>,<span class="fl">0</span><span class="op">)</span>,</span>
+<span>            ICC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">ICC</span>,<span class="fl">4</span><span class="op">)</span>,</span>
+<span>            R2marg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">R2m</span>,<span class="fl">3</span><span class="op">)</span>,</span>
+<span>            R2cond <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">R2c</span>,<span class="fl">3</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                             Modele dl Moins2LogLik   AIC    ICC R2marg R2cond
+1                   Modèle 1 (vide)  3        80299 80305 0.1758  0.000  0.176
+2            Modèle 2 (VI : niv. 1) 11        78764 78786 0.1597  0.129  0.268
+3       Modèle 3 (VI : niv. 1 et 2) 17        78743 78777 0.1311  0.160  0.270
+4 Modèle 4 (interaction niv. 1 et 2 18        78733 78769 0.1285  0.163  0.270</code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-66c75ba83696216a-1">Vous constaterez ci-dessus que les valeurs d’AIC et de -2 log de vraisemblance diminuent des modèles 1 à 4, signalant une amélioration progressive des modèles. Cela se traduit aussi par une augmentation du R<sup>2</sup> conditionnel incluant à la fois les effets fixes et aléatoires. Sans surprise, la valeur du coefficient de corrélation intraclasse diminue du modèle vide au modèle complet : plus nous ajoutons de variables dépendantes, plus la capacité explicative du niveau 2 diminue.</p>
+<p data-evidence="true" id="paragraph-b8c1afc893195102-1">Il est également judicieux de vérifier si un modèle est significativement différent du modèle précédent avec la fonction <code>anova</code> qui compare les différences de leurs déviances. En guise d’exemple, la différence de déviance de 59 (<span class="math inline">\(\mbox{78 625}-\mbox{78 684}=\mbox{59}\)</span>) entre les modèles 3 et 2 (modèle complet <em>versus</em> modèle GLMM) avec six degrés de liberté – puisque le modèle 3 inclut six variables indépendantes de plus que le précédent (<span class="math inline">\(\mbox{17}-\mbox{11}=\mbox{6}\)</span>) – est significative (<em>p</em> &lt; 0,001). Cela indique que le modèle 3 est plus performant que le précédent.</p>
+<div class="cell">
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html">anova</a></span><span class="op">(</span><span class="va">Modele1</span>, <span class="va">Modele2</span>, <span class="va">Modele3</span>, <span class="va">Modele4</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Data: Multiniveau
+Models:
+Modele1: PCTArb ~ 1 + (1 | SRNOM)
+Modele2: PCTArb ~ Width.c + Length.c + AgeMed.c + AgeMed2.c + ResiPCT.c + DuTriPct.c + NoLog.c + Setback.c + (1 | SRNOM)
+Modele3: PCTArb ~ Width.c + Length.c + AgeMed.c + AgeMed2.c + ResiPCT.c + DuTriPct.c + NoLog.c + Setback.c + ValLog + UDipPCT + PCTFRAVI + PCTIMGRE + AvecEnf + FranPCT + (1 | SRNOM)
+Modele4: PCTArb ~ Width.c + Length.c + AgeMed.c + AgeMed2.c + ResiPCT.c + DuTriPct.c + NoLog.c + Setback.c + ValLog + UDipPCT + PCTFRAVI + PCTIMGRE + AvecEnf + FranPCT + PCTFRAVI_Setback + (1 | SRNOM)
+        npar   AIC   BIC logLik deviance    Chisq Df Pr(&gt;Chisq)
+Modele1    3 80304 80326 -40149    80298
+Modele2   11 78706 78786 -39342    78684 1614.351  8  &lt; 2.2e-16 ***
+Modele3   17 78659 78783 -39313    78625   59.131  6  6.758e-11 ***
+Modele4   18 78640 78771 -39302    78604   21.166  1  4.213e-06 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+</section></section><section class="level2" id="sec-105"><h2 class="anchored">
+<span class="header-section-number">10.5</span> Quiz de révision du chapitre</h2>
+<div class="card" id="Chapitre10_Multiniveau">
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-b124c362ec29e0a6-1">
+Quels sont les deux intérêts majeurs des modèles multiniveaux?
+</div>
+<div data-evidence="true" id="paragraph-1c7ceba856fdc0dc-1">
+Relisez au besoin la <a href="/book/methodes-quantitatives/10-Multiniveau#sec-101">section <span>10.1</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-123e46f522c955e5-1">
+<tbody><tr>
+<td>
+Analyser la répartition de la variance entre les différents niveaux
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+Introduire des variables explicatives aux différents niveaux du modèle
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+Construire des splines
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-98afa218fd424d66-1">
+Le modèle vide comprend :
+</div>
+<div data-evidence="true" id="paragraph-5ea4d65ccde82355-1">
+Relisez au besoin la <a href="/book/methodes-quantitatives/10-Multiniveau#sec-10221">section <span>10.2.2.1</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-241f8581f930ee88-1">
+<tbody><tr>
+<td>
+aucune variable explicative
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+plusieurs variables explicatives aux niveaux 1 et 2
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-da57f4fa8e394f8d-1">
+Un modèle avec uniquement les variables indépendantes du niveau 1 est un modèle à effets mixtes (GLMM).
+</div>
+<div data-evidence="true" id="paragraph-d5c838809e1a87be-1">
+Relisez au besoin la <a href="/book/methodes-quantitatives/10-Multiniveau#sec-10222">section <span>10.2.2.2</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-ff28678c276a1c62-1">
+<tbody><tr>
+<td>
+Vrai
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+Faux
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-a58ee50b3e0db7d0-1">
+Quelle mesure permet d’analyser la répartition de la variance entre les deux niveaux?
+</div>
+<div data-evidence="true" id="paragraph-5ea4d65ccde82355-2">
+Relisez au besoin la <a href="/book/methodes-quantitatives/10-Multiniveau#sec-10221">section <span>10.2.2.1</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-aaed92f51c276852-1">
+<tbody><tr>
+<td>
+Coefficients de régression
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+Coefficient de corrélation intraclasse
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+AIC
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-9e93239a7c3f5c2a-1">
+Un modèle complet comprend des variables explicatives aux deux niveaux.
+</div>
+<div data-evidence="true" id="paragraph-8c3e43fe45cba4be-1">
+Relisez au besoin la <a href="/book/methodes-quantitatives/10-Multiniveau#sec-10223">section <span>10.2.2.3</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-ff28678c276a1c62-2">
+<tbody><tr>
+<td>
+Vrai
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+Faux
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-ec428e9a39f7cf4f-1">
+Est-ce possible d’introduire une interaction entre une variable mesurée au niveau 1 et une autre mesurée au niveau 2?
+</div>
+<div data-evidence="true" id="paragraph-fc40f6d6f80a7f14-1">
+Relisez au besoin la <a href="/book/methodes-quantitatives/10-Multiniveau#sec-10224">section <span>10.2.2.4</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-ff28678c276a1c62-3">
+<tbody><tr>
+<td>
+Vrai
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+Faux
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card" id="quiz-result">
+<p><span id="quiz-percent"></span></p>
+</div>
+</div>
+<div class="references csl-bib-body hanging-indent" id="refs">
+<div class="csl-entry" data-evidence="true" id="ref-atkinson2001disentangling">
+Atkinson, Rowland et Keith Kintrea. 2001. <span>« Disentangling area effects: Evidence from deprived and non-deprived neighbourhoods. »</span> <em>Urban studies</em> 38 (12): 2277‑2298. <a href="https://doi.org/10.1080%2F00420980120087162">https://doi.org/10.1080%2F00420980120087162</a>.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-bressoux2010">
+Bressoux, Pascal. 2010. <em>Mod<span>é</span>lisation statistique appliqu<span>é</span>e aux sciences sociales</em>. De boeck.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-gelman2006data">
+Gelman, Andrew et Jennifer Hill. 2006. <em>Data analysis using regression and multilevel/hierarchical models</em>. Cambridge university press.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-apparicio2017disentangling">
+Pham, Thi-Thanh-Hien, Philippe Apparicio, Shawn Landry et Joseph Lewnard. 2017. <span>« Disentangling the effects of urban form and socio-demographic context on street tree cover: A multi-level analysis from Montr<span>é</span>al. »</span> <em>Landscape and Urban Planning</em> 157: 422‑433. <a href="https://dx.doi.org/10.1016/j.landurbplan.2016.09.001">http://dx.doi.org/10.1016/j.landurbplan.2016.09.001</a>.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-philibert2007statistiques">
+Philibert, Mathieu D et Philippe Apparicio. 2007. <span>« Statistiques spatiales appliqu<span>é</span>es <span>à</span> l’analyse de donn<span>é</span>es de sant<span>é</span>. »</span> In <em>Géographie de la santé : un panorama</em>, 111‑132. Economica.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-raudenbush2002hierarchical">
+Raudenbush, Stephen W et Anthony S Bryk. 2002. <em>Hierarchical linear models: Applications and data analysis methods</em>. Vol. 1. Sage.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-tabachnick2007">
+Tabachnick, Barbara G, Linda S Fidell et Jodie B Ullman. 2007. <em>Using multivariate statistics</em>. Pearson.
+</div>
+</div>
+</section></main>

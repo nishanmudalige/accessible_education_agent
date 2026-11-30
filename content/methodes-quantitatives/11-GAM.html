@@ -1,0 +1,1094 @@
+<main class="content" id="quarto-document-content"><div class="quarto-title" data-evidence="true" id="paragraph-9aec5866b68eb50f-1">
+<h1 class="title"><span class="quarto-section-identifier" id="sec-chap11"><span class="chapter-number">11</span>  <span class="chapter-title">Modèles généralisés additifs</span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+<p data-evidence="true" id="paragraph-7415c1b12ceaaa47-1">Dans les précédents chapitres, nous avons eu l’occasion d’explorer toute une panoplie de modèles : régressions linéaires, modèles généralisés, modèles généralisés à effets mixtes et modèles multiniveaux. Dans ce chapitre, nous abordons une nouvelle extension dans le monde des régressions : les modèles généralisés additifs (<em>Generalized additive model</em> en anglais — GAM). Cette extension a pour but de permettre de modéliser des relations non linéaires entre les variables indépendantes et la variable dépendante.</p>
+<div class="bloc_package">
+<div class="bloc_package-header">
+<div class="bloc_package-icon">
+</div>
+<p data-evidence="true" id="paragraph-f0edd65d6cb26277-1"><strong>Liste des <em>packages</em> utilisés dans ce chapitre</strong></p>
+</div>
+<div class="bloc_package-body">
+<ul>
+<li data-evidence="true" id="paragraph-5517af0f76673d67-1">Pour créer des graphiques :
+<ul>
+<li>
+<code>ggplot2</code> le seul, l’unique!</li>
+<li>
+<code>ggpubr</code> pour combiner des graphiques et réaliser des diagrammes.</li>
+<li>
+<code>metR</code> pour placer des étiquettes sur des isolignes.</li>
+</ul>
+</li>
+<li data-evidence="true" id="paragraph-38d338bc247a6800-1">Pour jouer avec des <em>splines</em> :
+<ul>
+<li>
+<code>splines2</code> pour construire les fonctions de base de nombreuses <em>splines</em>.</li>
+<li>
+<code>segmented</code> pour ajuster des modèles avec des coefficients variant par segment.</li>
+</ul>
+</li>
+<li data-evidence="true" id="paragraph-a82aff188da6b98a-1">Pour ajuster des modèles GAM :
+<ul>
+<li>
+<code>mgcv</code>, le <em>package</em> de référence pour ajuster des GAM dans R!</li>
+<li>
+<code>gamlss</code>, un second <em>package</em> très flexible pour ajuster des GAM.</li>
+<li>
+<code>gamlss.add</code>, une extension de <code>gamlss</code> ajoutant des distributions supplémentaires.</li>
+</ul>
+</li>
+<li data-evidence="true" id="paragraph-6debc1fe49d2963d-1">Pour analyser des modèles GAM :
+<ul>
+<li>
+<code>itsadug</code> pour notamment extraire certains résultats d’un GAM.</li>
+<li>
+<code>mixedup</code> pour notamment extraire les effets aléatoires d’un GAM.</li>
+<li>
+<code>DHARMa</code> pour le diagnostic des résidus simulés.</li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<section class="level2" id="sec-111"><h2 class="anchored">
+<span class="header-section-number">11.1</span> Introduction</h2>
+<p data-evidence="true" id="paragraph-eb8b799ad522a6f2-1">Puisque les modèles GAM sont une extension des modèles GLM, ils peuvent s’appliquer à des modèles pour des variables indépendantes qualitatives, de comptage ou continues. Nous l’appliquons ici, à titre d’illustration, à une variable indépendante continue. Pour rappel, la formule décrivant un modèle linéaire généralisé (GLM) utilisant une distribution normale et une fonction de lien identitaire est la suivante :</p>
+<p data-evidence="true" id="paragraph-061e71fba1f22394-1"><span id="eq-glm1B"><span class="math display">\[
+\begin{aligned}
+&amp;Y \sim Normal(\mu,\sigma)\\
+&amp;g(\mu) = \beta_0 + \beta X\\
+&amp;g(x) = x
+\end{aligned}
+\tag{11.1}\]</span></span></p>
+<p data-evidence="true" id="paragraph-8db0a8748cbfb3fc-1">Les coefficients <span class="math inline">\(\beta\)</span> permettent de quantifier l’effet des variables indépendantes (<em>X</em>) sur la moyenne (l’espérance) (<span class="math inline">\(\mu\)</span>) de la variable dépendante (<em>Y</em>). Un coefficient <span class="math inline">\(\beta_k\)</span> négatif indique que, si la variable <span class="math inline">\(X_k\)</span> augmente, alors la variable <em>Y</em> tend à diminuer et inversement, si le coefficient est positif. L’inconvénient de cette formulation est que le modèle est capable de capter uniquement des relations linéaires entre ces variables. Or, il existe de nombreuses situations dans lesquelles une variable indépendante a un lien non linéaire avec une variable dépendante; voici quelques exemples :</p>
+<ul>
+<li data-evidence="true" id="paragraph-377535f139b48b3d-1"><p>Si nous mesurons le niveau de bruit émis par une source sonore (variable dépendante) à plusieurs endroits et que nous tentons de prédire l’intensité sonore en fonction de la distance à la source (variable indépendante), nous pouvons nous attendre à observer une relation non linéaire entre les deux. En effet, le son étant une énergie se dispersant selon une sphère dans l’espace, son intensité est inversement proportionnelle au carré de la distance avec la source sonore.</p></li>
+<li data-evidence="true" id="paragraph-d693f967d8516cba-1"><p>La concentration de la pollution atmosphérique en ville suit généralement des patrons temporels et spatiaux influencés directement par la météorologie et les activités humaines. Autrement dit, il serait absurde d’introduire l’espace de façon linéaire (avec un gradient nord-sud ou est-ouest), ou le moment de la journée de façon linéaire (comme si la pollution augmentait du matin au soir ou inversement). En guise d’exemple, la <a href="/book/methodes-quantitatives/11-GAM#fig-gam1">figure <span>11.1</span></a>, tirée de <span class="citation">Gelb et Apparicio (<a href="/book/methodes-quantitatives/references#ref-2020_3">2020</a>)</span>, illustre bien ces variations temporelles pour deux polluants (le dioxyde d’azote et l’ozone).</p></li>
+</ul>
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam1">
+<figure class="figure" data-evidence="true" id="paragraph-8d333d3172384efa-1"><p><img alt="Deux graphiques en courbes juxtaposés montrent l’effet marginal de l’heure sur la concentration prédite de dioxyde d’azote (a, à gauche) et d’ozone (b, à droite), avec l’heure en abscisse et la concentration en microgrammes par mètre cube en ordonnée. Les deux panneaux présentent de nombreuses courbes noires en tirets et des bandes grisées qui se chevauchent. Les courbes du dioxyde d’azote présentent généralement un pic le matin et un autre le soir, avec un creux à la mi-journée, tandis que celles de l’ozone remontent généralement d’un creux matinal jusqu’à un pic vers 14 heures avant de redescendre." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/b96e0c227f01bdda9cc1e90e.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.1: Patron journalier du dioxyde d’azote et de l’ozone à Paris</figcaption></figure>
+</div>
+<section class="level3" id="sec-1111"><h3 class="anchored">
+<span class="header-section-number">11.1.1</span> Non-linéarité fonctionnelle</h3>
+<p data-evidence="true" id="paragraph-fa1183ea5d471820-1">Il existe de nombreuses façons d’introduire des relations non linéaires dans un modèle. La première et la plus simple à mettre en œuvre est de transformer la variable indépendante à l’aide d’une fonction inverse, exponentielle, logarithmique ou autre.</p>
+<p data-evidence="true" id="paragraph-a42164ccd38d4368-1">Prenons un premier exemple avec une variable <em>Y</em> que nous tentons de prédire avec une variable <em>X</em>, présenté à la <a href="/book/methodes-quantitatives/11-GAM#fig-gam2">figure <span>11.2</span></a>. Si nous ajustons une droite de régression à ces données (en bleu), nous constatons que l’augmentation de <em>X</em> est associée à une augmentation de <em>Y</em>. Cependant, la droite de régression est très éloignée des données et ne capte qu’une petite partie de la relation. Une lecture attentive permet de constater que l’effet de <em>X</em> sur <em>Y</em> augmente de plus en plus rapidement à mesure que <em>X</em> augmente. Cette forme est caractéristique d’une relation exponentielle. Nous pouvons donc transformer la variable <em>X</em> avec la fonction exponentielle afin d’obtenir un meilleur ajustement (en rouge).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam2">
+<figure class="figure" data-evidence="true" id="paragraph-7dc3bd06d7c82e67-1"><p><img alt="Nuage de points avec x en abscisse (graduations de moins trois à deux) et y en ordonnée (graduations de moins cinq à vingt), sans unités indiquées. Les petits points noirs se concentrent au centre et remontent vers le coin supérieur droit ; une droite bleue ascendante traverse le nuage. Une courbe exponentielle rouge, presque horizontale au départ près de zéro en ordonnée, coupe la droite bleue vers x égal à moins un puis de nouveau un peu au-delà de un, avant de monter fortement ; aucun point ni aucune région ne porte d’étiquette." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/52e1792dd6aaecfe443a81cb.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.2: Relation non linéaire exponentielle</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-edbce00379994382-1">La <a href="/book/methodes-quantitatives/11-GAM#fig-gam3">figure <span>11.3</span></a> illustre trois autres situations avec les fonctions logarithmique, logistique inverse et racine carrée. Cette approche peut donner des résultats intéressants si vous disposez d’une bonne justification théorique sur la forme attendue de la relation entre <em>X</em> et <em>Y</em>.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam3">
+<figure class="figure" data-evidence="true" id="paragraph-fd91c6818278522c-1"><p><img alt="Trois nuages de points noirs ont x en abscisse et y en ordonnée, sans unités ni points ou régions étiquetés. En haut à gauche, la courbe logarithmique rouge descend d’abord fortement puis s’aplatit, tandis que la droite bleue est décroissante. En haut à droite, la courbe logistique inverse rouge monte en S d’un palier proche de zéro à un palier proche de un ; en bas à gauche, la courbe rouge de la fonction racine carrée monte d’abord fortement puis plus lentement, et la droite bleue est croissante dans ces deux graphiques." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/40c62c3b6f77869ace167ef7.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.3: Autres relations non linéaires</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-b06aa34456fd3ed9-1">Il existe également des cas de figure dans lesquels aucune fonction ne donne de résultats pertinents, comme illustré à la <a href="/book/methodes-quantitatives/11-GAM#fig-gam4">figure <span>11.4</span></a>. Nous constatons facilement qu’aucune des fonctions proposées n’est capable de bien capter la relation entre les deux variables. Puisque cette relation est complexe, il convient alors d’utiliser une autre stratégie pour la modéliser.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam4">
+<figure class="figure" data-evidence="true" id="paragraph-a7e278cffd156405-1"><p><img alt="Nuage de points avec x2 en abscisse de 0 à 1 et y en ordonnée, gradué à 0, 5, 10 et 15 ; aucune unité n’est indiquée. Les points noirs atteignent leurs valeurs les plus élevées vers une abscisse de 0,25, puis tendent à redescendre ; aucun point ni aucune région ne porte d’étiquette. La légende « forme fonctionelle » distingue trois ajustements décroissants : une droite bleue (« lineaire »), une courbe rouge (« logarithme ») qui chute puis devient presque horizontale et une courbe vert sarcelle (« racine carrée ») qui s’aplatit plus progressivement." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/95c471cee416af8a7624580f.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.4: Relation non linéaire plus complexe</figcaption></figure>
+</div>
+</div>
+</div>
+</section><section class="level3" id="sec-1112"><h3 class="anchored">
+<span class="header-section-number">11.1.2</span> Non-linéarité avec des polynomiales</h3>
+<p data-evidence="true" id="paragraph-0141fa13cac3b201-1">Nous avons vu, dans le chapitre sur la régression simple (<a href="/book/methodes-quantitatives/07-regressionlineaire#sec-07511">section <span>7.5.1.1</span></a>), qu’il est possible d’utiliser des polynomiales pour ajuster des relations non linéaires. Pour rappel, il s’agit simplement d’ajouter à un modèle la variable <em>X</em> à différents exposants (<span class="math inline">\(X+X^2+\dots+X^k\)</span>). Chaque exposant supplémentaire (chaque ordre supplémentaire) permet au modèle d’ajuster une relation plus complexe. Rien de tel qu’un graphique pour illustrer le tout (<a href="/book/methodes-quantitatives/11-GAM#fig-gam5">figure <span>11.5</span></a>).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam5">
+<figure class="figure" data-evidence="true" id="paragraph-dc0f428654b009c7-1"><p><img alt="Quatre nuages de points disposés en deux rangées de deux montrent les mêmes points noirs, avec des courbes polynomiales bleues de degrés deux, trois, quatre et cinq dans l’ordre de lecture. L’axe horizontal x va de 0 à 1 et l’axe vertical y porte les graduations 0, 5, 10 et 15 ; aucune unité n’est indiquée et aucun point ni aucune région ne porte d’étiquette. La courbe de degré deux forme une large arche ; celle de degré trois culmine vers x égal à 0,3, descend puis remonte légèrement à droite, tandis que celles de degrés quatre et cinq culminent vers x égal à 0,2, descendent, s’aplatissent brièvement puis chutent de nouveau." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/9cd53faa7b4b9fc8a01a4bbe.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.5: Visualisation de plusieurs polynomiales</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-17b43ac4c8c7430a-1">L’enjeu est de sélectionner le bon nombre de degrés de la polynomiale pour le modèle. Chaque degré supplémentaire constitue une nouvelle variable dans le modèle, et donc un paramètre supplémentaire. Un trop faible nombre de degrés produit des courbes trop simplistes, alors qu’un nombre trop élevé conduit à un surajustement (<em>overfitting</em> en anglais) du modèle. La <a href="/book/methodes-quantitatives/11-GAM#fig-gam6">figure <span>11.6</span></a> illustre ces deux situations.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam6">
+<figure class="figure" data-evidence="true" id="paragraph-472b5deef9c9d851-1"><p><img alt="Un nuage de points noirs présente x de 0 à 1 en abscisse et y en ordonnée ; les axes sont sans unité et aucun point ni aucune région ne porte d’étiquette. La courbe polynomiale bleue de degré deux forme un large arc qui culmine vers une ordonnée de 10 avant de redescendre. La courbe rouge de degré douze présente un creux près du bord gauche, atteint une ordonnée d’environ 13,5 pour une abscisse de 0,24, puis redescend et forme une bosse plus petite avant de finir près de la courbe bleue." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/59e15fd205e3edbc2e1dd77d.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.6: Sur et sous-ajustement d’une polynomiale</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-da9454f258ec025d-1">Un des problèmes inhérents à l’approche des polynomiales est la difficulté d’interprétation. En effet, les coefficients ne sont pas directement interprétables et seule une figure représentant les prédictions du modèle permet d’avoir une idée de l’effet de la variable <em>X</em> sur la variable <em>Y</em>.</p>
+</section><section class="level3" id="sec-1113"><h3 class="anchored">
+<span class="header-section-number">11.1.3</span> Non-linéarité par segments</h3>
+<p data-evidence="true" id="paragraph-755196df26348c57-1">Un compromis intéressant offrant une interprétation simple et une relation potentiellement complexe consiste à découper la variable <em>X</em> en segments, puis d’ajuster un coefficient pour chacun de ces segments. Nous obtenons ainsi une ligne brisée et des coefficients faciles à interpréter (<a href="/book/methodes-quantitatives/11-GAM#fig-gam7">figure <span>11.7</span></a>). Nous ne présentons pas d’exemple d’application dans R, mais sachez que le <em>package</em> <code>segmented</code> permet d’ajuster ce type de modèle.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam7">
+<figure class="figure" data-evidence="true" id="paragraph-ec502df8142bddd4-1"><p><img alt="Un nuage de points noirs sur un quadrillage gris illustre une régression par segments, avec x2 en abscisse (de 0 à 1) et y en ordonnée (graduations à 0, 5, 10 et 15) ; aucune unité n’est indiquée. La ligne bleue ajustée monte fortement jusqu’à un sommet proche de (0,23 ; 14,5), redescend jusqu’à environ (0,42 ; 8,4), puis décroît plus doucement jusqu’à environ (1 ; 4,5). Aucun point ni aucune région ne porte d’étiquette." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/4fe57e7001f56bc12741b2d9.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.7: Régression par segment</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-b108d80ae4953f90-1">L’enjeu est alors de déterminer le nombre de points et la localisation de points de rupture. L’inconvénient majeur de cette approche est qu’en réalité, peu de phénomènes sont marqués par des ruptures très nettes.</p>
+<p data-evidence="true" id="paragraph-7e4dfec166d4dc19-1">À la <a href="/book/methodes-quantitatives/11-GAM#fig-gam7">figure <span>11.7</span></a>, nous avons divisé la variable <em>X</em> en trois segments (<span class="math inline">\(k_1\)</span>, <span class="math inline">\(k_2\)</span> et <span class="math inline">\(k_3\)</span>), définis respectivement avec les intervalles suivants : [0,00-0,22], [0,22-0,41] et [0,41-1,00]. Concrètement, cela revient à diviser la variable <em>X</em> en trois nouvelles variables <span class="math inline">\(X_{k1}\)</span>, <span class="math inline">\(X_{k2}\)</span>, et <span class="math inline">\(X_{k3}\)</span>. La valeur de <span class="math inline">\(X_{ik}\)</span> est égale à <span class="math inline">\(x_i\)</span> si <span class="math inline">\(x_i\)</span> se trouve dans l’intervalle propre à <em>k</em>, et à 0 autrement. Ici, nous obtenons trois coefficients :</p>
+<ul>
+<li data-evidence="true" id="paragraph-30d75801cfaf78bd-1"><p>le premier est positif, une augmentation de <em>X</em> sur le premier segment est associée à une augmentation de <em>Y</em>;</p></li>
+<li data-evidence="true" id="paragraph-84bbdc97f6057ca3-1"><p>le second est négatif, une augmentation de <em>X</em> sur le second segment est associée à une diminution de <em>Y</em>;</p></li>
+<li data-evidence="true" id="paragraph-3da963712c2b36a1-1"><p>le troisième est aussi négatif, une augmentation de <em>X</em> sur le troisième segment est associée à une diminution de <em>Y</em>, mais moins forte que pour le second segment.</p></li>
+</ul></section><section class="level3" id="sec-1114"><h3 class="anchored">
+<span class="header-section-number">11.1.4</span> Non-linéarité avec des <em>splines</em>
+</h3>
+<p data-evidence="true" id="paragraph-4fe821fdc246cfb8-1">La dernière approche, et certainement la plus flexible, est d’utiliser ce que l’on appelle une <em>spline</em> pour capter des relations non linéaires. Une <em>spline</em> est une fonction créant des variables supplémentaires à partir d’une variable <em>X</em> et d’une fonction de base. Ces variables supplémentaires, appelées bases (<em>basis</em> en anglais), sont ajoutées au modèle; la sommation de leurs valeurs multipliées par leurs coefficients permet de capter les relations non linéaires entre une variable dépendante et une variable indépendante. Le nombre de bases et leur localisation (plus souvent appelé nœuds) permettent de contrôler la complexité de la fonction non linéaire.</p>
+<p data-evidence="true" id="paragraph-7522402824527833-1">Prenons un premier exemple simple avec une fonction de base triangulaire (<em>tent basis</em> en anglais). Nous créons ici une <em>spline</em> avec sept nœuds répartis équitablement sur l’intervalle de valeurs de la variable <em>X</em>. Les sept bases qui en résultent sont présentées à la <a href="/book/methodes-quantitatives/11-GAM#fig-gam8">figure <span>11.8</span></a>. Dans cette figure, chaque sommet d’un triangle correspond à un nœud et chaque triangle correspond à une base.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam8">
+<figure class="figure" data-evidence="true" id="paragraph-d068f30304d01da1-1"><p><img alt="Ce nuage de points a pour abscisse x2, de 0 à 1, et pour ordonnée y, avec des graduations à 0, 5, 10 et 15 ; aucune unité n’est indiquée. Les points noirs atteignent leurs valeurs les plus élevées vers une abscisse de 0,25, puis suivent une tendance générale à la baisse. Le long de l’axe horizontal, six fonctions de base triangulaires de couleurs différentes se chevauchent, chacune montant de zéro à environ 3 avant de redescendre à zéro ; une septième, en rose, monte au bord droit." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/942ec344a290cbcce13184d9.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.8: Bases de la spline triangulaire</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-091cd65ed72fdafe-1">En ajoutant ces bases dans notre modèle de régression, nous pouvons ajuster un coefficient pour chacune et le représenter en multipliant ces bases par les coefficients obtenus avec une simple régression linéaire (<a href="/book/methodes-quantitatives/11-GAM#fig-gam9">figure <span>11.9</span></a>).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam9">
+<figure class="figure" data-evidence="true" id="paragraph-0618cced46e7b709-1"><p><img alt="Nuage de points avec x2 en abscisse, de 0 à 1, et y en ordonnée, gradué à 0, 5, 10 et 15 ; aucune unité n’est indiquée. Les points noirs atteignent leurs valeurs les plus élevées près de x2 égal à 0,25, puis tendent à descendre. Six splines triangulaires se chevauchent, partant de zéro et y revenant : les sommets rouge et doré sont les plus hauts, suivis de sommets plus bas en vert, turquoise, cyan et violet ; une ligne rose monte à l’extrémité droite." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/8a26507661bf7b8e70199e13.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.9: Spline triangulaire multipliée par ces coefficients</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-84eaeadcce4c2b2c-1">Nous remarquons ainsi que les bases correspondant à des valeurs plus fortes de <em>Y</em> ont reçu des coefficients plus élevés. Pour reconstituer la fonction non linéaire, il suffit d’additionner ces bases multipliées par leurs coefficients, soit la ligne bleue à la <a href="/book/methodes-quantitatives/11-GAM#fig-gam10">figure <span>11.10</span></a>.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam10">
+<figure class="figure" data-evidence="true" id="paragraph-0c3cc8d424bc5077-1"><p><img alt="Ce graphique de spline triangulaire a pour abscisse x deux, de 0 à 1, et pour ordonnée y, avec des graduations à 0, 5, 10 et 15 ; aucune unité n’est indiquée. Les points noirs représentent les observations, et les fonctions de base triangulaires en tirets gris se chevauchent au-dessus de la droite où y vaut zéro. La spline bleue en trait plein, linéaire par morceaux, culmine vers 14 pour une abscisse de 0,28, retombe à environ 7,5, reste presque horizontale, puis descend jusqu’à environ 3,5 au bord droit." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/39b6267ef44c1ab64b86b2fe.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.10: Spline triangulaire</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-c1644b5df1653ce6-1">La fonction de base triangulaire est intéressante pour présenter la logique qui sous-tend les <em>splines</em>, mais elle est rarement utilisée en pratique. On lui préfère généralement d’autres formes donnant des résultats plus lisses comme les <em>B-spline</em> quadratiques, <em>B-spline</em> cubiques, <em>M-spline</em>, <em>Duchon spline</em>, etc.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam11">
+<figure class="figure" data-evidence="true" id="paragraph-21c017687c5b03fd-1"><p><img alt="Quatre nuages de points disposés en carré comparent les B-splines quadratiques (en haut à gauche), les B-splines cubiques (en haut à droite), les M-splines (en bas à gauche) et les splines de Duchon (en bas à droite). Chaque graphique présente y en ordonnée (graduations de 0 à 20) en fonction de x2 en abscisse (de 0 à 1), sans unité ni étiquette de point ou de région. Aux points noirs se superposent des courbes de base grises en tirets et une courbe d’ajustement bleue continue qui culmine près de 0,25 en abscisse, redescend, se stabilise ou remonte légèrement, puis décroît." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/36a784a4b45557ba833483d9.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.11: Comparaison de différentes bases</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-73d25bc2c097eddb-1">Les approches que nous venons de décrire sont regroupées sous l’appellation de modèles additifs. Dans les prochaines sous-sections, nous nous concentrons davantage sur les <em>splines</em> du fait de leur plus grande flexibilité.</p>
+</section></section><section class="level2" id="sec-112"><h2 class="anchored">
+<span class="header-section-number">11.2</span> <em>Spline</em> de régression et <em>spline</em> de lissage</h2>
+<p data-evidence="true" id="paragraph-b57a154a00869389-1">Dans les exemples précédents, nous avons vu que la construction d’une <em>spline</em> nécessite d’effectuer deux choix importants : le nombre de nœuds et leur localisation. Un trop grand nombre de nœuds conduit à un surajustement du modèle alors qu’un trop faible nombre de nœuds conduit à un sous-ajustement. Lorsque ces choix sont effectués par l’utilisateur et que les bases sont ajoutées manuellement dans le modèle tel que décrit précédemment, nous parlons alors de <strong><em>splines</em> de régression</strong> (<em>Regression Spline</em> en anglais).</p>
+<p data-evidence="true" id="paragraph-9797048adc15e6ee-1">Une approche a été proposée pour faciliter le choix du nombre de nœuds, il s’agit de <strong><em>splines</em> de lissage</strong> (<em>smoothing spline</em> en anglais). L’idée derrière cette approche est d’introduire dans le modèle une pénalisation associée avec le nombre de nœuds (ou degré de liberté) de la <em>spline</em>, dans un souci de parcimonie : chaque nœud supplémentaire doit suffisamment contribuer au modèle pour être conservé. Il n’est pas nécessaire ici de rentrer dans le détail mathématique de cette pénalisation qui est un peu complexe. Retenez simplement qu’elle dépend d’un paramètre appelé <span class="math inline">\(\lambda\)</span> :</p>
+<ul>
+<li data-evidence="true" id="paragraph-8147df0404bd6c05-1"><p>plus <span class="math inline">\(\lambda\)</span> tend vers 0, plus la pénalisation est faible et plus la <em>spline</em> de lissage devient une simple <em>spline</em> de régression;</p></li>
+<li data-evidence="true" id="paragraph-3f8e54c6f0d6f89e-1"><p>à l’inverse, plus elle est forte, plus la pénalité est importante, au point que la <em>spline</em> peut se résumer à une simple ligne droite.</p></li>
+</ul>
+<p data-evidence="true" id="paragraph-3d64f9409f1ac1b0-1">Cela est illustré à la <a href="/book/methodes-quantitatives/11-GAM#fig-gam12">figure <span>11.12</span></a> comprenant trois <em>splines</em> avec 20 nœuds et des valeurs <span class="math inline">\(\lambda\)</span> différentes contrôlant la force de la pénalité.</p>
+<p data-evidence="true" id="paragraph-bd61ee832c6868d9-1">Bien évidemment, nous constatons qu’avec la <em>spline</em> de régression (non pénalisée), 20 nœuds conduisent à un fort surajustement du modèle. En revanche, les <em>splines</em> de lissage (pénalisées) permettent de corriger ce problème de surajustement. Toutefois, une valeur trop importante de <span class="math inline">\(\lambda\)</span> conduit à un sous-ajustement du modèle (ici <span class="math inline">\(\lambda = 3\)</span> et <span class="math inline">\(\lambda = 100\)</span>, lignes verte et bleue).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam12">
+<figure class="figure" data-evidence="true" id="paragraph-dbd7c8113d51c917-1"><p><img alt="Nuage de points noirs avec x de zéro à un en abscisse et y en ordonnée, sans unité indiquée. Dans la légende « pénalisation », la courbe rouge correspond à lambda égal à zéro virgule cinq et la turquoise à lambda égal à trois ; toutes deux culminent près de x égal à un quart, puis décroissent, avec un sommet plus élevé pour la rouge. La courbe verte, pour lambda égal à cent, décroît sur tout l’intervalle, tandis que la spline de régression violette présente le sommet le plus élevé près de x égal à un quart et plusieurs ondulations plus petites." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/332b801352d6bbb1d8fbf358.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.12: Pénalisation des splines</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-d7035b1c65638759-1">Avec les <em>splines</em> de lissage, l’enjeu est de sélectionner une valeur optimale de <span class="math inline">\(\lambda\)</span>. Le plus souvent, les <em>packages</em> R <strong>estiment eux-mêmes</strong> ce paramètre à partir des données utilisées dans le modèle. Toutefois, gardez en mémoire que vous pouvez modifier ce paramètre. Mentionnons également que les <em>splines</em> de lissage peuvent être reparamétrées dans un modèle pour être intégrées comme des effets aléatoires. Dans ce cas-ci, <span class="math inline">\(\lambda\)</span> est remplacé par un simple paramètre de variance directement estimé dans le modèle <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-wood2004stable">Wood 2004</a>)</span>.</p>
+</section><section class="level2" id="sec-113"><h2 class="anchored">
+<span class="header-section-number">11.3</span> Interprétation d’une <em>spline</em>
+</h2>
+<p data-evidence="true" id="paragraph-7becd77558bd3f79-1">L’interprétation d’une <em>spline</em> se fait à l’aide de graphiques. En effet, puisqu’elle est composée d’un ensemble de coefficients appliqués à des bases, il est difficile d’interpréter directement ces derniers. Nous préférons alors représenter la fonction obtenue à l’aide d’un graphique, illustrant son <strong>effet marginal</strong>. Ce graphique est construit en trois étapes :</p>
+<ol>
+<li data-evidence="true" id="paragraph-d92cc51c57298043-1"><p>Créer un jeu de données fictif dans lequel l’ensemble des variables indépendantes sont fixées à leurs moyennes respectives, sauf la variable pour laquelle nous souhaitons représenter la <em>spline</em>. Pour cette dernière, un ensemble de valeurs allant de son minimum à son maximum est utilisé;</p></li>
+<li data-evidence="true" id="paragraph-bbc75dc7d1deaf8e-1"><p>Utiliser le modèle pour prédire les valeurs attendues de la variable dépendante pour chacune des observations fictives ainsi créées;</p></li>
+<li data-evidence="true" id="paragraph-e09c237dff4b4764-1"><p>Afficher les prédictions obtenues dans un graphique.</p></li>
+</ol>
+<p data-evidence="true" id="paragraph-1f929e5d2b3dccda-1">Notez ici qu’un graphique des effets marginaux se base sur les prédictions du modèle. Si un modèle est mal ajusté, les prédictions ne seront pas fiables et il sera inutile d’interpréter la <em>spline</em> obtenue.</p>
+<p data-evidence="true" id="paragraph-c39b0166641ae538-1">Il est aussi possible, dans le cas des <em>splines</em> de lissage, d’interpréter les <em>estimated degrees of freedom</em> (EDF) qui constituent une approximation du nombre de nœuds de la <em>spline</em>. S’ils ne nous renseignent pas sur la forme de la <em>spline</em>, ils nous indiquent son niveau de complexité. Une <em>spline</em> avec un EDF de 1 est en réalité un simple terme linéaire. Plus l’EDF augmente, plus la <em>spline</em> est complexe.</p>
+</section><section class="level2" id="sec-114"><h2 class="anchored">
+<span class="header-section-number">11.4</span> Multicolinéarité non linéaire</h2>
+<p data-evidence="true" id="paragraph-d3fa1fe698a8b38b-1">Lorsque des <em>splines</em> sont ajoutées dans un modèle, il est nécessaire de vérifier si ces dernières ne posent pas un problème de multicolinéarité. Cependant, le VIF ne peut plus être utilisé du fait de la non-linéarité des relations modélisées. Il est alors nécessaire d’utiliser une autre mesure : la concurvité (<em>concurvity</em>) permettant de mesurer sur une échelle allant de 0 à 1 à quel point deux <em>splines</em> ont en réalité capturé le même effet et se substituent l’une à l’autre. Une valeur de 0 indique une absence totale de concurvité alors qu’une valeur de 1 indique que deux <em>splines</em> sont rigoureusement identiques (modèle non identifiable).</p>
+</section><section class="level2" id="sec-115"><h2 class="anchored">
+<span class="header-section-number">11.5</span> <em>Splines</em> avancées</h2>
+<p data-evidence="true" id="paragraph-0373ab59d0e9fc2e-1">Jusqu’ici, nous avons seulement présenté le cas le plus simple pour lequel une <em>spline</em> est construite à partir d’une seule variable dépendante continue, mais les <strong>splines</strong> peuvent être utilisées dans de nombreux autres contextes et ont une incroyable flexibilité. Nous détaillons ici trois exemples fréquents : les <em>splines</em> cycliques, les <em>splines</em> variant par groupe et les <em>splines</em> multivariées. Pour une description complète des effets non linéaires possibles avec <code>mgcv</code>, n’hésitez pas à consulter sa <a href="https://stat.ethz.ch/R-manual/R-patched/library/mgcv/html/smooth.terms.html">documentation</a>.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-exemplesplines">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-b1af0af7a83f57fc-1">
+<caption>Tableau 11.1: Exemples de splines avancées</caption>
+<thead><tr class="header">
+<th>Type</th>
+<th>Code</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>spline cyclique</td>
+<td><code>s(x, bs = 'cc')</code></td>
+<td>Une spline cyclique doit être utilisée si le 0 de la variable X correspond également à sa valeur maximum. Un bon exemple est le temps dans une journée, car 24 h est équivalent à 0 h</td>
+</tr>
+<tr class="even">
+<td>spline variant par groupe</td>
+<td><code>s(x, by = x2)</code></td>
+<td>Une spline variant par groupe permet d’ajuster une spline à une variable X1 différente pour chaque groupe identifié par une variable qualitative X2</td>
+</tr>
+<tr class="odd">
+<td>spline bivariée</td>
+<td><code>s(x1,x2)</code></td>
+<td>Une spline bivariée est utilisée pour modéliser l’interaction non linéaire de deux variables X1 et X2 s’exprimant dans la même unité (typiquement des coordonnées géographiques cartésiennes)</td>
+</tr>
+<tr class="even">
+<td>spline d’interaction complète</td>
+<td><code>te(x1,x2)</code></td>
+<td>Une spline d’interaction permet de modéliser l’interaction non linéaire de deux variables continues pouvant s’exprimer dans des unités différentes, elle combine les effets spécifiques de chacune des deux variables et leur interaction</td>
+</tr>
+<tr class="odd">
+<td>spline d’interaction partielle</td>
+<td><code>s(x1) + s(x2) + ti(x1,x2)</code></td>
+<td>Une spline d’interaction partielle permet de distinguer les effets non linéaires individuels de deux variables de leur interaction non linéaire</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<section class="level3" id="sec-1151"><h3 class="anchored">
+<span class="header-section-number">11.5.1</span> <em>Splines</em> cycliques</h3>
+<p data-evidence="true" id="paragraph-9b316e94b6c4f3fa-1">Une <em>spline</em> cyclique est une extension d’une <em>spline</em> classique dont les bases aux extrémités sont spécifiées de telle sorte que la valeur au départ de la <em>spline</em> soit la même que celle à la fin de la <em>spline</em>. Cela permet à la <em>spline</em> de former une boucle, ce qui est particulièrement intéressant pour des variables dont le 0 et la valeur maximale correspondent en réalité à la même valeur. L’exemple le plus parlant est certainement le cas d’une variable représentant la mesure d’un angle en degrés. Les valeurs de 0 et 360 sont identiques et les valeurs 350 et 10 sont toutes les deux à une distance de 10 degrés de 0. Un autre exemple possible serait de considérer l’heure comme une variable continue; dans ce cas, 24 h et 0 h signifient la même chose.</p>
+<p data-evidence="true" id="paragraph-3cae58c028d97530-1">Prenons un exemple concret. Nous souhaitons modéliser la concentration de dioxyde d’azote (NO<sub>2</sub>) à Paris, mesurée par un ensemble de stations fixes. Nous pourrions nous attendre à ce que le NO<sub>2</sub> suive chaque jour un certain patron. Concrètement, à proximité d’axes routiers majeurs, nous nous attendons à observer des pics suivant les flux pendulaires. À la <a href="/book/methodes-quantitatives/11-GAM#fig-gam13">figure <span>11.13</span></a>, nous retrouvons bien les deux pics attendus correspondant aux heures de pointe du matin et du soir. Aussi, comme indiqué par la ligne rouge, la valeur prédite par la <em>spline</em> est la même à 24 h et à 0 h.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam13">
+<figure class="figure" data-evidence="true" id="paragraph-6c38b586177b6850-1"><p><img alt="Un nuage de points présente le moment de la journée en heures en abscisse et la concentration de dioxyde d’azote en ordonnée, sans unité de concentration indiquée. Une spline cyclique bleue traverse le nuage de points gris, avec un creux vers 3 h, un pic vers 7 h, un second creux vers 13 h et un pic plus élevé vers 19 h. À ses deux extrémités, la courbe rejoint une droite horizontale rouge en tirets à une concentration d’environ 33." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/0a8db2d95b0799f48238396d.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.13: Spline cyclique pour modéliser la concentration de dioxyde d’azote</figcaption></figure>
+</div>
+</div>
+</div>
+</section><section class="level3" id="sec-1152"><h3 class="anchored">
+<span class="header-section-number">11.5.2</span> Splines par groupe</h3>
+<p data-evidence="true" id="paragraph-5c0d2eebac04e358-1">Tel qu’abordé dans les chapitres précédents, il arrive régulièrement que les observations appartiennent à différents groupes. Dans ce cas de figure, nous pouvons être amenés à vérifier si la relation décrite par une <em>spline</em> est identique pour chacun des groupes d’observations. Il s’agit alors d’ajuster une <em>spline</em> différente par groupe. Dans l’exemple précédent, chaque valeur de NO<sub>2</sub> a été mesurée par une station fixe de mesure spécifique. Compte tenu du fait que l’environnement autour de chaque station est particulier, nous pourrions s’attendre à ce que les valeurs de NO<sub>2</sub> ne présentent pas exactement les mêmes patrons journaliers pour chaque station.</p>
+<p data-evidence="true" id="paragraph-ff7545e77f5e98fd-1">À la <a href="/book/methodes-quantitatives/11-GAM#fig-gam14">figure <span>11.14</span></a>, il est possible de constater que le NO<sub>2</sub> suit globalement le même patron temporel pour l’ensemble des stations à l’exception de trois d’entres-elles. Il s’agit en réalité de stations situées dans des secteurs ruraux de la région parisienne, et donc moins impactées par le trafic routier.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam14">
+<figure class="figure" data-evidence="true" id="paragraph-69c23f18c6409ef8-1"><p><img alt="Un nuage de points représente le moment de la journée en heures (axe horizontal, gradué de 0 à 25) et la concentration de dioxyde d’azote (axe vertical, gradué de 0 à 150, sans unité indiquée). Des courbes de spline cyclique de différentes couleurs, propres à chaque groupe, et des bandes gris clair se superposent aux petits points gris ; la plupart des courbes présentent un pic vers 6 à 8 heures, un creux vers 13 à 14 heures et un pic plus élevé vers 18 à 20 heures avant de redescendre. Aucun point ni aucune zone ne porte d’étiquette, et il n’y a pas de légende." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/c325623db18a0775da8615eb.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.14: Spline cyclique variant par groupe</figcaption></figure>
+</div>
+</div>
+</div>
+</section><section class="level3" id="sec-1153"><h3 class="anchored">
+<span class="header-section-number">11.5.3</span> <em>Splines</em> multivariées et <em>splines</em> d’interaction</h3>
+<p data-evidence="true" id="paragraph-ee0d0b295a7430db-1">Jusqu’ici, nous n’avons considéré que des <em>splines</em> ne s’appliquant qu’à une seule variable indépendante; cependant, il est possible de construire des <em>splines</em> multivariées s’ajustant simultanément sur plusieurs variables indépendantes. L’objectif est alors de modéliser les potentielles interactions non linéaires entre les variables indépendantes combinées dans une même <em>spline</em>. Prenons un exemple concret, dans la section sur les modèles GLM, nous avons modélisé la couverture des aires de diffusion (AD) à Montréal par des îlots de chaleur. Parmi les variables indépendantes, nous avons notamment utilisé la distance au centre-ville ainsi que la part de la surface végétalisée des AD. Nous pourrions formuler l’hypothèse que ces deux variables influencent conjointement et de façon non linéaire la proportion de la surface d’îlot de chaleur dans chaque AD. Pour représenter une <em>spline</em> sur plusieurs dimensions, nous utilisons alors une carte de chaleur dont la couleur représente la valeur de la variable dépendante prédite en fonction des deux variables indépendantes.</p>
+<p data-evidence="true" id="paragraph-b7fb492fae79ccfa-1">Il est important de distinguer la <em>spline</em> d’<strong>interaction</strong> et la <em>spline</em> <strong>multivariée</strong>. La première est utilisée lorsque les variables indépendantes introduites dans la <em>spline</em> ne sont pas exprimées sur la même échelle et n’évoluent pas conjointement. L’exemple donné ci-dessus avec les variables de végétation et de distance au centre-ville est un exemple de <em>spline</em> d’interaction, la première variable étant exprimée en pourcentage et l’autre en mètres. De plus, ces deux variables ne sont pas conjointes, mais bien distinctes l’une de l’autre. Un cas typique où une <em>spline</em> multivariée serait à privilégier est le cas de l’ajout des coordonnées spatiales dans le modèle. L’emplacement des AD est mesuré par deux variables (coordonnées spatiales <em>x</em> et <em>y</em>) toutes les deux exprimées en mètres évoluant conjointement, au sens où les coordonnées <em>x</em> n’interagissent pas avec les coordonnées <em>y</em>, mais forment à elles deux un espace propre. Au-delà de la problématique de l’échelle des données, il est important de retenir que les <em>splines</em> d’interaction tendent à être davantage pénalisées que les splines <em>multivariées</em>.</p>
+<p data-evidence="true" id="paragraph-21b934faadcb23ea-1">La <em>spline</em> d’interaction représentée à la <a href="/book/methodes-quantitatives/11-GAM#fig-gam15">figure <span>11.15</span></a> indique que les AD avec la plus grande proportion de leur surface couverte par des îlots de chaleur sont situées à moins de 25 kilomètres du centre-ville, au-delà de cette distance, cette proportion chute en bas de 0,1, soit 10 % de la surface de l’AD. En revanche, à proximité du centre-ville (moins d’un kilomètre), même les AD disposant d’un fort pourcentage de surface végétalisée sont tout de même marquées par un fort pourcentage de surface couverte par des îlots de chaleur.</p>
+<p data-evidence="true" id="paragraph-5cf5b4b2e666d540-1">Les <em>splines</em> bivariées sont fréquemment utilisées pour capturer un potentiel patron spatial dans les données. En effet, si nous disposons des coordonnées spatiales de chaque observation (<em>x, y</em>), il est possible d’ajuster une <em>spline</em> bivariée sur ces coordonnées, contrôlant ainsi l’effet de l’espace.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam15">
+<figure class="figure" data-evidence="true" id="paragraph-77d2ba097f699002-1"><p><img alt="Ce graphique de courbes de niveau colorées représente une spline d’interaction bivariée, avec le pourcentage de la surface végétalisée en abscisse et la distance au centre-ville en ordonnée, sans unité de distance indiquée. Les teintes passent du jaune pâle en bas à gauche à l’orange, puis au rouge sur une grande partie de la droite ; les courbes de niveau bleues, étiquetées de 0,1 à 0,9, se resserrent en bas à droite. Des zones blanches irrégulières apparaissent en haut à gauche et le long du bord inférieur droit ; aucun point individuel n’est marqué." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/d3b5b8ec222432f450549e5f.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.15: Spline d’interaction bivariée</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-9f1118e3222e0790-1">Il n’y a pas de limite théorique au nombre de variables qui peuvent être ajoutées dans une <em>spline</em> d’interaction ou multivariée. Notez cependant que plus le nombre de dimensions augmente, plus la fonction à estimer est complexe et plus le volume de données nécessaire est grand et doit couvrir densément l’ensemble de l’espace d’échantillonnage multidimensionnel.</p>
+</section></section><section class="level2" id="sec-116"><h2 class="anchored">
+<span class="header-section-number">11.6</span> Mise en œuvre dans R</h2>
+<p data-evidence="true" id="paragraph-db1f3e5a15f256ad-1">Il est possible d’ajuster des <em>splines</em> de régression dans n’importe quel <em>package</em> permettant d’ajuster des coefficients pour un modèle de régression. Il suffit de construire les bases des <em>splines</em> en amont à l’aide du <em>package</em> <code>splines2</code> et de les ajouter directement dans l’équation de régression. En revanche, il est nécessaire d’utiliser des <em>packages</em> spécialisés pour ajuster des <em>splines</em> de lissage. Parmi ceux-ci, <code>mgcv</code> est probablement le plus populaire du fait de sa (très) grande flexibilité, suivi des <em>packages</em> <code>gamlss</code>, <code>gam</code> et <code>VGAM.</code> Nous comparons ici les deux approches, puis nous tentons d’améliorer le modèle que nous avons ajusté pour prédire le pourcentage de surface couverte par des îlots de chaleur dans les aires de diffusion de Montréal, dans une perspective d’équité environnementale. Pour rappel, la variable dépendante est exprimée en pourcentage et nous utilisons une distribution bêta pour la modéliser.</p>
+<div class="cell">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">mgcv</span><span class="op">)</span></span>
+<span><span class="co"># Chargement des données</span></span>
+<span><span class="va">dataset</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.csv</a></span><span class="op">(</span><span class="st">"data/gam/data_chaleur.csv"</span>, fileEncoding <span class="op">=</span> <span class="st">"utf8"</span><span class="op">)</span></span>
+<span><span class="co"># Ajustement du modèle de base</span></span>
+<span><span class="va">refmodel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.html">gam</a></span><span class="op">(</span><span class="va">hot</span> <span class="op">~</span></span>
+<span>          <span class="va">A65Pct</span> <span class="op">+</span> <span class="va">A014Pct</span> <span class="op">+</span> <span class="va">PopFRPct</span> <span class="op">+</span> <span class="va">PopMVPct</span> <span class="op">+</span></span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/stats/poly.html">poly</a></span><span class="op">(</span><span class="va">prt_veg</span>, degree <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>  <span class="op">+</span> <span class="va">Arrond</span>,</span>
+<span>        data <span class="op">=</span> <span class="va">dataset</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/Beta.html">betar</a></span><span class="op">(</span>link <span class="op">=</span> <span class="st">"logit"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<p data-evidence="true" id="paragraph-657801837bc6ed88-1">Dans notre première analyse de ces données, nous avons ajusté une polynomiale d’ordre 2 pour représenter un potentiel effet non linéaire de la végétation sur les îlots de chaleur. Nous remplaçons à présent ce terme par une <em>spline</em> de régression en sélectionnant quatre nœuds.</p>
+<div class="cell">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://wwenjie.org/splines2">splines2</a></span><span class="op">)</span></span>
+<span><span class="co"># Création des bases de la spline</span></span>
+<span><span class="va">basis</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://wwenjie.org/splines2/reference/bSpline.html">bSpline</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">dataset</span><span class="op">$</span><span class="va">prt_veg</span>, df <span class="op">=</span><span class="fl">4</span>, intercept <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co"># Ajouter les bases au DataFrame</span></span>
+<span><span class="va">basisdf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="va">basis</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">basisdf</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">'spline'</span>,<span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">ncol</a></span><span class="op">(</span><span class="va">basisdf</span><span class="op">)</span>, sep<span class="op">=</span><span class="st">''</span><span class="op">)</span></span>
+<span><span class="va">dataset</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="va">dataset</span>, <span class="va">basisdf</span><span class="op">)</span></span>
+<span><span class="co"># Ajuster le modèle</span></span>
+<span><span class="va">model0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.html">gam</a></span><span class="op">(</span><span class="va">hot</span> <span class="op">~</span></span>
+<span>          <span class="va">A65Pct</span> <span class="op">+</span> <span class="va">A014Pct</span> <span class="op">+</span> <span class="va">PopFRPct</span> <span class="op">+</span> <span class="va">PopMVPct</span> <span class="op">+</span></span>
+<span>          <span class="va">spline1</span> <span class="op">+</span> <span class="va">spline2</span> <span class="op">+</span> <span class="va">spline3</span> <span class="op">+</span> <span class="va">spline4</span> <span class="op">+</span> <span class="va">Arrond</span>,</span>
+<span>        data <span class="op">=</span> <span class="va">dataset</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/Beta.html">betar</a></span><span class="op">(</span>link <span class="op">=</span> <span class="st">"logit"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<p data-evidence="true" id="paragraph-6b4165f5cd5265e8-1">Nous pouvons à présent ajuster une <em>spline</em> de lissage et laisser <code>mgcv</code> déterminer son niveau de complexité.</p>
+<div class="cell">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Ajustement du modèle avec une spline simple</span></span>
+<span><span class="va">model1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.html">gam</a></span><span class="op">(</span><span class="va">hot</span> <span class="op">~</span></span>
+<span>          <span class="va">A65Pct</span> <span class="op">+</span> <span class="va">A014Pct</span> <span class="op">+</span> <span class="va">PopFRPct</span> <span class="op">+</span> <span class="va">PopMVPct</span> <span class="op">+</span></span>
+<span>          <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/s.html">s</a></span><span class="op">(</span><span class="va">prt_veg</span><span class="op">)</span>  <span class="op">+</span> <span class="va">Arrond</span>,</span>
+<span>        data <span class="op">=</span> <span class="va">dataset</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/Beta.html">betar</a></span><span class="op">(</span>link <span class="op">=</span> <span class="st">"logit"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<p data-evidence="true" id="paragraph-737188b8553da663-1">Notez ici que la syntaxe à employer est très simple, il suffit de spécifier <code>s(prt_veg)</code> pour indiquer à la fonction <code>gam</code> que vous souhaitez ajuster une <em>spline</em> pour la variable <code>prt_veg</code>. Nous pouvons à présent comparer l’ajustement des deux modèles en utilisant la mesure de l’AIC.</p>
+<div class="cell">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Comparaison des AIC</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html">AIC</a></span><span class="op">(</span><span class="va">refmodel</span>, <span class="va">model0</span>, <span class="va">model1</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               df       AIC
+refmodel 40.00000 -6399.784
+model0   42.00000 -6419.630
+model1   44.61065 -6417.562</code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-863f10814cfc900a-1">Nous constatons que la valeur de l’AIC du second modèle est plus réduite, indiquant un meilleur ajustement du modèle avec une <em>spline</em> de régression. Notons cependant que la différence avec la <em>spline</em> de lissage est anecdotique (deux points de l’AIC) et que nous connaissions a priori le bon nombre de nœuds à utiliser. Pour des relations plus complexes, les <em>splines</em> de lissage ont tendance à nettement mieux performer. Voyons à présent comment représenter ces trois termes non linéaires.</p>
+<div class="cell">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Création d'un DataFrame de prédiction dans lequel seule</span></span>
+<span><span class="co"># la variable prt_veg varie.</span></span>
+<span><span class="va">dfpred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>  prt_veg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">prt_veg</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">prt_veg</span><span class="op">)</span>, <span class="fl">0.5</span><span class="op">)</span>,</span>
+<span>  A65Pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">A65Pct</span><span class="op">)</span>,</span>
+<span>  A014Pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">A014Pct</span><span class="op">)</span>,</span>
+<span>  PopFRPct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">PopFRPct</span><span class="op">)</span>,</span>
+<span>  PopMVPct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">PopMVPct</span><span class="op">)</span>,</span>
+<span>  Arrond <span class="op">=</span> <span class="st">"Verdun"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Recréation des bases de la spline de régression</span></span>
+<span><span class="co"># pour les nouvelles observations</span></span>
+<span><span class="va">nvl_bases</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">basis</span>, newx <span class="op">=</span> <span class="va">dfpred</span><span class="op">$</span><span class="va">prt_veg</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">nvl_bases</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">'spline'</span>,<span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">ncol</a></span><span class="op">(</span><span class="va">basisdf</span><span class="op">)</span>, sep<span class="op">=</span><span class="st">''</span><span class="op">)</span></span>
+<span><span class="va">dfpred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="va">dfpred</span>, <span class="va">nvl_bases</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Définition de la fonction inv.logit, soit l'inverse de la fonction </span></span>
+<span><span class="co"># de lien du modèle pour retrouver les prédictions dans l'échelle </span></span>
+<span><span class="co"># originales des données</span></span>
+<span><span class="va">inv.logit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">{</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="fl">1</span><span class="op">+</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">}</span></span>
+<span></span>
+<span><span class="co"># Utilisation des deux modèles pour effectuer les prédictions</span></span>
+<span><span class="va">predref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">refmodel</span>, newdata <span class="op">=</span> <span class="va">dfpred</span>, type <span class="op">=</span> <span class="st">'link'</span>, se.fit <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">predmod0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">model0</span>, newdata <span class="op">=</span> <span class="va">dfpred</span>, type <span class="op">=</span> <span class="st">'link'</span>, se.fit <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">predmod1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">model1</span>, newdata <span class="op">=</span> <span class="va">dfpred</span>, type <span class="op">=</span> <span class="st">'link'</span>, se.fit <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Calcul de la valeur prédite et construction des intervalles de confiance</span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">polypred</span> <span class="op">&lt;-</span> <span class="fu">inv.logit</span><span class="op">(</span><span class="va">predref</span><span class="op">$</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">poly025</span> <span class="op">&lt;-</span> <span class="fu">inv.logit</span><span class="op">(</span><span class="va">predref</span><span class="op">$</span><span class="va">fit</span> <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="va">predref</span><span class="op">$</span><span class="va">se.fit</span><span class="op">)</span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">poly975</span> <span class="op">&lt;-</span> <span class="fu">inv.logit</span><span class="op">(</span><span class="va">predref</span><span class="op">$</span><span class="va">fit</span> <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="va">predref</span><span class="op">$</span><span class="va">se.fit</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">regsplinepred</span> <span class="op">&lt;-</span> <span class="fu">inv.logit</span><span class="op">(</span><span class="va">predmod0</span><span class="op">$</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">regspline025</span> <span class="op">&lt;-</span> <span class="fu">inv.logit</span><span class="op">(</span><span class="va">predmod0</span><span class="op">$</span><span class="va">fit</span> <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="va">predmod0</span><span class="op">$</span><span class="va">se.fit</span><span class="op">)</span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">regspline975</span> <span class="op">&lt;-</span> <span class="fu">inv.logit</span><span class="op">(</span><span class="va">predmod0</span><span class="op">$</span><span class="va">fit</span> <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="va">predmod0</span><span class="op">$</span><span class="va">se.fit</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">splinepred</span> <span class="op">&lt;-</span> <span class="fu">inv.logit</span><span class="op">(</span><span class="va">predmod1</span><span class="op">$</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">spline025</span> <span class="op">&lt;-</span> <span class="fu">inv.logit</span><span class="op">(</span><span class="va">predmod1</span><span class="op">$</span><span class="va">fit</span> <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="va">predmod1</span><span class="op">$</span><span class="va">se.fit</span><span class="op">)</span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">spline975</span> <span class="op">&lt;-</span> <span class="fu">inv.logit</span><span class="op">(</span><span class="va">predmod1</span><span class="op">$</span><span class="va">fit</span> <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="va">predmod1</span><span class="op">$</span><span class="va">se.fit</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Créer un graphique pour afficher les résultats</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">dfpred</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">prt_veg</span>, ymin <span class="op">=</span> <span class="va">poly025</span>, ymax <span class="op">=</span> <span class="va">poly975</span><span class="op">)</span>,</span>
+<span>              alpha <span class="op">=</span> <span class="fl">0.4</span>, color <span class="op">=</span> <span class="st">"grey"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">prt_veg</span>, ymin <span class="op">=</span> <span class="va">spline025</span>, ymax <span class="op">=</span> <span class="va">spline975</span><span class="op">)</span>,</span>
+<span>              alpha <span class="op">=</span> <span class="fl">0.4</span>, color <span class="op">=</span> <span class="st">"grey"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">prt_veg</span>, ymin <span class="op">=</span> <span class="va">regspline025</span>, ymax <span class="op">=</span> <span class="va">regspline975</span><span class="op">)</span>,</span>
+<span>              alpha <span class="op">=</span> <span class="fl">0.4</span>, color <span class="op">=</span> <span class="st">"grey"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="va">polypred</span>, x <span class="op">=</span> <span class="va">prt_veg</span>, color <span class="op">=</span> <span class="st">"polynomiale"</span><span class="op">)</span>,</span>
+<span>            linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="va">regsplinepred</span>, x <span class="op">=</span> <span class="va">prt_veg</span>, color <span class="op">=</span> <span class="st">"spline de régression"</span><span class="op">)</span>,</span>
+<span>            linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="va">splinepred</span>, x <span class="op">=</span> <span class="va">prt_veg</span>, color <span class="op">=</span> <span class="st">"spline de lissage"</span><span class="op">)</span>,</span>
+<span>            linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam16">
+<figure class="figure" data-evidence="true" id="paragraph-a664c09d0333bda1-1"><p><img alt="Ce graphique en courbes présente polypred (sans unité indiquée) en fonction du pourcentage de végétation (prt_veg). La polynomiale (rouge), la spline de lissage (verte) et la spline de régression (bleue) suivent presque la même descente en S à partir d’une valeur légèrement inférieure à 1, et leurs bandes grises se superposent. Au-delà de 75 % de végétation, la courbe rouge continue de baisser, la verte se stabilise et la bleue remonte ; les bandes grises s’élargissent vers le bord droit." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/0fa05cd4a9397de3b7669760.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.16: Comparaison d’une spline et d’une polynomiale</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-e31bfd80682f67e1-1">Nous constatons que les trois termes renvoient des prédictions très similaires et qu’une légère différence n’est observable que pour les secteurs avec les plus hauts niveaux de végétation (supérieurs à 75 %).</p>
+<p data-evidence="true" id="paragraph-36bb46a0b656141f-1">Jusqu’ici, nous utilisons l’arrondissement dans lequel est comprise chaque aire de diffusion comme une variable nominale afin de capturer la dimension spatiale du jeu de données. Puisque nous avons abordé la notion de <em>splines</em> bivariées, il serait certainement plus efficace d’en construire une à partir des coordonnées géographiques (<em>x</em>,<em>y</em>) des centroïdes des aires de diffusion. En effet, il est plus probable que la distribution des îlots de chaleur suive un patron spatial continu sur le territoire plutôt que les délimitations arbitraires des arrondissements.</p>
+<div class="cell">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Ajustement du modèle avec une spline bivariée pour l'espace</span></span>
+<span><span class="va">model2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.html">gam</a></span><span class="op">(</span><span class="va">hot</span> <span class="op">~</span></span>
+<span>          <span class="va">A65Pct</span> <span class="op">+</span> <span class="va">A014Pct</span> <span class="op">+</span> <span class="va">PopFRPct</span> <span class="op">+</span> <span class="va">PopMVPct</span> <span class="op">+</span></span>
+<span>          <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/s.html">s</a></span><span class="op">(</span><span class="va">prt_veg</span><span class="op">)</span>  <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/s.html">s</a></span><span class="op">(</span><span class="va">X</span>,<span class="va">Y</span><span class="op">)</span>,</span>
+<span>        data <span class="op">=</span> <span class="va">dataset</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/Beta.html">betar</a></span><span class="op">(</span>link <span class="op">=</span> <span class="st">"logit"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<p data-evidence="true" id="paragraph-4df2c1cab8d7a53b-1">Notez ici que l’expression <code>s(X,Y)</code> permet de créer une <em>spline</em> bivariée à partir des coordonnées (<em>x, y</em>), soit deux colonnes présentes dans le jeu de données. Ces coordonnées sont exprimées toutes deux en mètres et n’interagissent pas ensemble au sens strict, nous devons donc ajuster une <em>spline</em> bivariée. Si vous avez besoin d’ajuster une <em>spline</em> d’interaction (notamment quand les variables sont dans des unités différentes), il est nécessaire d’utiliser une autre syntaxe <code>te(X,Y)</code> ou <code>t2(X,Y)</code> faisant appel à une structure mathématique légèrement différente, soit des <em>tensor product smooths</em>.</p>
+<p data-evidence="true" id="paragraph-de732831dc5d9a1e-1">Puisque notre modèle intègre deux <em>splines</em>, nous devons nous assurer que nous n’avons pas de problème de concurvité, ce que nous pouvons faire avec la fonction <code>concurvity</code> du <em>package</em> <code>mgcv</code>.</p>
+<div class="cell">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">values</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/concurvity.html">concurvity</a></span><span class="op">(</span><span class="va">model2</span>, full <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Worst, estimation pessimiste de la concurvité</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">values</span><span class="op">$</span><span class="va">worst</span>,<span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           para s(prt_veg) s(X,Y)
+para          1      0.000  0.000
+s(prt_veg)    0      1.000  0.458
+s(X,Y)        0      0.458  1.000</code></pre>
+</div>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Observed, estimation optimiste de la concurvité</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">values</span><span class="op">$</span><span class="va">observed</span>,<span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           para s(prt_veg) s(X,Y)
+para          1      0.000  0.000
+s(prt_veg)    0      1.000  0.154
+s(X,Y)        0      0.403  1.000</code></pre>
+</div>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Estimate, estimation entre deux de la concurvité</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">values</span><span class="op">$</span><span class="va">estimate</span>,<span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           para s(prt_veg) s(X,Y)
+para          1      0.000  0.000
+s(prt_veg)    0      1.000  0.142
+s(X,Y)        0      0.358  1.000</code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-d750a138cdf036db-1">Nous pouvons ainsi constater des niveaux de concurvité tout à fait acceptables dans notre modèle. Des valeurs supérieures à 0,8 devraient être considérées comme alarmantes, surtout si elles sont reportées pour <code>observed</code> et <code>estimate</code>.</p>
+<p data-evidence="true" id="paragraph-1acb493fbcbdc3e2-1">Voyons désormais, le résumé d’un modèle GAM tel que présenté dans R.</p>
+<div class="cell">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">model2</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Family: Beta regression(15.469)
+Link function: logit
+
+Formula:
+hot ~ A65Pct + A014Pct + PopFRPct + PopMVPct + s(prt_veg) + s(X,
+    Y)
+
+Parametric coefficients:
+              Estimate Std. Error z value Pr(&gt;|z|)
+(Intercept) -0.6050031  0.0645191  -9.377  &lt; 2e-16 ***
+A65Pct       0.0027671  0.0014072   1.966   0.0493 *
+A014Pct     -0.0019040  0.0027674  -0.688   0.4914
+PopFRPct     0.0095992  0.0014323   6.702 2.06e-11 ***
+PopMVPct     0.0010113  0.0008159   1.239   0.2152
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Approximate significance of smooth terms:
+             edf Ref.df Chi.sq p-value
+s(prt_veg)  6.38  7.565   6731  &lt;2e-16 ***
+s(X,Y)     27.10 28.764   1349  &lt;2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+R-sq.(adj) =  0.891   Deviance explained = 90.8%
+-REML = -3234.3  Scale est. = 1         n = 3157</code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-82ffac537afd12f5-1">La première partie du résumé comprend les résultats pour les effets fixes et linéaires du modèle. Ils s’interprètent comme pour ceux d’un GLM classique. La seconde partie présente les résultats pour les termes non linéaires. La valeur de <em>p</em> permet de déterminer si la <em>spline</em> a ou non un effet différent de 0. Une valeur non significative indique que la <em>spline</em> ne contribue pas au modèle. Les colonnes <em>edf</em> et <em>Ref.df</em> indiquent la complexité de la <em>spline</em> et peuvent être considérées comme une approximation du nombre de nœuds. Dans notre cas, la <em>spline</em> spatiale (<code>s(X,Y)</code>) est environ 5 fois plus complexe que la <em>spline</em> ajustée pour la végétation (<code>s(prt_veg)</code>). Cela n’est pas surprenant puisque la dimension spatiale (<em>spline</em> bivariée) du phénomène est certainement plus complexe que l’effet de la végétation. Notez ici que des valeurs <em>edf</em> et <em>Ref.df</em> proches de 1 signaleraient que l’effet d’un prédicteur est essentiellement linéaire et qu’il n’est pas nécessaire de recourir à une <em>spline</em> pour cette variable.</p>
+<p data-evidence="true" id="paragraph-0cfc5d1aa80651fe-1">La dernière partie du résumé comprend deux indicateurs de qualité d’ajustement, soit le R<sup>2</sup> ajusté et la part de la déviance expliquée.</p>
+<div class="cell">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html">AIC</a></span><span class="op">(</span><span class="va">refmodel</span>, <span class="va">model1</span>, <span class="va">model2</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               df       AIC
+refmodel 40.00000 -6399.784
+model1   44.61065 -6417.562
+model2   40.06053 -6596.884</code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-bcfd6fa8f5abe249-1">Nous pouvons constater que le fait d’introduire la <em>spline</em> spatiale dans le modèle contribue à réduire encore la valeur de l’AIC, et donc à améliorer le modèle. À ce stade, nous pourrions tenter de forcer la <em>spline</em> à être plus complexe en augmentant le nombre de nœuds.</p>
+<div class="cell">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Augmentation de la complexité de la spline spatiale</span></span>
+<span><span class="va">model3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.html">gam</a></span><span class="op">(</span><span class="va">hot</span> <span class="op">~</span></span>
+<span>          <span class="va">A65Pct</span> <span class="op">+</span> <span class="va">A014Pct</span> <span class="op">+</span> <span class="va">PopFRPct</span> <span class="op">+</span> <span class="va">PopMVPct</span> <span class="op">+</span></span>
+<span>          <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/s.html">s</a></span><span class="op">(</span><span class="va">prt_veg</span><span class="op">)</span>  <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/s.html">s</a></span><span class="op">(</span><span class="va">X</span>,<span class="va">Y</span>,k <span class="op">=</span> <span class="fl">40</span><span class="op">)</span>,</span>
+<span>        data <span class="op">=</span> <span class="va">dataset</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/Beta.html">betar</a></span><span class="op">(</span>link <span class="op">=</span> <span class="st">"logit"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html">AIC</a></span><span class="op">(</span><span class="va">refmodel</span>, <span class="va">model1</span>, <span class="va">model2</span>, <span class="va">model3</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               df       AIC
+refmodel 40.00000 -6399.784
+model1   44.61065 -6417.562
+model2   40.06053 -6596.884
+model3   48.28633 -6639.955</code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-1655218821b4417b-1">Cela a pour effet d’améliorer de nouveau le modèle. Pour vérifier si l’augmentation du nombre nœuds est judicieuse, il est possible de représenter le résultat des deux <em>splines</em> précédentes. Pour ce faire, nous proposons de calculer les valeurs prédites de la <em>spline</em> pour chaque localisation dans notre terrain d’étude, en le découpant préalablement en pixels de 100 de côté. Pour cette prédiction, nous maintenons toutes les autres variables à leur moyenne respective afin d’évaluer uniquement l’effet de la <em>spline</em> spatiale.</p>
+<div class="cell">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://sjmgarnier.github.io/viridis/">viridis</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://eliocamp.github.io/metR/">metR</a></span><span class="op">)</span> <span class="co"># pour placer des étiquettes sur les isolignes</span></span>
+<span></span>
+<span><span class="co"># Création d'un DataFrame fictif pour les prédictions</span></span>
+<span><span class="va">dfpred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html">expand.grid</a></span><span class="op">(</span></span>
+<span>  prt_veg <span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">prt_veg</span><span class="op">)</span>,</span>
+<span>  A65Pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">A65Pct</span><span class="op">)</span>,</span>
+<span>  A014Pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">A014Pct</span><span class="op">)</span>,</span>
+<span>  PopFRPct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">PopFRPct</span><span class="op">)</span>,</span>
+<span>  PopMVPct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">PopMVPct</span><span class="op">)</span>,</span>
+<span>  X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">X</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">X</span><span class="op">)</span>,<span class="fl">100</span><span class="op">)</span>,</span>
+<span>  Y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">Y</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">Y</span><span class="op">)</span>,<span class="fl">100</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">predicted1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">model2</span>, newdata <span class="op">=</span> <span class="va">dfpred</span>, type <span class="op">=</span> <span class="st">'response'</span><span class="op">)</span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">predicted2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">model3</span>, newdata <span class="op">=</span> <span class="va">dfpred</span>, type <span class="op">=</span> <span class="st">'response'</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Centrage des prédictions</span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">predicted1</span> <span class="op">&lt;-</span> <span class="va">dfpred</span><span class="op">$</span><span class="va">predicted1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dfpred</span><span class="op">$</span><span class="va">predicted1</span><span class="op">)</span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">predicted2</span> <span class="op">&lt;-</span> <span class="va">dfpred</span><span class="op">$</span><span class="va">predicted2</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dfpred</span><span class="op">$</span><span class="va">predicted2</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Représentation des splines</span></span>
+<span><span class="va">plot1</span> <span class="op">&lt;-</span> <span class="fu">ggplot</span><span class="op">(</span><span class="va">dfpred</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_raster</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">X</span>, y <span class="op">=</span> <span class="va">Y</span>, fill <span class="op">=</span> <span class="va">predicted1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">X</span>, y <span class="op">=</span> <span class="va">Y</span><span class="op">)</span>,</span>
+<span>             size <span class="op">=</span> <span class="fl">0.2</span>, alpha <span class="op">=</span> <span class="fl">0.4</span>,</span>
+<span>             color <span class="op">=</span> <span class="st">"black"</span>, data <span class="op">=</span> <span class="va">dataset</span><span class="op">)</span><span class="op">+</span></span>
+<span>  <span class="fu">geom_contour</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">X</span>, y <span class="op">=</span> <span class="va">Y</span>, z <span class="op">=</span> <span class="va">predicted1</span><span class="op">)</span>, binwidth <span class="op">=</span> <span class="fl">0.1</span>, </span>
+<span>               color <span class="op">=</span> <span class="st">"white"</span>, linetype <span class="op">=</span> <span class="st">'dashed'</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://eliocamp.github.io/metR/reference/geom_text_contour.html">geom_text_contour</a></span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">X</span>, y <span class="op">=</span> <span class="va">Y</span>, z <span class="op">=</span> <span class="va">predicted1</span><span class="op">)</span>, </span>
+<span>                    color <span class="op">=</span> <span class="st">"white"</span>, binwidth <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://sjmgarnier.github.io/viridis/reference/scale_viridis.html">scale_fill_viridis</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">coord_cartesian</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">theme</span><span class="op">(</span>axis.title<span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        axis.text <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        axis.ticks <span class="op">=</span>  <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span></span>
+<span>        <span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">labs</span><span class="op">(</span>subtitle <span class="op">=</span> <span class="st">"spline de base"</span>, fill <span class="op">=</span> <span class="st">"prédictions"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">plot2</span> <span class="op">&lt;-</span> <span class="fu">ggplot</span><span class="op">(</span><span class="va">dfpred</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_raster</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">X</span>, y <span class="op">=</span> <span class="va">Y</span>, fill <span class="op">=</span> <span class="va">predicted2</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">X</span>, y <span class="op">=</span> <span class="va">Y</span><span class="op">)</span>,</span>
+<span>             size <span class="op">=</span> <span class="fl">0.2</span>, alpha <span class="op">=</span> <span class="fl">0.4</span>,</span>
+<span>             color <span class="op">=</span> <span class="st">"black"</span>, data <span class="op">=</span> <span class="va">dataset</span><span class="op">)</span><span class="op">+</span></span>
+<span>  <span class="fu">geom_contour</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">X</span>, y <span class="op">=</span> <span class="va">Y</span>, z <span class="op">=</span> <span class="va">predicted2</span><span class="op">)</span>,</span>
+<span>               binwidth <span class="op">=</span> <span class="fl">0.1</span>, color <span class="op">=</span> <span class="st">"white"</span>, linetype <span class="op">=</span> <span class="st">'dashed'</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://eliocamp.github.io/metR/reference/geom_text_contour.html">geom_text_contour</a></span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">X</span>, y <span class="op">=</span> <span class="va">Y</span>, z <span class="op">=</span> <span class="va">predicted2</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"white"</span>, binwidth <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://sjmgarnier.github.io/viridis/reference/scale_viridis.html">scale_fill_viridis</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">coord_cartesian</span><span class="op">(</span><span class="op">)</span><span class="op">+</span> </span>
+<span>  <span class="fu">theme</span><span class="op">(</span>axis.title<span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        axis.text <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        axis.ticks <span class="op">=</span>  <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span></span>
+<span>        <span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">labs</span><span class="op">(</span>subtitle <span class="op">=</span> <span class="st">"spline plus complexe"</span>, fill <span class="op">=</span> <span class="st">"prédictions"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">ggarrange</span><span class="op">(</span><span class="va">plot1</span>, <span class="va">plot2</span>, nrow <span class="op">=</span> <span class="fl">1</span>, ncol <span class="op">=</span> <span class="fl">2</span>, common.legend <span class="op">=</span> <span class="cn">TRUE</span>, legend <span class="op">=</span> <span class="st">'bottom'</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-gam17">
+<figure class="figure" data-evidence="true" id="paragraph-ba2ecba594e9577b-1"><p><img alt="Deux cartes d’isolignes juxtaposées comparent la spline de base (à gauche) à la spline plus complexe (à droite) ; les axes spatiaux n’ont ni étiquette ni unité. Les deux cartes montrent des points noirs sans étiquette sur des dégradés semblables, du violet en haut à gauche au jaune en bas à droite, avec des isolignes blanches en tirets et une échelle commune de prédictions graduée à moins 0,2, zéro, 0,2 et 0,4. Une isoligne fermée de valeur zéro entoure le mont Royal sur les deux cartes ; les quartiers un peu plus au nord sont proches de l’isoligne de valeur 0,2, soit environ 20 points de pourcentage de plus en moyenne." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/d74f657c7b6ae37da88bd189.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.17: Comparaison de deux splines spatiales</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-fb4aac399c7c7dd0-1">Or, il s’avère que les deux <em>splines</em> spatiales sont très similaires (<a href="/book/methodes-quantitatives/11-GAM#fig-gam17">figure <span>11.17</span></a>). Par conséquent, il est vraisemblablement plus pertinent de conserver la plus simple des deux. Notez que le Mont-Royal, compris dans le cercle central avec une isoligne à 0, est caractérisé par des valeurs plus faibles d’îlots de chaleur, alors que les quartiers centraux situés un peu plus au nord sont au contraire marqués par des pourcentages d’îlots de chaleur supérieurs de 20 points de pourcentage en moyenne.</p>
+</section><section class="level2" id="sec-117"><h2 class="anchored">
+<span class="header-section-number">11.7</span> GAMM</h2>
+<p data-evidence="true" id="paragraph-daae5f324d17d77d-1">Bien entendu, il est possible de combiner les modèles généralisés additifs (GAM) avec les modèles à effet mixtes (GLMM) abordés dans les sections précédentes. Ces modèles généralisés additifs à effets mixtes (GAMM) peuvent facilement être mis en œuvre avec <code>mgcv</code>.</p>
+<section class="level4" id="sec-1171"><h4 class="anchored">
+<span class="header-section-number">11.7.0.1</span> GAMM et interceptes aléatoires</h4>
+<p data-evidence="true" id="paragraph-5b6ca8f3c898f99d-1">Pour définir des constantes aléatoires, il suffit d’utiliser la notation <code>s(var, bs = 're')</code> avec <code>var</code> une variable nominale. Reprenons l’exemple précédent, mais avec cette fois-ci les arrondissements comme un intercepte aléatoire.</p>
+<div class="cell">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">dataset</span><span class="op">$</span><span class="va">Arrond</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">as.factor</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">Arrond</span><span class="op">)</span></span>
+<span><span class="va">model4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.html">gam</a></span><span class="op">(</span><span class="va">hot</span> <span class="op">~</span></span>
+<span>          <span class="va">A65Pct</span> <span class="op">+</span> <span class="va">A014Pct</span> <span class="op">+</span> <span class="va">PopFRPct</span> <span class="op">+</span> <span class="va">PopMVPct</span> <span class="op">+</span></span>
+<span>          <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/s.html">s</a></span><span class="op">(</span><span class="va">prt_veg</span><span class="op">)</span>  <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/s.html">s</a></span><span class="op">(</span><span class="va">Arrond</span>, bs <span class="op">=</span> <span class="st">"re"</span><span class="op">)</span>,</span>
+<span>        data <span class="op">=</span> <span class="va">dataset</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/Beta.html">betar</a></span><span class="op">(</span>link <span class="op">=</span> <span class="st">"logit"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<p data-evidence="true" id="paragraph-7f757d95642bd111-1">L’enjeu est ensuite d’extraire la variance propre à cet effet aléatoire ainsi que les valeurs des interceptes pour chaque arrondissement.</p>
+<div class="cell">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.vcomp.html">gam.vcomp</a></span><span class="op">(</span><span class="va">model4</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Standard deviations and 0.95 confidence intervals:
+
+               std.dev       lower      upper
+s(prt_veg) 0.007047166 0.003785275 0.01311993
+s(Arrond)  0.393539474 0.302707198 0.51162747
+
+Rank: 2/2</code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-458da3b2d9964978-1">Nous constatons donc que l’écart-type de l’effet aléatoire des arrondissements est de 0,39, ce qui signifie que les effets de chaque arrondissement seront compris à 95 % entre -1,17 et 1,17 (<code>1.17 = 3*0.39</code>) sur l’échelle du prédicteur linéaire. En effet, rappelons que les effets aléatoires sont modélisés comme des distributions normales et que 95 % de la densité d’une distribution normale se situe entre -3 et +3 écarts-types. Pour extraire les interceptes spécifiques de chaque arrondissement, nous pouvons utiliser la fonction <code>get_random</code> du <em>package</em> <code>itsadug.</code></p>
+<div class="cell">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">itsadug</span><span class="op">)</span></span>
+<span><span class="va">values</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/itsadug/man/get_random.html">get_random</a></span><span class="op">(</span><span class="va">model4</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>  ri <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">values</span><span class="op">)</span>,</span>
+<span>  arrond <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">values</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">df</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">ri</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html">reorder</a></span><span class="op">(</span><span class="va">arrond</span>, <span class="va">ri</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">0</span>, color <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">labs</span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Arrondissement"</span>, x <span class="op">=</span> <span class="st">"intercepte aléatoire"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-randomconstGAM">
+<figure class="figure" data-evidence="true" id="paragraph-e367f22d7f3bca85-1"><p><img alt="Ce diagramme en points classe les arrondissements sur l’axe vertical et indique leur intercepte aléatoire pour la densité d’îlots de chaleur sur l’axe horizontal, sans unité précisée. Chaque arrondissement est représenté par un point noir, de Dollard-des-Ormeaux en bas, à environ moins 0,5, jusqu’à Verdun en haut, à environ 0,9. Une ligne rouge verticale à zéro marque la moyenne régionale : les points à gauche sont sous la moyenne, ceux à droite sont au-dessus et celui de Mont-Royal se trouve sur la ligne." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/f5325b9f6c7dfd13033e5567.png" width="672"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.18: Constantes aléatoires pour les arrondissements</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-a4fdfc4d8e940296-1">Nous constatons ainsi, à la <a href="/book/methodes-quantitatives/11-GAM#fig-randomconstGAM">figure <span>11.18</span></a>, que pour une partie des arrondissements, la densité d’îlot de chaleur est systématiquement supérieure à la moyenne régionale représentée ici par la ligne rouge (0 = effet moyen pour tous les arrondissements). Il convient alors d’améliorer ce graphique en ajoutant le niveau d’incertitude associé à chaque intercepte. Pour ce faire, nous utilisons la fonction <code>extract_random_effects</code> du <em>package</em> <code>mixedup.</code> Notez que ce <em>package</em> n’est actuellement pas disponible sur CRAN et doit être téléchargé sur <strong>github</strong> avec la commande suivante :</p>
+<div class="cell">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html">install_github</a></span><span class="op">(</span><span class="st">'m-clark/mixedup'</span><span class="op">)</span></span></code></pre></div>
+</div>
+<p data-evidence="true" id="paragraph-cd7aab8308de4d60-1">Avec la version 4.0.1 de R, nous avons rencontré des difficultés pour installer <code>mixedup</code>. Nous avons donc simplement récupéré le code source de la fonction et l’avons enregistré dans un fichier de code séparé que nous appelons ici.</p>
+<div class="cell">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html">source</a></span><span class="op">(</span><span class="st">"code_complementaire/gam_functions.R"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<p data-evidence="true" id="paragraph-8acce4ac98c0c8dc-1">Nous pouvons ensuite procéder à l’extraction des effets aléatoires et les représenter à nouveau (<a href="/book/methodes-quantitatives/11-GAM#fig-randomconstGAM2">figure <span>11.19</span></a>).</p>
+<div class="cell">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">df_re</span> <span class="op">&lt;-</span> <span class="fu">extract_random_effects.gam</span><span class="op">(</span><span class="va">model4</span>, re <span class="op">=</span> <span class="st">"Arrond"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">df_re</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_errorbarh</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>xmin <span class="op">=</span> <span class="va">lower_2.5</span>, xmax <span class="op">=</span> <span class="va">upper_97.5</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html">reorder</a></span><span class="op">(</span><span class="va">group</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">value</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html">reorder</a></span><span class="op">(</span><span class="va">group</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">0</span>, color <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">labs</span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Arrondissement"</span>, x <span class="op">=</span> <span class="st">"Intercepte aléatoire"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-randomconstGAM2">
+<figure class="figure" data-evidence="true" id="paragraph-72bd432a71e4a2e4-1"><p><img alt="Un graphique en forêt présente les intercepts aléatoires estimés sur l’axe horizontal, gradué à −0,5, 0, 0,5 et 1,0, sans unité indiquée. L’axe vertical énumère les arrondissements par ordre décroissant d’estimation, de Verdun en haut à Dollard-des-Ormeaux en bas. Chaque point noir marque une estimation et le segment horizontal à barres d’extrémité représente son intervalle de confiance à 95 % ; les intervalles qui ne touchent pas la ligne rouge verticale à zéro indiquent des estimations significativement différentes de zéro." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/9db92ccfc1d74861b0176ddb.png" width="672"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.19: Constantes aléatoires pour les arrondissements avec intervalle de confiance</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-63fade3ad5341450-1">Cela permet de distinguer quels écarts sont significativement différents de 0 au seuil de 95 %. À titre de rappel, pour être significatif à ce seuil, un intervalle représenté par une ligne noire horizontale ne doit pas intersecter la ligne rouge verticale. Puisque nous utilisons ici la distribution bêta et une fonction de lien logistique, nous devons utiliser des prédictions pour simplifier l’interprétation des coefficients. Nous fixons ici toutes les variables à leur moyenne respective, sauf l’arrondissement, et calculons les prédictions dans l’échelle originale (0 à 1).</p>
+<div class="cell">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">dfpred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>  A65Pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">A65Pct</span><span class="op">)</span>,</span>
+<span>  A014Pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">A014Pct</span><span class="op">)</span>,</span>
+<span>  PopFRPct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">PopFRPct</span><span class="op">)</span>,</span>
+<span>  PopMVPct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">PopMVPct</span><span class="op">)</span>,</span>
+<span>  prt_veg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">prt_veg</span><span class="op">)</span>,</span>
+<span>  Arrond <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html">as.character</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html">unique</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">$</span><span class="va">Arrond</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Calculer les prédictions pour le prédicteur linéaire</span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">preds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">model4</span>, newdata <span class="op">=</span> <span class="va">dfpred</span>, type <span class="op">=</span> <span class="st">"link"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Calculer l'intervalle de confiance en utilisant les valeurs</span></span>
+<span><span class="co"># extraites avec extract_random_effects</span></span>
+<span><span class="va">dfpred</span> <span class="op">&lt;-</span> <span class="va">dfpred</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="va">dfpred</span><span class="op">$</span><span class="va">Arrond</span><span class="op">)</span>,<span class="op">]</span></span>
+<span><span class="va">df_re</span> <span class="op">&lt;-</span> <span class="va">df_re</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="va">df_re</span><span class="op">$</span><span class="va">group</span><span class="op">)</span>,<span class="op">]</span></span>
+<span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">lower</span> <span class="op">&lt;-</span> <span class="va">dfpred</span><span class="op">$</span><span class="va">preds</span> <span class="op">-</span> <span class="fl">1.96</span><span class="op">*</span><span class="va">df_re</span><span class="op">$</span><span class="va">se</span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">upper</span> <span class="op">&lt;-</span> <span class="va">dfpred</span><span class="op">$</span><span class="va">preds</span> <span class="op">+</span> <span class="fl">1.96</span><span class="op">*</span><span class="va">df_re</span><span class="op">$</span><span class="va">se</span></span>
+<span></span>
+<span><span class="co"># Il nous reste juste à reconvertir le tout dans l'unité d'origine</span></span>
+<span><span class="co"># en utilisant l'inverse de la fonction logistique</span></span>
+<span><span class="va">inv.logit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">{</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="fl">1</span><span class="op">+</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">lower</span> <span class="op">&lt;-</span> <span class="fu">inv.logit</span><span class="op">(</span><span class="va">dfpred</span><span class="op">$</span><span class="va">lower</span><span class="op">)</span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">upper</span> <span class="op">&lt;-</span> <span class="fu">inv.logit</span><span class="op">(</span><span class="va">dfpred</span><span class="op">$</span><span class="va">upper</span><span class="op">)</span></span>
+<span><span class="va">dfpred</span><span class="op">$</span><span class="va">preds</span> <span class="op">&lt;-</span> <span class="fu">inv.logit</span><span class="op">(</span><span class="va">dfpred</span><span class="op">$</span><span class="va">preds</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">dfpred</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_errorbarh</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>xmin <span class="op">=</span> <span class="va">lower</span>, xmax <span class="op">=</span> <span class="va">upper</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html">reorder</a></span><span class="op">(</span><span class="va">Arrond</span>, <span class="va">preds</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">preds</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html">reorder</a></span><span class="op">(</span><span class="va">Arrond</span>, <span class="va">preds</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dfpred</span><span class="op">$</span><span class="va">preds</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">labs</span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Arrondissement"</span>, x <span class="op">=</span> <span class="st">"intercepte aléatoire"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-randomconstGAM3">
+<figure class="figure" data-evidence="true" id="paragraph-31aab1a83e13510a-1"><p><img alt="Graphique à points et à intervalles horizontaux : les arrondissements figurent en ordonnée et l’intercepte aléatoire prédit (proportion d’une aire de diffusion fictive moyenne couverte par des îlots de chaleur) en abscisse, avec des graduations de 0,2 à 0,6. Chaque point noir est accompagné d’un intervalle horizontal à extrémités marquées, et une droite verticale rouge sert de repère vers 0,36. Les estimations décroissent de Verdun (environ 0,58), en haut, à Dollard-des-Ormeaux (environ 0,26), en bas, soit un écart de 32 points de pourcentage." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/3f31e0a9bf58a7e2f585cd26.png" width="672"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.20: Prédictions pour les différents arrondissements pour une AD fictive moyenne</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-93844a01faa12c65-1">Nous constatons ainsi, à la <a href="/book/methodes-quantitatives/11-GAM#fig-randomconstGAM3">figure <span>11.20</span></a>, que pour une hypothétique aire de diffusion moyenne, la différence de densité d’îlot de chaleur peut être de 0,32 (32 % de la surface de l’AD) entre les arrondissements Verdun et Dollard-des-Ormeaux.</p>
+</section><section class="level4" id="sec-1172"><h4 class="anchored">
+<span class="header-section-number">11.7.0.2</span> GAMM et coefficients aléatoires</h4>
+<p data-evidence="true" id="paragraph-a54957d1f8190ed3-1">En plus des interceptes aléatoires, il est aussi possible de définir des coefficients aléatoires. Reprenons notre exemple et tentons de faire varier l’effet de la variable <code>PopFRPct</code> en fonction de l’arrondissement.</p>
+<div class="cell">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">model5</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.html">gam</a></span><span class="op">(</span><span class="va">hot</span> <span class="op">~</span></span>
+<span>          <span class="va">A65Pct</span> <span class="op">+</span> <span class="va">A014Pct</span> <span class="op">+</span> <span class="va">PopFRPct</span> <span class="op">+</span> <span class="va">PopMVPct</span> <span class="op">+</span></span>
+<span>          <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/s.html">s</a></span><span class="op">(</span><span class="va">prt_veg</span><span class="op">)</span>  <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/s.html">s</a></span><span class="op">(</span><span class="va">Arrond</span>, bs <span class="op">=</span> <span class="st">"re"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>          <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/s.html">s</a></span><span class="op">(</span><span class="va">PopFRPct</span>, <span class="va">Arrond</span>, bs <span class="op">=</span> <span class="st">"re"</span><span class="op">)</span>,</span>
+<span>        data <span class="op">=</span> <span class="va">dataset</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/Beta.html">betar</a></span><span class="op">(</span>link <span class="op">=</span> <span class="st">"logit"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<p data-evidence="true" id="paragraph-7ea43a6e4e0c925a-1">Notez ici une distinction importante! Le modèle n’assume aucune corrélation entre les coefficients aléatoires pour la variable <code>PopFRPct</code> et pour les constantes aléatoires. Il est présumé que ces deux effets proviennent de deux distributions normales distinctes. En d’autres termes, le modèle ne dispose pas des paramètres nécessaires pour vérifier si les arrondissements avec les constantes les plus fortes (avec des densités supérieures d’îlot de chaleur) sont aussi des arrondissements dans lesquels l’effet de la variable <code>PopFRPct</code> est plus prononcé (et vice-versa). Pour plus d’informations sur cette distinction, référez-vous à la <a href="/book/methodes-quantitatives/09-GLMM#sec-0924">section <span>9.2.3</span></a>.</p>
+<div class="cell">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html">AIC</a></span><span class="op">(</span><span class="va">model4</span>, <span class="va">model5</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             df       AIC
+model4 41.54635 -6421.791
+model5 56.84734 -6466.726</code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-5a1e0f70d5ed7ac5-1">Ce dernier modèle présente une valeur de l’AIC plus faible et serait donc ainsi mieux ajusté que notre modèle avec seulement un intercepte aléatoire. Nous pouvons donc extraire les coefficients aléatoires et les représenter à la <a href="/book/methodes-quantitatives/11-GAM#fig-randomconstcoefGAM">figure <span>11.21</span></a>.</p>
+<div class="cell">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">df_re</span> <span class="op">&lt;-</span> <span class="fu">extract_random_effects.gam</span><span class="op">(</span><span class="va">model5</span><span class="op">)</span></span>
+<span><span class="va">df_re</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html">subset</a></span><span class="op">(</span><span class="va">df_re</span>, <span class="va">df_re</span><span class="op">$</span><span class="va">effect</span> <span class="op">==</span> <span class="st">'PopFRPct'</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">df_re</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_errorbarh</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>xmin <span class="op">=</span> <span class="va">lower_2.5</span>, xmax <span class="op">=</span> <span class="va">upper_97.5</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html">reorder</a></span><span class="op">(</span><span class="va">group</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">value</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html">reorder</a></span><span class="op">(</span><span class="va">group</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">0</span>, color <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">labs</span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Arrondissement"</span>, x <span class="op">=</span> <span class="st">"coefficient aléatoire"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-randomconstcoefGAM">
+<figure class="figure" data-evidence="true" id="paragraph-39c2eb68f1f8c646-1"><p><img alt="Un graphique à points et à intervalles présente les arrondissements en ordonnée et les coefficients aléatoires en abscisse, avec des graduations de −0,02 à 0,03, sans unité indiquée. Pour chaque arrondissement, un point noir marque l’estimation et un segment horizontal représente l’intervalle ; une ligne verticale rouge marque zéro. Les estimations sont classées par ordre décroissant, de Mont-Royal en haut au Plateau-Mont-Royal en bas." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/e15859f9641e55eb0a8666b9.png" width="672"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.21: Pentes et constantes aléatoires pour les arrondissements</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-c3911fbbf18d7303-1">Nous constatons notamment que seuls trois arrondissements ont des coefficients aléatoires significativement différents de 0. Ainsi, pour les arrondissements Anjou et Plateau-Mont-Royal, les coefficients aléatoires sont respectivement de -0,013 et -0,015, et viennent donc se retrancher à la valeur moyenne régionale de 0,0154 qui atteint alors presque 0. Du point de vue de l’interprétation, nous pouvons en conclure que le groupe des personnes à faible revenu ne subit pas de surexposition aux îlots de chaleur à l’échelle des AD dans ces arrondissements.</p>
+<p data-evidence="true" id="paragraph-e2ba49cf255d721a-1">En revanche, dans l’arrondissement Mercier-Hochelaga-Maisonneuve, la situation est à l’inverse plus systématiquement en défaveur des populations à faible revenu, avec une taille d’effet près de deux fois supérieure à la moyenne régionale. En effet, l’effet moyen régional (coefficient fixe) est de 0,0154, auquel vient s’ajouter l’effet spécifique (coefficient aléatoire) de Mercier-Hochelaga-Maisonneuve, soit 0,011, pour un effet total de 0,0264</p>
+<div class="bloc_aller_loin">
+<div class="bloc_aller_loin-header">
+<div class="bloc_aller_loin-icon">
+</div>
+<p data-evidence="true" id="paragraph-91e22f7de40a63a1-1"><strong>Des effets aléatoires plus complexes dans les GAMM</strong></p>
+</div>
+<div class="bloc_aller_loin-body">
+<p data-evidence="true" id="paragraph-746e15504a65b076-1">Il est possible de spécifier des GAMM avec des effets aléatoires plus complexes autorisant, par exemple, des corrélations entre les différents effets / niveaux. Il faut pour cela utiliser la fonction <code>gamm</code> de <code>mgcv</code> ou la fonction <code>gamm4</code> du <em>package</em> <code>gamm4.</code> La première offre plus de flexibilité, mais la seconde est plus facile à utiliser et doit être privilégiée quand un modèle comporte un très grand nombre de groupes dans un effet aléatoire, ou lorsque la distribution du modèle n’est pas gaussienne. La fonction <code>gamm</code> permet d’ajuster des modèles non gaussiens, mais elle utilise une approche appelée PQL (<em>Penalized Quasi-Likelihood</em> en anglais) connue pour être moins stable et moins précise.</p>
+<p data-evidence="true" id="paragraph-2c096395fc201a51-1">Cependant, dans l’exemple de cette section, nous utilisons un modèle GAMM avec une distribution bêta, ce qui n’est actuellement pas supporté par les fonctions <code>gamm</code> et <code>gamm4</code>. Pour un modèle GAMM plus complexe utilisant une distribution bêta, il est nécessaire d’utiliser le <em>package</em> <code>gamlss</code>, mais ce dernier utilise aussi une approche de type PQL. Nous montrons tout de même ici comment ajouter un modèle qui inclut une corrélation entre les deux effets aléatoires de l’exemple précédent. Notez ici que le terme <code>re</code> apparaissant dans la formule permet de spécifier un effet aléatoire en utilisant la syntaxe du <em>package</em> <code>nlme.</code> Plus spécifiquement, <code>gamlss</code> fait un pont avec <code>nlme</code> et utilise son algorithme d’ajustement au sein de ces propres routines. De même, le terme <code>pb</code> permet de spécifier une <em>spline</em> de lissage dans le même esprit que <code>mgcv.</code> Il est également possible d’utiliser le terme <code>ga</code> faisant le lien avec <code>mgcv</code> et de profiter de sa flexibilité dans <code>gamlss</code>.</p>
+<div class="cell">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://www.gamlss.com/">gamlss</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://www.gamlss.com/">gamlss.add</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">model6</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/gamlss/man/gamlss.html">gamlss</a></span><span class="op">(</span><span class="va">hot</span> <span class="op">~</span></span>
+<span>          <span class="fu"><a href="https://rdrr.io/pkg/gamlss/man/ps.html">pb</a></span><span class="op">(</span><span class="va">prt_veg</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>          <span class="fu"><a href="https://rdrr.io/pkg/gamlss/man/random.html">re</a></span><span class="op">(</span>fixed <span class="op">=</span> <span class="op">~</span> <span class="va">A65Pct</span> <span class="op">+</span> <span class="va">A014Pct</span> <span class="op">+</span> <span class="va">PopFRPct</span> <span class="op">+</span> <span class="va">PopMVPct</span>, </span>
+<span>             random <span class="op">=</span> <span class="op">~</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">PopFRPct</span><span class="op">)</span><span class="op">|</span><span class="va">Arrond</span><span class="op">)</span>,</span>
+<span>        data <span class="op">=</span> <span class="va">dataset</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/gamlss.dist/man/BE.html">BE</a></span><span class="op">(</span>mu.link <span class="op">=</span> <span class="st">"logit"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<p data-evidence="true" id="paragraph-d8a6fec27d942403-1">Nous pouvons ensuite accéder à la partie du modèle qui nous intéresse, soit celle concernant les effets aléatoires.</p>
+<div class="cell">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">randomPart</span> <span class="op">&lt;-</span> <span class="va">model6</span><span class="op">$</span><span class="va">mu.coefSmo</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="va">randomPart</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Linear mixed-effects model fit by maximum likelihood
+  Data: Data
+  Log-likelihood: -2964.494
+  Fixed: fix.formula
+ (Intercept)       A65Pct      A014Pct     PopFRPct     PopMVPct
+-0.060862840 -0.001945204 -0.010139278  0.017259606 -0.002599745
+
+Random effects:
+ Formula: ~(1 + PopFRPct) | Arrond
+ Structure: General positive-definite, Log-Cholesky parametrization
+            StdDev     Corr
+(Intercept) 0.47298363 (Intr)
+PopFRPct    0.01078909 -0.646
+Residual    0.99888012
+
+Variance function:
+ Structure: fixed weights
+ Formula: ~W.var
+Number of Observations: 3157
+Number of Groups: 33 </code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-30face0ffeb1352b-1">À lecture de la partie du résumé consacrée aux résultats pour les effets aléatoires, nous constatons que la corrélation entre les interceptes aléatoires et les coefficients aléatoires est de -0,65. Cela signifie que pour les arrondissements avec des interceptes élevés (plus grande proportion d’îlots de chaleur), l’effet de la variable <code>PopFRPct</code> tend à être plus faible. Autrement dit, dans les arrondissements avec beaucoup d’îlots de chaleur, les personnes à faible revenu ont tendance à être moins exposées, tel qu’illustré à la <a href="/book/methodes-quantitatives/11-GAM#fig-corrrandom">figure <span>11.22</span></a>).</p>
+<div class="cell">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/nlme/man/random.effects.html">ranef</a></span><span class="op">(</span><span class="va">randomPart</span><span class="op">)</span></span>
+<span><span class="va">df</span><span class="op">$</span><span class="va">arrond</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'Intercept'</span>, <span class="st">'PopFRPct'</span>, <span class="st">'Arrondissement'</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">df</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, color <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">0</span>, color <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">Intercept</span>, y <span class="op">=</span> <span class="va">PopFRPct</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-corrrandom">
+<figure class="figure" data-evidence="true" id="paragraph-ca72ef410b512a31-1"><p><img alt="Un nuage de points représente les effets aléatoires des arrondissements, avec Intercept en abscisse (graduations étiquetées de −0,5 à 1,0) et PopFRPct, la variable de population à faible revenu, en ordonnée (graduations étiquetées de −0,02 à 0,01) ; aucune unité n’est indiquée. Deux droites rouges se croisent à l’origine et divisent le graphique en quatre quadrants non étiquetés. Les points noirs, sans étiquette, dessinent une tendance générale décroissante de gauche à droite." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/01dd050a5a35a98dfceb7051.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 11.22: Relation entre les effets aléatoires des arrondissements et la variable population à faible revenu</figcaption></figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section></section><section class="level2" id="sec-118"><h2 class="anchored">
+<span class="header-section-number">11.8</span> Quiz de révision du chapitre</h2>
+<div class="card" id="quizz_gam">
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-128c2b6075cd9bc3-1">
+Que signifie l’acronyme GAM?
+</div>
+<div data-evidence="true" id="paragraph-21355d6aca0aff4b-1">
+Relisez l’introduction du <a href="/book/methodes-quantitatives/11-GAM#sec-chap11">chapitre <span>11</span></a> au besoin.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-1ca3d2dec4815874-1">
+<tbody><tr>
+<td>
+Gaussian Asymetric Model
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+Generalized Additive Model
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+Gaussian Asynchronus Model
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+Generalized Asymetric Model
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-393023c734b9cbe0-1">
+Quel est l’intérêt d’un modèle GAM comparativement à un modèle GLM?
+</div>
+<div data-evidence="true" id="paragraph-94b57e54f5dc86e6-1">
+Relisez au besoin la <a href="/book/methodes-quantitatives/11-GAM#sec-111">section <span>11.1</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-d98b0fff927e8d20-1">
+<tbody><tr>
+<td>
+La possibilité d’ajuster n’importe quelle distribution dans le modèle
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+La possibilité de tenir compte de structures de corrélation entre les observations
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+L’ajout de termes nonlinéaires pour les prédicteurs
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+La transformation de la variable Y pour quelle se rapproche d’une distribution normale
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-e62f7a1b2b84b544-1">
+Une spline ajustée sur une variable X dans un GAM est construite comme :
+</div>
+<div data-evidence="true" id="paragraph-25f3446f57a7d568-1">
+Relisez au besoin la <a href="/book/methodes-quantitatives/11-GAM#sec-1114">section <span>11.1.4</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-38c7bc743d6309ef-1">
+<tbody><tr>
+<td>
+un ensemble de coefficients ajustés à différentes sections de la variable X identifiées par des points de ruptures
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+la somme d’un ensemble de polynomiales de X multipliées par des coefficients ajustés par le modèle
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+la somme d’un ensemble de fonctions de base appliquées à X et multipliées par des coefficients ajustés par le modèle
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-f992acc0c0fc7f15-1">
+Le degré de complexité d’une spline est contrôlé par :
+</div>
+<div data-evidence="true" id="paragraph-25f3446f57a7d568-2">
+Relisez au besoin la <a href="/book/methodes-quantitatives/11-GAM#sec-1114">section <span>11.1.4</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-dd2d27cb7fa1f63d-1">
+<tbody><tr>
+<td>
+le nombre de nœuds de la spline
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+le nombre de variables X sur lesquelles la spline est ajustée
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+le type de fonction de base de la spline
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+la distribution du modèle
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-2d2de7ea4f19e210-1">
+Le nombre de nœuds d’une spline peut être :
+</div>
+<div data-evidence="true" id="paragraph-d98e524adcab118e-1">
+Relisez au besoin la <a href="/book/methodes-quantitatives/11-GAM#sec-113">section <span>11.3</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-f9a6cc9dd8720099-1">
+<tbody><tr>
+<td>
+défini manuellement, nous parlons alors de spline de régression
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+déterminé par une approche automatique appelée pénalisation de la vraisemblance, nous parlons alors de spline de lissage
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+déterminé automatiquement en reparamétrisant la spline comme un effet aléatoire, nous parlons alors de spline de lissage
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+déterminé de façon itérative en ajoutant un nœud à chaque fois et en comparant le R2 de Nagelkerke
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-fa7cf04898f64b9b-1">
+Une spline bivariée est un autre nom pour une spline d’interaction.
+</div>
+<div data-evidence="true" id="paragraph-69603ab3b3d08368-1">
+Relisez au besoin la <a href="/book/methodes-quantitatives/11-GAM#sec-115">section <span>11.5</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-d9d24fb065f17680-1">
+<tbody><tr>
+<td>
+Vrai
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+Faux
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-a39b22805dab6bad-1">
+Une spline peut être ajustée sur plus que deux variables X simultanément.
+</div>
+<div data-evidence="true" id="paragraph-69603ab3b3d08368-2">
+Relisez au besoin la <a href="/book/methodes-quantitatives/11-GAM#sec-115">section <span>11.5</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-d9d24fb065f17680-2">
+<tbody><tr>
+<td>
+Vrai
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+Faux
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-b32e37bee85c62db-1">
+Pour interpréter les résultats d’une spline, il est possible de :
+</div>
+<div data-evidence="true" id="paragraph-7148831001d8083e-1">
+Relisez au besoin la <a href="/book/methodes-quantitatives/11-GAM#sec-114">section <span>11.4</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-3394c38d642ce4ad-1">
+<tbody><tr>
+<td>
+observer le nombre de degrés de liberté (estimated degree of freedom) de cette dernière pour se faire une idée de son degré de complexité
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+représenter graphiquement les fonctions de base utilisées par la spline
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+représenter les prédictions du modèle “toutes choses égales par ailleurs” afin d’obtenir les effets marginaux des termes non linéaires
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+extraire les coefficients de la spline et les interpréter de façon classique
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card" id="quiz-result">
+<p><span id="quiz-percent"></span></p>
+</div>
+</div>
+<div class="references csl-bib-body hanging-indent" id="refs">
+<div class="csl-entry" data-evidence="true" id="ref-2020_3">
+Gelb, Jérémy et Philippe Apparicio. 2020. <span>« Modelling cyclists’ multi-exposure to air and noise pollution with low-cost sensors: The case of Paris. »</span> <em>Atmosphere</em> 11 (4): 422. <a href="https://doi.org/10.3390/atmos11040422">https://doi.org/10.3390/atmos11040422</a>.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-wood2004stable">
+Wood, Simon N. 2004. <span>« Stable and efficient multiple smoothing parameter estimation for generalized additive models. »</span> <em>Journal of the American Statistical Association</em> 99 (467): 673‑686. <a href="https://doi.org/10.1198/016214504000000980">https://doi.org/10.1198/016214504000000980</a>.
+</div>
+</div>
+</section></main>

@@ -1,4 +1,4 @@
-"""AccessÉdu — English / Canadian French accessibility demonstration."""
+"""English / Canadian French accessibility demonstration."""
 from collections import defaultdict, deque
 from functools import lru_cache
 from pathlib import Path
@@ -16,10 +16,12 @@ from dotenv import load_dotenv
 from flask import Flask, abort, jsonify, redirect, render_template, request, send_file, session, url_for
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 
+SITE_NAME = 'CAMIE'
 BASE = Path(__file__).resolve().parent
 load_dotenv(BASE / '.env', override=os.getenv('RENDER','').lower()!='true')
 import ai_service as ai  # Load model overrides after .env.
-from retrieval import LibraryIndex
+from retrieval import LibraryIndex, tokens
+from pdf_figures import REFERENCE
 from reader_backend import page_png, page_data, resolution
 from timing import request_timing, stage, plan_quality
 from plots import generated_plot
@@ -37,8 +39,8 @@ def reader_url(p):
         return f"/book/{p['doc']}/{p['chapter']}?"+urlencode({'hl':p['id']})
     return '/reader?' + urlencode({'doc':p['doc'],'page':p['page'],'ids':p['id']})
 
-def answer_figures(selected, evidence):
-    cited={p['key']:p for p in evidence if p.get('format')=='html'}
+def answer_figures(selected, evidence, lang="en-CA"):
+    cited={p['key']:p for p in evidence}
     figures=[]
     seen=set()
     used=0
@@ -51,15 +53,59 @@ def answer_figures(selected, evidence):
             url=image.get('local_url', '')
             if not image.get('available') or url in seen:
                 continue
-            if not re.fullmatch(r'/book-assets/'+re.escape(passage['doc'])+'/'+ASSET_FILENAME, url):
+            if re.fullmatch(r'/pdf-figures/'+re.escape(passage['doc'])+r'/figure-\d+(?:\.\d+)+\.png',url):
+                target={**passage,'page':image['page'],'id':image['target_id']}
+                figure=dict(local_url=url,alt=image['alt_fr' if lang=='fr-CA' else 'alt_en'],
+                            alt_source=image['alt_source'],key=key,url=reader_url(target)+'&'+urlencode({'figure':image['number']}))
+            elif passage.get('format')=='html' and re.fullmatch(r'/book-assets/'+re.escape(passage['doc'])+'/'+ASSET_FILENAME,url):
+                figure=dict(local_url=url,alt=image['alt'],key=key,url=reader_url(passage))
+                if image.get('alt_source')=='ai':
+                    figure.update(alt_source='ai',alt=image['alt_fr' if lang=='fr-CA' else 'alt_en'])
+            else:
                 continue
             seen.add(url)
-            figures.append(dict(local_url=url, alt=image['alt'], key=key, url=reader_url(passage)))
+            figures.append(figure)
         if len(figures)>before:
             used+=1
             if used==2:
                 break
     return figures
+
+def localized_pdf_illustration(question, lang, originals, offered, docs):
+    visual=re.search(r'look(?:s)? like|ressemb|à quoi',question,re.I)
+    terms=set(tokens(question))-{'does','look','like','quoi','ressemble','qu','quel','quelle'}
+    passages={(p['doc'],p['page'],p['id']):p for p in offered}
+    for hit in originals:
+        passage=passages[(hit['doc'],hit['page'],hit['id'])]
+        if docs[passage['doc']].get('language')!=lang:
+            continue
+        for image in passage.get('images',[]):
+            caption_terms=set(tokens(image.get('caption','')))
+            relevant=terms.intersection(caption_terms) if visual else len(terms)>=2 and terms<=caption_terms
+            if image.get('crop')=='figure' and relevant:
+                return {**passage,'images':[image]}
+    return None
+
+def named_pdf_figure(index, docs, number, lang, source_language):
+    caption=re.compile(r'^fig(?:ure)?\.?\s*'+re.escape(number)+r'(?:\s*[:–—]|\s*$|\s+(?=(?-i:[A-ZÀ-Ý])))', re.I)
+    for document in sorted(docs,key=lambda d:d.get('language')!=source_language):
+        if document.get('format','pdf')!='pdf':
+            continue
+        image=index.pdf_figures.get(document['id'],{}).get(number)
+        if image:
+            block=next(p for p in index.page(document['id'],image['page']) if p['id']==image['target_id'])
+            item={**block,'key':'S1','images':[image],'title':document['title'],'url':reader_url(block)}
+            return jsonify(category='book',intent='lookup',language=lang,book_answer=image['caption']+' [S1]',
+                           evidence=[item],results=[],figures=answer_figures(['S1'],[item],lang),web=None)
+        match=next((p for (book,_),blocks in index.pages.items() if book==document['id']
+                    for p in blocks if caption.search(p['text'])),None)
+        if match:
+            p={**match,'key':'S1'}
+            msg=(f"Consultez la figure {number} à la page {p['page']} dans le lecteur PDF [S1]."
+                 if lang=='fr-CA' else f"View Figure {number} on page {p['page']} in the PDF reader [S1].")
+            item={k:v for k,v in p.items() if k!='rects'}
+            item.update(title=document['title'],url=reader_url(p))
+            return jsonify(category='book',intent='lookup',language=lang,book_answer=msg,evidence=[item],results=[],figures=[],web=None)
 
 def create_app(config=None, index_provider=None):
     app = Flask(__name__)
@@ -94,7 +140,7 @@ def create_app(config=None, index_provider=None):
 
     @app.context_processor
     def common():
-        return {'csrf_token':csrf()}
+        return {'csrf_token':csrf(),'site_name':SITE_NAME}
 
     @app.before_request
     def access_control():
@@ -150,6 +196,15 @@ def create_app(config=None, index_provider=None):
             answer_model=ai.ASTRA, search_model=ai.SOL,
             web_search_default=app.config['WEB_SEARCH_DEFAULT'])
 
+    @app.get('/pdf-figures/<doc_id>/<filename>')
+    def pdf_figure(doc_id,filename):
+        doc=get_library().docs.get(doc_id)
+        if not doc or doc.get('format','pdf')!='pdf' or not re.fullmatch(r'figure-\d+(?:\.\d+)+\.png',filename):
+            abort(404)
+        path=doc['path'].parent/(doc_id+'-figures')/filename
+        if not path.is_file(): abort(404)
+        return send_file(path,conditional=True)
+
     @app.get('/book-assets/<doc_id>/<filename>')
     def html_image(doc_id,filename):
         doc=get_library().docs.get(doc_id)
@@ -183,9 +238,10 @@ def create_app(config=None, index_provider=None):
         try: passages=index.page(doc_id,number)
         except KeyError: abort(404)
         ids=set(request.args.get('ids','').split(','))
+        figure=index.pdf_figures.get(doc_id,{}).get(request.args.get('figure'))
         return render_template('reader.html',doc=index.docs[doc_id],doc_id=doc_id,
             docs=index.public_docs(),page=number,passages=passages,selected=ids,
-            rects=[r for p in passages if p['id'] in ids for r in p['rects']])
+            rects=[figure['bbox']] if figure and figure['page']==number else [r for p in passages if p['id'] in ids for r in p['rects']])
 
     @app.get('/pdf/<doc_id>')
     def pdf(doc_id):
@@ -207,7 +263,10 @@ def create_app(config=None, index_provider=None):
         index=get_library()
         if (doc_id,number) not in index.pages:abort(404)
         ids=request.args.get('ids','').split(',')[:20]
-        return jsonify(page_data(index,doc_id,number,ids,request.args.get('q','')[:200]))
+        data=page_data(index,doc_id,number,ids,request.args.get('q','')[:200])
+        figure=index.pdf_figures.get(doc_id,{}).get(request.args.get('figure'))
+        if figure and figure['page']==number: data['boxes']=[figure['bbox']]
+        return jsonify(data)
 
     @app.get('/api/search')
     def local_search():
@@ -254,11 +313,17 @@ def create_app(config=None, index_provider=None):
             return jsonify(category='out_of_scope',intent='lookup',language=lang,book_answer='',evidence=[],figures=[],results=[],
                 notice=('Cette demande ne concerne pas les sujets des documents sélectionnés. Essayez une question liée à ces sujets.' if lang=='fr-CA' else 'This request is outside the subjects of the selected documents. Try a question related to those subjects.'),web=None)
         def operation():
+            explicit=re.fullmatch(r'(show(?: me)?(?: the)?|montrez(?:-moi)?(?: la)?)\s+fig(?:ure)?\.?\s*(\d+(?:\.\d+)+)[.!?]?\s*',question,re.I)
+            if explicit:
+                source_language='fr-CA' if explicit[1].lower().startswith('montrez') else 'en-CA'
+                lang=source_language if language=='auto' else language
+                direct=named_pdf_figure(get_library(),docs,explicit[2],lang,source_language)
+                if direct is not None: return direct
             if skip_plan:
                 search_plan={'intent':local_intent(question),'related':None,'language':'en-CA','query_en':question,'query_fr':''}
             else:
                 with stage('plan'):
-                    search_plan=ai.plan(question,language,docs,history)
+                    search_plan=ai.plan(question,'auto',docs,history)
             intent=search_plan.get('intent','lookup')
             generating=intent=='generate'
             lang=language if language!='auto' else search_plan['language']
@@ -266,12 +331,13 @@ def create_app(config=None, index_provider=None):
                 if app.config['BENCHMARK_PLAN_QUALITY']:
                     plan_quality(search_plan, [], plan_skipped=False)
                 return outside(lang)
-            query=question if skip_plan else question+' '+search_plan['query_en']+' '+search_plan['query_fr']
-            if re.search(r'confidence interval|intervalle de confiance', query, re.I) and re.search(
-                    r'\b(mean|meaning|interpret|interpréter|signifie)\b', question, re.I):
-                query+=' confident many samples intervals contain parameter repeated sampling coverage'
+            queries={'en':search_plan['query_en'],'fr':search_plan.get('query_fr','')}
+            if re.search(r'confidence interval|intervalle de confiance',question+' '+queries['en'],re.I) and re.search(
+                    r'\b(mean|meaning|interpret|interpréter|signifie)\b',question,re.I):
+                queries['en']+=' confident many samples intervals contain parameter repeated sampling coverage'
+            question_language=search_plan['language'][:2]
             with stage('retrieve'):
-                hits=get_library().search(query,doc_id,10)
+                hits=get_library().search(question,doc_id,10,queries,question_language)
             # Explicit page requests are bound to a single chosen document, not guessed across books.
             top_score=hits[0]['score'] if hits else 0.0
             explicit_page=False
@@ -281,35 +347,25 @@ def create_app(config=None, index_provider=None):
                 if (docs[0]['id'],page) in get_library().pages:
                     hits=get_library().page(docs[0]['id'],page)
                     explicit_page=True
-            figure_ref=re.search(r'\bfig(?:ure)?\.?\s*(\d+(?:\.\d+)+)\b',question,re.I)
+            figure_ref=REFERENCE.search(question)
             if figure_ref and not generating:
-                caption=re.compile(r'\bFigure\s+'+re.escape(figure_ref[1])+r'\s*:', re.I)
-                for document in docs:
-                    if document.get('format','pdf')!='pdf':
-                        continue
-                    match=next((p for (book,_),blocks in get_library().pages.items() if book==document['id']
-                                for p in blocks if caption.search(p['text'])),None)
-                    if match:
-                        p={**match,'key':'S1'}
-                        msg=(f"Consultez la figure {figure_ref[1]} à la page {p['page']} dans le lecteur PDF [S1]."
-                             if lang=='fr-CA' else f"View Figure {figure_ref[1]} on page {p['page']} in the PDF reader [S1].")
-                        item={k:v for k,v in p.items() if k!='rects'}
-                        item.update(title=document['title'],url=reader_url(p))
-                        return jsonify(category='book',intent=intent,language=lang,book_answer=msg,evidence=[item],results=[],figures=[],web=None)
+                direct=named_pdf_figure(get_library(),docs,figure_ref[1],lang,lang)
+                if direct is not None: return direct
             if skip_plan and not generating and not explicit_page and top_score < app.config['SKIP_PLAN_MIN_SCORE']:
                 search_plan['related']=False
                 if app.config['BENCHMARK_PLAN_QUALITY']:
                     plan_quality(search_plan, hits, plan_skipped=True, top_score=top_score, scope_source='bm25_gate')
                 return outside(lang)
-            if hits and not explicit_page and any(d.get('format')=='html' for d in docs):
+            originals=[]
+            if hits and not explicit_page:
                 # Reserve a small supplemental budget for original artwork that prose hits can crowd out.
                 found={(p['doc'],p['page'],p['id']) for p in hits}
-                originals=get_library().search(question+' '+search_plan['query_en'],doc_id,3,figures_only=True)
+                originals=get_library().search(question,doc_id,3,figures_only=True)
                 hits=hits+[p for p in originals if (p['doc'],p['page'],p['id']) not in found]
             offered=[{**p,'key':f'S{i+1}'} for i,p in enumerate(hits)]
             payload=[{k:p[k] for k in ('key','doc','page','id','text')} for p in offered]
             for fragment, passage in zip(payload, offered):
-                if passage.get('format')=='html' and passage.get('images'):
+                if passage.get('images'):
                     fragment.update(has_figure=True, figure_alts=[i.get('alt','') for i in passage['images']])
             result={}
             if payload:
@@ -345,7 +401,18 @@ def create_app(config=None, index_provider=None):
             def present(p):
                 return {**{k:v for k,v in p.items() if k!='rects'},'title':get_library().docs[p['doc']]['title'],
                     'language':get_library().docs[p['doc']].get('language','en-CA'),'url':reader_url(p)}
-            figures=[] if generating else answer_figures(result.get('figure_ids', []), evidence)
+            figures=[] if generating else answer_figures(result.get('figure_ids', []), evidence,lang)
+            if text and originals and not generating:
+                selected_keys={f['key'] for f in figures}
+                localized=any(p['key'] in selected_keys and get_library().docs[p['doc']].get('language')==lang
+                              for p in evidence)
+                if not localized:
+                    passage=localized_pdf_illustration(question,lang,originals,offered,get_library().docs)
+                    if passage:
+                        figures=answer_figures([passage['key']],[passage],lang)
+                        if figures and all(p['key']!=passage['key'] for p in evidence):
+                            evidence.append(passage)
+                            text+=(' Voir la figure' if lang=='fr-CA' else ' See the textbook figure')+f" [{passage['key']}]."
             plot_failed=False
             if not figures and (generating or not figure_ref):
                 spec=result.get('plot')

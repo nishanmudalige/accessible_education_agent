@@ -2,6 +2,11 @@
 (() => {
  'use strict';
  const $=id=>document.getElementById(id),D=window.AccessDisplayPrefs,A=window.AccessEdu,dialog=$('accessibility-dialog');
+ const readerView=$('display-reader'),readerViewKey='accessedu-preferred-textbook-view';
+ if(readerView){
+   try{readerView.value=localStorage.getItem(readerViewKey)==='text'?'text':'page';}catch{}
+   readerView.addEventListener('change',()=>{try{localStorage.setItem(readerViewKey,readerView.value);}catch{}announce();});
+ }
  const libraryToggle=$('library-toggle');
  function syncLibrary(simple){
    if(!libraryToggle)return;
@@ -24,7 +29,7 @@
  $('theme').onclick=()=>{const p=D.get(),dark=p.appearance.endsWith('dark'),high=p.appearance.startsWith('contrast');update({appearance:high?(dark?'contrast-light':'contrast-dark'):(dark?'light':'dark')});};
  const presets={
   'default':()=>({...D.defaults(),vision:D.get().vision,highlight:D.get().highlight}),
-  'low-vision':()=>({...D.defaults(),vision:D.get().vision,highlight:D.get().highlight,appearance:'contrast-light',textSize:24,lineHeight:1.9,letterSpacing:.05,paragraphSpacing:1.5,largeTargets:true,reduceMotion:true,readerMode:'text'}),
+  'low-vision':()=>({...D.defaults(),vision:D.get().vision,highlight:D.get().highlight,appearance:'contrast-light',textSize:24,lineHeight:1.9,letterSpacing:.05,paragraphSpacing:1.5,largeTargets:true,reduceMotion:true}),
   'low-glare':()=>({...D.defaults(),vision:D.get().vision,highlight:D.get().highlight,appearance:'dark',textSize:20,lineHeight:1.9,paragraphSpacing:1.5,reduceMotion:true})
  };
  document.querySelectorAll('[data-display-preset]').forEach(button=>button.onclick=()=>{D.set(presets[button.dataset.displayPreset]());sync();announce('Reading preset applied. You can adjust any setting below.','Préréglage appliqué. Vous pouvez ajuster chaque option ci-dessous.');});

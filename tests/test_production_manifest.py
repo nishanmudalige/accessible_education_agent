@@ -9,12 +9,12 @@ ROOT=Path(__file__).resolve().parents[1]
 def test_production_never_loads_benchmark_pdf():
     index=module.library()
     assert 'active-calculus-pdf' not in index.docs
-    assert len(index.docs)==4
+    assert len(index.docs)==7
     assert all(p['doc']!='active-calculus-pdf' for p in index.passages)
     client=module.create_app({'TESTING':True,'SECRET_KEY':'production'}).test_client()
     assert b'active-calculus-pdf' not in client.get('/').data
     assert client.get('/pdf/active-calculus-pdf').status_code==404
-    assert client.get('/health').json['documents']==4
+    assert client.get('/health').json['documents']==7
 
 def test_benchmark_manifest_retains_pdf_without_production_mutation():
     index=module.library(ROOT/'content/manifest.benchmark.json')

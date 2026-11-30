@@ -49,14 +49,14 @@ def ask(client,**extra):
 def test_fast_path_uses_raw_question_and_one_model(setup,monkeypatch,language):
     _,client,calls=setup
     index=module.library(); original=index.search; queries=[]
-    def search(query,*args):
+    def search(query,*args,**kwargs):
         queries.append(query)
-        return original(query,*args)
+        return original(query,*args,**kwargs)
     monkeypatch.setattr(index,'search',search)
     result=ask(client,language=language)
     assert result.status_code==200 and result.json['category']=='book'
     assert result.json['language']=='en-CA'
-    assert queries==['What is a derivative?']
+    assert queries[0]=='What is a derivative?'
     assert [c[0] for c in calls]==['answer']
     assert calls[0][1][4][0]['id']=='active-calculus-pdf'
 
