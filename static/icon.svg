@@ -2,6 +2,6 @@
   <g id="mark">
     <rect width="64" height="64" rx="15" fill="#12395c" style="fill:var(--logo-bg,#12395c)"/>
     <path d="M44 19a18 18 0 1 0 0 26" fill="none" stroke="white" stroke-width="8" stroke-linecap="round" style="stroke:var(--logo-ink,white)"/>
-    <circle cx="47" cy="32" r="5" fill="#ff9719" style="fill:var(--logo-dot,#ff9719)"/>
+    <path d="M47 23l2 4 2-1-1 6 4-4v2l3-1-1 3 1 1-6 4 1 1-4-1v4h-2v-4l-4 1 1-1-6-4 1-1-1-3 3 1v-2l4 4-1-6 2 1z" fill="#D52B1E" style="fill:var(--logo-leaf,#D52B1E)"/>
   </g>
 </svg>
