@@ -101,7 +101,7 @@
     {
       "id": "methodes-quantitatives",
       "file": "methodes-quantitatives/book.json",
-      "title": "Méthodes quantitatives en sciences sociales : un grand bol d’R (2e édition, 2024)",
+      "title": "Méthodes quantitatives en sciences sociales (HTML)",
       "authors": "Philippe Apparicio et Jérémy Gelb",
       "format": "html",
       "language": "fr-CA",
@@ -113,7 +113,7 @@
     {
       "id": "grammaire-ouverte",
       "file": "grammaire-ouverte/book.json",
-      "title": "Grammaire ouverte (2022)",
+      "title": "Grammaire ouverte (HTML)",
       "authors": "James Law",
       "format": "html",
       "language": "fr-CA",

@@ -1,4 +1,6 @@
-# CAMIE — accessible education agent
+# CAMIE — Canadian Accessible Multilingual Interactive Education
+
+Éducation canadienne accessible, multilingue et interactive.
 
 An independent English ↔ Canadian French demonstration of source-grounded learning, translation and read-aloud. Suggested GitHub repository: **`access-edu-agent`**. The name stays useful when you add other subjects.
 

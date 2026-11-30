@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token }}">
-  <meta name="description" content="{{ site_name }}: an English and Canadian French education accessibility demo with source search, translation and read-aloud.">
+  <meta name="description" content="{{ site_name }} — Canadian Accessible Multilingual Interactive Education. An English and Canadian French education accessibility demo with source search, translation and read-aloud.">
   <title>{% block title %}{{ site_name }} · Learn in your language{% endblock %}</title>
   <script src="{{ url_for('static',filename='display-init.js',v='accessibility-3') }}"></script>
   <link rel="icon" href="{{ url_for('static',filename='icon-32.png') }}" sizes="32x32" type="image/png">
@@ -19,7 +19,7 @@
 </head>
 <body class="{% block body_class %}{% endblock %}">
 <a class="skip" href="#main">Skip to content / Aller au contenu</a>
-<header class="topbar"><a class="brand" href="/" aria-label="{{ site_name }} home"><svg class="brand-icon" viewBox="0 0 64 64" role="img" aria-label="{{ site_name }}" aria-hidden="true"><use href="{{ url_for('static',filename='icon.svg') }}#mark"></use></svg><span>{{ site_name }}<small data-en="Education, made more accessible" data-fr="Un apprentissage plus accessible">Education, made more accessible</small></span></a>
+<header class="topbar"><a class="brand" href="/" aria-label="{{ site_name }} home"><svg class="brand-icon" viewBox="0 0 64 64" role="img" aria-label="{{ site_name }}" aria-hidden="true"><use href="{{ url_for('static',filename='icon.svg') }}#mark"></use></svg><span>{{ site_name }}<small data-en="Canadian Accessible Multilingual Interactive Education" data-fr="Éducation canadienne accessible, multilingue et interactive">Canadian Accessible Multilingual Interactive Education</small></span></a>
 <nav aria-label="Display and language" class="display-tools">
 <label class="sr-only" for="ui-language">Interface language / Langue de l’interface</label>
 <select id="ui-language"><option value="en-CA">English</option><option value="fr-CA">Français canadien</option></select>
