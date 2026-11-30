@@ -12,6 +12,7 @@ import re
 import unicodedata
 import time
 from timing import emit
+from planning import is_english, FRENCH
 from html_books import load_html_book
 import fitz
 import gzip
@@ -19,7 +20,7 @@ import hashlib
 from contextlib import ExitStack
 from pdf_figures import REFERENCE, blocks_for
 
-STOP = set('the a an and or of to in is are it this that how what why explain please book page le la les un une des de du et ou est sont en dans que qui comment pourquoi expliquer livre je me vous mon my for with from on au aux pour avec ce ces il elle'.split())
+STOP = set('the a an and or of to in is are it this that how what why explain please book page le la les un une des de du et ou est sont en dans que qui comment pourquoi expliquer livre je me vous mon my for with from on au aux pour avec ce ces il elle qu does'.split())
 GLOSSARY = {
     'intervalle de confiance': 'confidence interval', 'écart type': 'standard deviation',
     'écart-type': 'standard deviation', 'moyenne': 'mean average', 'médiane': 'median',
@@ -142,22 +143,43 @@ class LibraryIndex:
     def public_docs(self):
         return [{k:v for k,v in d.items() if k not in ('path','chapters')} for d in self.docs.values()]
 
-    def search(self, query, doc_id=None, limit=10, *, figures_only=False):
+    def search(self, query, doc_id=None, limit=10, queries=None, language=None, *, figures_only=False):
         scores = defaultdict(float)
-        words = set(tokens(query + ' ' + expand(query)))
-        for word in words:
-            indices = self.postings.get(word, [])
-            idf = math.log(1+(len(self.bags)-len(indices)+.5)/(len(indices)+.5))
+        if not language:
+            if is_english(query): language='en'
+            elif set(re.findall(r"[\w]+",query.lower())) & FRENCH or expand(query): language='fr'
+        languages={book:(d.get('language','en')[:2]) for book,d in self.docs.items()}
+        native=set(tokens(query))
+        translated=queries or {}
+        words={lang:set(tokens(translated.get(lang,'')+' '+(expand(query) if lang=='en' else '')))
+               for lang in ('en','fr')}
+        for lang in words:
+            if doc_id or lang==language or not queries or not language:
+                words[lang].update(native)
+        literal=defaultdict(float)
+        for word in words['en'] | words['fr']:
+            indices=self.postings.get(word,[])
+            idf=math.log(1+(len(self.bags)-len(indices)+.5)/(len(indices)+.5))
             for i in indices:
-                if doc_id and self.passages[i]['doc'] != doc_id:
-                    continue
-                frequency = self.bags[i][word]
-                scores[i] += idf*frequency*2.5/(frequency+1.5*(.25+.75*self.lengths[i]/max(1,self.avg)))
+                book=self.passages[i]['doc']
+                lang=languages[book]
+                if (doc_id and book!=doc_id) or word not in words.get(lang,()): continue
+                frequency=self.bags[i][word]
+                score=idf*frequency*2.5/(frequency+1.5*(.25+.75*self.lengths[i]/max(1,self.avg)))
+                scores[i]+=score
+                if word in native:
+                    scores[i]+=score
+                    literal[i]+=score
+        if figures_only:
+            scores={i:s for i,s in scores.items() if any(im.get('available') for im in self.passages[i].get('images',()))}
+        if language and not doc_id and scores:
+            preferred={i:s for i,s in scores.items() if languages[self.passages[i]['doc']]==language}
+            # Keep the requested language when it also has substantive lexical support.
+            if preferred and max(literal[i] for i in preferred)>=2.5 and max(preferred.values())>=.45*max(scores.values()):
+                scores=preferred
         result, seen = [], Counter()
         for i in sorted(scores, key=scores.get, reverse=True):
             p = self.passages[i]
-            if figures_only and not any(im.get('available') for im in p.get('images', ())):
-                continue
             if seen[(p['doc'],p['page'])] >= 3:
                 continue
             result.append({**p,'score':round(scores[i],3)})

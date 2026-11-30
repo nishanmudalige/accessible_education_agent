@@ -13,9 +13,9 @@ Resource license: **Creative Commons Attribution-ShareAlike 3.0 Unported**, exce
 - OpenIntro license/exceptions: https://www.openintro.org/license/
 - OpenIntro textbook source license: https://github.com/OpenIntroStat/openintro-statistics/blob/master/LICENSE.md
 
-The original PDF is included unchanged. AccessÉdu adds a separate search interface, extracted selectable text, source-linked highlighting, AI explanations and unofficial English/Canadian French translation. Adaptations of the textbook text, including translations and reformatted excerpts, are distributed under **CC BY-SA 3.0** and must retain appropriate attribution and identification of changes. External web materials retain their own licenses; a search result does not grant redistribution rights.
+The original PDF is included unchanged. CAMIE adds a separate search interface, extracted selectable text, source-linked highlighting, AI explanations and unofficial English/Canadian French translation. Adaptations of the textbook text, including translations and reformatted excerpts, are distributed under **CC BY-SA 3.0** and must retain appropriate attribution and identification of changes. External web materials retain their own licenses; a search result does not grant redistribution rights.
 
-AccessÉdu is an independent demonstration. It is not an OpenIntro product, official translation, or endorsed service. No OpenIntro logo or book-cover branding is used as the app's branding. OpenIntro's trademarks, website, cover branding and other specifically excluded materials retain their separate protections. References to the original textbook title identify the source.
+CAMIE is an independent demonstration. It is not an OpenIntro product, official translation, or endorsed service. No OpenIntro logo or book-cover branding is used as the app's branding. OpenIntro's trademarks, website, cover branding and other specifically excluded materials retain their separate protections. References to the original textbook title identify the source.
 
 ## Software and other dependencies
 
@@ -61,3 +61,13 @@ Calcul différentiel et intégral — © Benoit Dionne, Université d’Ottawa, 
 https://ruor.uottawa.ca/handle/10393/44594
 CC BY-NC-SA 4.0, sauf indication contraire. https://creativecommons.org/licenses/by-nc-sa/4.0/
 Les figures reproduites sont des extraits du PDF.
+
+Philippe Apparicio et Jérémy Gelb. Méthodes quantitatives en sciences sociales : un grand bol d’R (2e édition, 2024).
+https://serieboldr.com/MethodesQuantitatives/
+CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/
+Copie locale adaptée pour la lecture et la recherche : navigation remplacée, passages indexés et descriptions d’images générées par IA lorsque le texte alternatif manquait. Les attributions particulières du manuel restent applicables.
+
+James Law. Grammaire ouverte (2022).
+https://ensign.edtechbooks.org/grammaire_ouverte
+CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+Copie locale adaptée pour la lecture et la recherche : navigation remplacée, passages indexés et descriptions d’images générées par IA lorsque le texte alternatif manquait. Les attributions particulières du manuel restent applicables.

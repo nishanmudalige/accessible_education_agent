@@ -6,6 +6,10 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from concurrent.futures import ThreadPoolExecutor
+import os
+import subprocess
+import tempfile
 import sys
 import time
 from urllib.parse import urljoin, urlsplit, urldefrag, unquote
@@ -31,6 +35,8 @@ def safe_url(url,base):
 
 def chapter_links(soup,url,kind):
     selector='#ptx-toc a[href]' if kind=='pretext' else '.toc a[href], #toc a[href], .table-of-contents a[href]'
+    if kind=='quarto': selector='#quarto-sidebar a.sidebar-link[href]'
+    if kind=='edtechbooks': selector='#toc .toc-row a[href]'
     base=urlsplit(url)
     prefix=base.path.rsplit('/',1)[0]+'/' if kind=='pretext' else base.path.rstrip('/')+'/'
     found={}
@@ -38,7 +44,7 @@ def chapter_links(soup,url,kind):
         target=urldefrag(urljoin(url,a['href']))[0]
         parts=urlsplit(target)
         if parts.netloc!=base.netloc or not parts.path.startswith(prefix): continue
-        if kind=='pretext' and not parts.path.endswith('.html'): continue
+        if kind in ('pretext','quarto') and not parts.path.endswith('.html'): continue
         if kind=='pressbooks' and not any(x in parts.path for x in ('/chapter/','/front-matter/','/back-matter/','/part/')): continue
         found.setdefault(target,normalized(a.get_text(' ',strip=True)))
     return found
@@ -73,6 +79,7 @@ def image_urls(node,url):
 
 def evidence_text(node):
     if isinstance(node,NavigableString): return normalized(str(node))
+    if node.name=='pre': return ''
     if node.name=='img': return normalized(node.get('alt',''))
     if node.name=='table':
         rows=[]
@@ -84,11 +91,64 @@ def evidence_text(node):
         return '\n'.join(rows)
     return ' '.join(filter(None,(evidence_text(child) for child in node.children)))
 
-def clean_chapter(raw,url,kind,media=None):
+def complete_image_alts(body, media, metadata, title, generate_alt):
+    import fitz
+    from scripts.import_pdf_figures import describe
+
+    missing={}
+    for image in body.select('img'):
+        info=metadata[id(image)]
+        if re.fullmatch(r'(?:image|figure|photo|picture|illustration)?[. ]*',info['alt'],re.I):
+            asset=media.records[info['source_url']]
+            if asset.get('alt_source')=='ai':
+                image['alt']=asset['alt_fr']
+                info.update(alt=asset['alt_fr'],alt_en=asset['alt_en'],alt_fr=asset['alt_fr'],alt_source='ai')
+            elif generate_alt and asset['status']=='ok':
+                missing.setdefault(info['source_url'],[]).append(image)
+            else:
+                figure=image.find_parent('figure')
+                caption=figure.find('figcaption') if figure else None
+                alt=normalized(caption.get_text(' ',strip=True)) if caption else ''
+                image['alt']=alt or f'Figure from {title}'
+                info.update(alt=image['alt'],alt_source='caption')
+                asset.update(alt=image['alt'],alt_source='caption')
+
+    def generate(item):
+        source,images=item
+        asset=media.records[source]
+        if asset.get('alt_source')=='ai':return source,asset['alt_en'],asset['alt_fr']
+        image=images[0]
+        figure=image.find_parent('figure')
+        caption=figure.find('figcaption') if figure else None
+        before=image.find_previous('p')
+        after=image.find_next('p')
+        context=[n.get_text(' ',strip=True)[:1800] if n else '' for n in (caption,before,after)]
+        path=media.assets/Path(asset['local_url']).name
+        with fitz.open(path) as doc:
+            page=doc[0]
+            scale=min(2,1400/max(page.rect.width,page.rect.height))
+            png=page.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False).tobytes('png')
+        en,fr=describe(png,*context,os.getenv('OPENAI_FIGURE_MODEL',os.getenv('OPENAI_ANSWER_MODEL','gpt-6.2-astra')))
+        return source,en,fr
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        for source,en,fr in pool.map(generate,missing.items()):
+            fields=dict(alt_source='ai',alt_en=en,alt_fr=fr)
+            media.records[source].update(fields)
+            for image in missing[source]:
+                image['alt']=fr
+                metadata[id(image)].update(fields,alt=fr)
+            with tempfile.NamedTemporaryFile(dir=media.folder,mode='w',encoding='utf-8',delete=False) as tmp:
+                json.dump(media.records,tmp,ensure_ascii=False,indent=2)
+            Path(tmp.name).replace(media.manifest)
+
+def clean_chapter(raw,url,kind,media=None,generate_alt=False):
     soup=BeautifulSoup(raw,'html.parser')
     title=soup.select_one('.entry-title, main h1, main h2')
     title=normalized(title.get_text(' ',strip=True)) if title else normalized(soup.title.get_text())
     body=soup.select_one('.ptx-content') if kind=='pretext' else soup.select_one('.entry-content')
+    if kind=='quarto': body=soup.select_one('main.content')
+    if kind=='edtechbooks': body=soup.select_one('#chapter-contents')
     if body is None: raise ValueError(f'No {kind} chapter body at {url}')
     macros=soup.select_one('#latex-macros')
     if macros and not body.select_one('#latex-macros'):
@@ -123,6 +183,8 @@ def clean_chapter(raw,url,kind,media=None):
 
     heading=body.select_one('h1')
     if heading: title=normalized(heading.get_text(' ',strip=True))
+    if media and kind in ('edtechbooks','quarto'):
+        complete_image_alts(body,media,image_metadata,title,generate_alt)
     for comment in body.find_all(string=lambda x:isinstance(x,Comment)): comment.extract()
     for node in list(body.find_all(True)):
         if node.name not in ALLOWED:
@@ -151,6 +213,7 @@ def clean_chapter(raw,url,kind,media=None):
         parents=list(node.parents)
         if node.get('id')=='latex-macros' or any(p.get('id')=='latex-macros' for p in parents): continue
         if any('index' in p.get('class',[]) for p in [node]+parents): continue
+        if any(parent.name=='pre' for parent in parents): continue
         if any(id(parent) in atomic or id(parent) in selected for parent in parents): continue
         is_atomic=id(node) in atomic
         if not is_atomic and node.select(ATOMIC): continue
@@ -193,6 +256,11 @@ def clean_chapter(raw,url,kind,media=None):
         if images: record['images']=[image_metadata.get(id(i),{'source_url':i.get('src'),'alt':i.get('alt','')}) for i in images]
         records.append(record)
     # Preserve common Pressbooks [latex] delimiters for browser MathJax as well.
+    for image in body.select('img'):
+        if image_metadata.get(id(image),{}).get('alt_source')=='ai':
+            badge=soup.new_tag('small',attrs={'class':'badge neutral','data-en':'AI-generated description','data-fr':'Description générée par IA'})
+            badge.string='Description générée par IA'
+            image.insert_after(badge)
     output=str(body)
     output=re.sub(r'\[latex\](.*?)\[/latex\]',lambda m:'\\('+m[1]+'\\)',output,flags=re.S)
     return title,output,records
@@ -226,7 +294,7 @@ def export_chapters(raw,base):
         yield mapping[node['id']],str(wrapper)
 
 class Fetcher:
-    def __init__(self,cache,interval): self.cache=cache;self.interval=interval;self.last=None
+    def __init__(self,cache,interval,browser=None): self.cache=cache;self.interval=interval;self.last=None;self.browser=browser
     def get_bytes(self,url):
         key=self.cache/(hashlib.sha256(url.encode()).hexdigest()+'.image')
         if key.exists():return key.read_bytes()
@@ -244,7 +312,11 @@ class Fetcher:
         if self.last is not None:time.sleep(max(0,self.interval-(time.monotonic()-self.last)))
         self.last=time.monotonic()
         req=Request(url,headers={'User-Agent':'AccessEdu-Textbook-Importer/1.0 (educational offline reading)'})
-        with urlopen(req,timeout=60) as response: raw=response.read().decode('utf-8')
+        if self.browser:
+            with tempfile.TemporaryDirectory() as profile:
+                raw=subprocess.check_output([self.browser,'--headless','--disable-gpu','--user-data-dir='+profile,'--virtual-time-budget=12000','--dump-dom',url],stderr=subprocess.DEVNULL,timeout=90).decode()
+        else:
+            with urlopen(req,timeout=60) as response: raw=response.read().decode('utf-8')
         if 'Just a moment...' in raw or 'Request blocked.' in raw:raise ValueError(f'Website access blocked: {url}')
         key.write_text(raw,encoding='utf-8')
         return raw
@@ -252,16 +324,21 @@ class Fetcher:
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--id',required=True);p.add_argument('--url',required=True)
-    p.add_argument('--kind',choices=['pretext','pressbooks'],required=True)
+    p.add_argument('--kind',choices=['pretext','pressbooks','quarto','edtechbooks'],required=True)
     p.add_argument('--interval',type=float,default=1.5)
     p.add_argument('--media-archive',type=Path,help='Official EPUB or published ZIP containing original image files')
     p.add_argument('--media-prefix',help='Restrict ZIP images to this directory, e.g. html2e')
     p.add_argument('--export-file',type=Path,help='Official Pressbooks XHTML export saved through a browser; avoids refetching blocked chapter pages')
+    p.add_argument('--browser',help='Chromium executable for JavaScript-rendered chapters')
+    p.add_argument('--generate-alt',action='store_true',help='Generate bilingual descriptions for missing French textbook image alt text')
     args=p.parse_args()
+    if args.generate_alt:
+        from dotenv import load_dotenv
+        load_dotenv(ROOT/'.env')
     if not re.fullmatch('[a-z0-9-]+',args.id) or args.interval<1:p.error('Use a slug ID and an interval of at least one second')
     folder=ROOT/'content'/args.id;folder.mkdir(parents=True,exist_ok=True)
     cache=folder/'raw';cache.mkdir(exist_ok=True)
-    fetch=Fetcher(cache,args.interval)
+    fetch=Fetcher(cache,args.interval,args.browser)
     media=MediaStore(folder,args.id,fetch,args.media_archive,args.media_prefix)
     if args.export_file:
         if args.kind!='pressbooks':p.error('--export-file is only for Pressbooks')
@@ -277,7 +354,7 @@ def main():
     chapters=[]
     for url,label in links.items():
         raw=exported[url] if args.export_file else (raw if url==args.url else fetch.get(url))
-        title,html,records=clean_chapter(raw,url,args.kind,media)
+        title,html,records=clean_chapter(raw,url,args.kind,media,args.generate_alt)
         slug=re.sub(r'[^a-zA-Z0-9_-]','-',urlsplit(url).path.rstrip('/').split('/')[-1].removesuffix('.html'))
         filename=slug+'.html';(folder/filename).write_text(html,encoding='utf-8')
         chapters.append({'id':slug,'file':filename,'title':title or label,'source_url':url,'passages':records})

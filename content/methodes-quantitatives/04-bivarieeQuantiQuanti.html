@@ -1,0 +1,1744 @@
+<main class="content" id="quarto-document-content"><div class="quarto-title" data-evidence="true" id="paragraph-ad213ec06a18e3ce-1">
+<h1 class="title"><span class="quarto-section-identifier" id="sec-chap04"><span class="chapter-number">4</span>  <span class="chapter-title">Relation linéaire entre deux variables quantitatives</span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+<p data-evidence="true" id="paragraph-65627ee0dc88caca-1">Dans le cadre de ce chapitre, nous présentons les trois principales méthodes permettant d’explorer la relation linéaire entre deux variables quantitatives, soit la covariance, la corrélation et la régression linéaire simple.</p>
+<div class="bloc_package">
+<div class="bloc_package-header">
+<div class="bloc_package-icon">
+</div>
+<p data-evidence="true" id="paragraph-f0edd65d6cb26277-1"><strong>Liste des <em>packages</em> utilisés dans ce chapitre</strong></p>
+</div>
+<div class="bloc_package-body">
+<ul>
+<li data-evidence="true" id="paragraph-af0b881a8186cf8a-1">Pour créer des graphiques :
+<ul>
+<li>
+<code>ggplot2</code>, le seul, l’unique!</li>
+<li>
+<code>ggpubr</code> pour combiner des graphiques et réaliser des diagrammes quantiles-quantiles.</li>
+</ul>
+</li>
+<li data-evidence="true" id="paragraph-85edb197c7a83a51-1">Pour manipuler des données :
+<ul>
+<li>
+<code>dplyr</code> notamment pour les fonctions <code>group_by</code>, <code>summarize</code> et les pipes %&gt;%.</li>
+</ul>
+</li>
+<li data-evidence="true" id="paragraph-7e9389b5af78cc9e-1">Pour les corrélations :
+<ul>
+<li>
+<code>boot</code> pour réaliser des corrélations avec <em>bootstrap</em>.</li>
+<li>
+<code>correlation</code>, de l’ensemble de packages <code>easy_stats</code>, offrant une large panoplie de mesures de corrélation.</li>
+<li>
+<code>corrplot</code> pour créer des graphiques de matrices de corrélation.</li>
+<li>
+<code>Hmisc</code> pour calculer des corrélations de Pearson et Spearman.</li>
+<li>
+<code>ppcor</code> pour calculer des corrélations partielles.</li>
+<li>
+<code>psych</code> pour obtenir une matrice de corrélation (Pearson, Spearman et Kendall), les intervalles de confiance et les valeurs de <em>p</em>.</li>
+<li>
+<code>stargazer</code> pour créer de beaux tableaux d’une matrice de corrélation en HTML, en LaTeX ou en ASCII.</li>
+</ul>
+</li>
+<li data-evidence="true" id="paragraph-b83f145666069508-1">Autres <em>packages</em> :
+<ul>
+<li>
+<code>foreign</code> pour importer des fichiers externes.</li>
+<li>
+<code>MASS</code> pour générer des échantillons normalement distribués.</li>
+<li>
+<code>stargazer</code> pour imprimer des tableaux.</li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<div class="bloc_objectif">
+<div class="bloc_objectif-header">
+<div class="bloc_objectif-icon">
+</div>
+<p data-evidence="true" id="paragraph-6fcb4488a82016f0-1"><strong>Deux variables continues varient-elles dans le même sens ou bien en sens contraire?</strong></p>
+</div>
+<div class="bloc_objectif-body">
+<p data-evidence="true" id="paragraph-90c83da81e0f516a-1">Répondre à cette question est une démarche exploratoire classique en sciences sociales puisque les données socioéconomiques sont souvent associées linéairement. En d’autres termes, lorsque l’une des deux variables tant à augmenter, l’autre augmente également ou diminue systématiquement.</p>
+<p data-evidence="true" id="paragraph-1ce30ebdebf7342e-1">En études urbaines, nous pourrions vouloir vérifier si certaines variables socioéconomiques sont associées positivement ou négativement à des variables environnementales jugées positives (comme la couverture végétale ou des mesures d’accessibilité spatiale aux parcs) ou négatives (pollutions atmosphériques et sonores).</p>
+<p data-evidence="true" id="paragraph-a7a08c353f6ad02e-1">Par exemple, au niveau des secteurs de recensement d’une ville canadienne, nous pourrions vouloir vérifier si le revenu médian des ménages et le coût moyen du loyer varient dans le même sens que la couverture végétale; ou encore s’ils varient en sens inverse des niveaux moyens de dioxyde d’azote ou de bruit routier.</p>
+<p data-evidence="true" id="paragraph-2b34fe881bcd6c75-1">Pour évaluer la linéarité entre deux variables continues, deux statistiques descriptives sont utilisées : la <strong>covariance</strong> (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-042">section <span>4.2</span></a>) et la <strong>corrélation</strong> (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-043">section <span>4.3</span></a>).</p>
+</div>
+</div>
+<section class="level2" id="sec-041"><h2 class="anchored">
+<span class="header-section-number">4.1</span> Bref retour sur le postulat de la relation linéaire</h2>
+<p data-evidence="true" id="paragraph-72c9f88b5c6008ee-1">Vérifier le postulat de la linéarité consiste à évaluer si deux variables quantitatives varient dans le même sens ou bien en sens contraire. Toutefois, la relation entre deux variables quantitatives n’est pas forcément linéaire. En guise d’illustration, la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#fig-fig2">figure <span>4.1</span></a> permet de distinguer quatre types de relations :</p>
+<ul>
+<li data-evidence="true" id="paragraph-7c135d97638e5fcb-1"><p>Le cas <strong>a</strong> illustre une relation linéaire positive entre les deux variables puisqu’elles vont dans le même sens. Autrement dit, quand les valeurs de <em>X</em> augmentent, celles de <em>Y</em> augmentent aussi. En guise d’exemple, pour les secteurs de recensement d’une métropole donnée, il est fort probable que le coût moyen du loyer soit associé positivement avec le revenu médian des ménages. Graphiquement parlant, il est clair qu’une droite dans ce nuage de points résumerait efficacement la relation entre ces deux variables.</p></li>
+<li data-evidence="true" id="paragraph-a21c30be4f1a4b70-1"><p>Le cas <strong>b</strong> illustre une relation linéaire négative entre les deux variables puisqu’elles vont en sens inverse. Autrement dit, quand les valeurs de <em>X</em> augmentent, celles de <em>Y</em> diminuent, et inversement. En guise d’exemple, pour les secteurs de recensement d’une métropole donnée, il est fort probable que le revenu médian des ménages soit associé négativement avec le taux de chômage. De nouveau, une droite résumerait efficacement cette relation.</p></li>
+<li data-evidence="true" id="paragraph-bea048a2a6f4ed9c-1"><p>Pour le cas <strong>c</strong>, il y a une relation entre les deux variables, mais qui n’est pas linéaire. Le nuage de points entre les deux variables prend d’ailleurs une forme parabolique qui traduit une relation curvilinéaire. Concrètement, nous observons une relation positive jusqu’à un certain seuil, puis une relation négative.</p></li>
+<li data-evidence="true" id="paragraph-eaba171d2bd1edfd-1"><p>Pour le cas <strong>d</strong>, la relation entre les deux variables est aussi curvilinéaire; d’abord négative, puis positive.</p></li>
+</ul>
+<div class="quarto-figure quarto-figure-center anchored" id="fig-fig2">
+<figure class="figure" data-evidence="true" id="paragraph-b833972e1974c707-1"><p><img alt="Quatre nuages de points noirs, disposés en deux rangées de deux, présentent la variable X en abscisse et la variable Y en ordonnée sur fond gris quadrillé ; aucune unité n’est indiquée et aucun point ni aucune région ne porte d’étiquette. En haut, la tendance est linéaire croissante dans le panneau a et linéaire décroissante dans le panneau b. En bas, les points dessinent un U inversé dans le panneau c, avec un sommet vers 45 en abscisse, et un U dans le panneau d, avec un creux vers 50 en abscisse." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/312cfcf03b5d1d079316bc39.jpg"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 4.1: Relations linéaires et curvilinéaires entre deux variables continues</figcaption></figure>
+</div>
+<p data-evidence="true" id="paragraph-8acd0cdcc6497ea3-1">Prenons un exemple concret pour illustrer le cas <strong>c</strong>. Dans une étude portant sur l’équité environnementale et la végétation à Montréal, Pham <em>et al.</em> <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-PhamApparicioSeguin2012">2012</a>)</span> ont montré qu’il existe une relation curvilinéaire entre l’âge médian des bâtiments résidentiels (axe des abscisses) et les couvertures végétales (axes des ordonnées) :</p>
+<ul>
+<li data-evidence="true" id="paragraph-5dae4d86bd2eecb3-1"><p>La couverture de la végétation totale et celle des arbres augmentent quand l’âge médian des bâtiments croît jusqu’à atteindre un pic autour de 60 ans (autour de 1950). Nous pouvons supposer que les secteurs récemment construits, surtout ceux dans les banlieues, présentent des niveaux de végétation plus faibles. Au fur et à mesure que le quartier vieillit, les arbres plantés lors du développement résidentiel deviennent matures — canopée plus importante –, d’où l’augmentation des valeurs de la couverture végétale totale et de celle des arbres.</p></li>
+<li data-evidence="true" id="paragraph-b625b5e29a601fe6-1"><p>Par contre, dans les secteurs développés avant les années 1950, la densité du bâti est plus forte, laissant ainsi moins de place pour la végétation, ce qui explique une diminution des variables relatives à la couverture végétale (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#fig-fig3">figure <span>4.2</span></a>).</p></li>
+</ul>
+<div class="quarto-figure quarto-figure-center anchored" id="fig-fig3">
+<figure class="figure" data-evidence="true" id="paragraph-1fcc50d50e568d59-1"><p><img alt="Ce graphique en courbes indique l’âge médian des bâtiments résidentiels de l’îlot sur l’axe inférieur (de 0 à 200 ans), leur année médiane de construction sur l’axe supérieur (de 2000 à 1800, de gauche à droite) et le couvert végétal sur l’axe vertical (de 0 à 30 pour cent). La courbe gris clair de la végétation totale culmine à environ 25 pour cent pour un âge médian de 60 ans, puis descend à zéro vers 170 ans. La courbe foncée des arbres et arbustes, située sous la première, culmine à environ 8 pour cent vers 70 ans et descend à zéro vers 155 ans." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/9d09ee011367978da35f695a.jpg"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 4.2: Exemples de relations curvilinéaires</figcaption></figure>
+</div>
+<p data-evidence="true" id="paragraph-1e9a4f805ac1e309-1">Dans les sous-sections suivantes, nous décrivons deux statistiques descriptives et exploratoires – la covariance (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-042">section <span>4.2</span></a>) et la corrélation (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-043">section <span>4.3</span></a>) – utilisées pour évaluer la <strong>relation linéaire</strong> entre deux variables continues (cas <strong>a</strong> et <strong>b</strong> à la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#fig-fig2">figure <span>4.1</span></a>). Ces deux mesures permettent de mesurer le degré d’association entre deux variables, sans que l’une soit la variable dépendante (variable à expliquer) et l’autre, la variable indépendante (variable explicative). Puis, nous décrivons la régression linéaire simple (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-044">section <span>4.4</span></a>) qui permet justement de prédire une variable dépendante (<em>Y</em>) à partir d’une variable indépendante (<em>X</em>).</p>
+</section><section class="level2" id="sec-042"><h2 class="anchored">
+<span class="header-section-number">4.2</span> Covariance</h2>
+<section class="level3" id="sec-0421"><h3 class="anchored">
+<span class="header-section-number">4.2.1</span> Formulation</h3>
+<p data-evidence="true" id="paragraph-004ffefc057c84c8-1">La covariance (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#eq-cov">équation <span>4.1</span></a>), écrite <span class="math inline">\(cov(x,y)\)</span>, est égale à la moyenne du produit des écarts des valeurs des deux variables par rapport à leurs moyennes respectives :</p>
+<p data-evidence="true" id="paragraph-e9fdb9f9aea6b61f-1"><span id="eq-cov"><span class="math display">\[
+cov(x,y) = \frac{\sum_{i=1}^n (x_{i}-\bar{x})(y_{i}-\bar{y})}{n-1} = \frac{covariation}{n-1}
+\tag{4.1}\]</span></span></p>
+<p data-evidence="true" id="paragraph-05e015f6bd29d0b6-1">avec <span class="math inline">\(n\)</span> étant le nombre d’observations; <span class="math inline">\(\bar{x}\)</span> et <span class="math inline">\(\bar{y}\)</span> (prononcez x et y barre) étant les moyennes respectives des variables <em>X</em> et <em>Y</em>.</p>
+</section><section class="level3" id="sec-0422"><h3 class="anchored">
+<span class="header-section-number">4.2.2</span> Interprétation</h3>
+<p data-evidence="true" id="paragraph-3b82f10dd08b981b-1">Le numérateur de l’<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#eq-cov">équation <span>4.1</span></a> représente la covariation, soit la somme du produit des déviations des valeurs <span class="math inline">\(x_{i}\)</span> et <span class="math inline">\(y_{i}\)</span> par rapport à leurs moyennes respectives (<span class="math inline">\(\bar{x}\)</span> et <span class="math inline">\(\bar{y}\)</span>). La covariance est donc la covariation divisée par le nombre d’observations, soit la moyenne de la covariation. Sa valeur peut être positive ou négative :</p>
+<ul>
+<li data-evidence="true" id="paragraph-c9f6af4128fc6a8e-1"><p>Positive quand les deux variables varient dans le même sens, c’est-à-dire lorsque les valeurs de la variable <em>X</em> s’éloignent de la moyenne, les valeurs de <em>Y</em> s’éloignent aussi dans le même sens; et elle est négative pour une situation inverse.</p></li>
+<li data-evidence="true" id="paragraph-8cfb3ab9fe094d20-1"><p>Quand la covariance est égale à 0, il n’y a pas de relation entre les variables <em>X</em> et <em>Y</em>. Plus sa valeur absolue est élevée, plus la relation entre les deux variables <em>X</em> et <em>Y</em> est importante.</p></li>
+</ul>
+<p data-evidence="true" id="paragraph-ff7eaff61359adcd-1">Ainsi, la covariance correspond à un centrage des variables, c’est-à-dire à soustraire à chaque valeur de la variable sa moyenne correspondante. L’inconvénient majeur de l’utilisation de la covariance est qu’elle est tributaire des unités de mesure des deux variables. Par exemple, si nous calculons la covariance entre le pourcentage de personnes à faible revenu et la densité de population (habitants au km<sup>2</sup>) au niveau des secteurs de recensement de la région métropolitaine de Montréal, nous obtenons une valeur de covariance de 33 625. En revanche, si la densité de population est exprimée en milliers d’habitants au km<sup>2</sup>, la valeur de la covariance sera de 33,625, alors que la relation linéaire entre les deux variables reste la même comme illustré à la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#fig-covariance">figure <span>4.3</span></a>. Pour remédier à ce problème, nous privilégions l’utilisation du coefficient de corrélation.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-covariance">
+<figure class="figure" data-evidence="true" id="paragraph-b0ab40aa0a78a5bd-1"><p><img alt="Deux nuages de points côte à côte montrent le pourcentage de personnes à faible revenu en abscisse et la densité de population en ordonnée, en habitants par kilomètre carré à gauche et en milliers d’habitants par kilomètre carré à droite. Les deux graphiques présentent les mêmes points rouges concentrés en bas à gauche, une droite bleue ascendante et deux droites en pointillés, l’une horizontale et l’autre verticale, qui indiquent les moyennes. La covariance vaut 33 625 à gauche et 33,625 à droite, tandis que la corrélation vaut 0,642 dans les deux cas." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/be4eca5cb3fd474f1bc7a470.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 4.3: Covariance et unités de mesure</figcaption></figure>
+</div>
+</div>
+</div>
+</section></section><section class="level2" id="sec-043"><h2 class="anchored">
+<span class="header-section-number">4.3</span> Corrélation</h2>
+<section class="level3" id="sec-0431"><h3 class="anchored">
+<span class="header-section-number">4.3.1</span> Formulation</h3>
+<p data-evidence="true" id="paragraph-69bf24943c58058c-1">Le coefficient de corrélation de Pearson (<span class="math inline">\(r\)</span>) est égal à la covariance (numérateur) divisée par le produit des écarts-types des deux variables <em>X</em> et <em>Y</em> (dénominateur). Il représente une standardisation de la covariance. Autrement dit, le coefficient de corrélation repose sur un centrage (moyenne = 0) et une réduction (variance = 1) des deux variables, c’est-à-dire qu’il faut soustraire de chaque valeur sa moyenne correspondante et la diviser par son écart-type. Il correspond ainsi à la moyenne du produit des deux variables centrées réduites. Il s’écrit alors :</p>
+<p data-evidence="true" id="paragraph-5a5bb4e3b3504529-1"><span id="eq-cor"><span class="math display">\[
+r_{xy} = \frac{\sum_{i=1}^n (x_{i}-\bar{x})(y_{i}-\bar{y})}{(n-1)\sqrt{\sum_{i=1}^n(x_i - \bar{x})^2(y_i - \bar{y})^2}}=\sum_{i=1}^n\frac{Zx_iZy_i}{n-1}
+\tag{4.2}\]</span></span></p>
+<p data-evidence="true" id="paragraph-4069c42e404c8ca1-1">avec <span class="math inline">\(n\)</span> étant le nombre d’observations; <span class="math inline">\(\bar{x}\)</span> et <span class="math inline">\(\bar{y}\)</span> étant les moyennes respectives des variables <em>X</em> et <em>Y</em>.</p>
+<p data-evidence="true" id="paragraph-f3e0dfac367fb8b6-1">La syntaxe ci-dessous démontre que le coefficient de corrélation de Pearson est bien égal à la moyenne du produit de deux variables centrées réduites.</p>
+<div class="cell">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st"><a href="http://www.stats.ox.ac.uk/pub/MASS4/">"MASS"</a></span><span class="op">)</span></span>
+<span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fl">1000</span>     <span class="co"># nombre d'observations</span></span>
+<span><span class="va">moy_x</span> <span class="op">&lt;-</span> <span class="fl">50</span>   <span class="co"># moyenne de x</span></span>
+<span><span class="va">moy_y</span> <span class="op">&lt;-</span> <span class="fl">40</span>   <span class="co"># moyenne de y</span></span>
+<span><span class="va">sd_x</span> <span class="op">&lt;-</span> <span class="fl">10</span>    <span class="co"># écart-type de x</span></span>
+<span><span class="va">sd_y</span> <span class="op">&lt;-</span> <span class="fl">8</span>     <span class="co"># écart-type de y</span></span>
+<span><span class="va">rxy</span> <span class="op">&lt;-</span> <span class="fl">.80</span> <span class="co"># corrélation entre X et Y</span></span>
+<span><span class="co">## création de deux variables fictives normalement distribuées et corrélées entre elles</span></span>
+<span><span class="co"># Création d'une matrice de covariance</span></span>
+<span><span class="va">cov</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">sd_x</span><span class="op">^</span><span class="fl">2</span>,  <span class="va">rxy</span><span class="op">*</span><span class="va">sd_x</span><span class="op">*</span><span class="va">sd_y</span>, <span class="va">rxy</span><span class="op">*</span><span class="va">sd_x</span><span class="op">*</span><span class="va">sd_y</span>, <span class="va">sd_y</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co"># Création du tableau de données avec deux variables</span></span>
+<span><span class="va">df1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/MASS/man/mvrnorm.html">mvrnorm</a></span><span class="op">(</span><span class="va">N</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">moy_x</span>, <span class="va">moy_y</span><span class="op">)</span>, <span class="va">cov</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># Centrage et réduction des deux variables</span></span>
+<span><span class="va">df1</span><span class="op">$</span><span class="va">zV1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="va">df1</span><span class="op">$</span><span class="va">V1</span>, center <span class="op">=</span> <span class="cn">TRUE</span>, scale <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">df1</span><span class="op">$</span><span class="va">zV2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="va">df1</span><span class="op">$</span><span class="va">V2</span>, center <span class="op">=</span> <span class="cn">TRUE</span>, scale <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co"># Corrélation de Pearson</span></span>
+<span><span class="va">cor1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">df1</span><span class="op">$</span><span class="va">V1</span>, <span class="va">df1</span><span class="op">$</span><span class="va">V2</span><span class="op">)</span></span>
+<span><span class="va">cor2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">df1</span><span class="op">$</span><span class="va">zV1</span><span class="op">*</span><span class="va">df1</span><span class="op">$</span><span class="va">zV2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">df1</span><span class="op">)</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Corrélation de Pearson = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">cor1</span>,<span class="fl">5</span><span class="op">)</span>,</span>
+<span>    <span class="st">"\nMoyenne du produit des variables centrées réduites ="</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">cor2</span>,<span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Corrélation de Pearson =  0.80165
+Moyenne du produit des variables centrées réduites = 0.80165</code></pre>
+</div>
+</div>
+</section><section class="level3" id="sec-0432"><h3 class="anchored">
+<span class="header-section-number">4.3.2</span> Interprétation</h3>
+<p data-evidence="true" id="paragraph-b2320627d410acc9-1">Le coefficient de corrélation <span class="math inline">\(r\)</span> varie de −1 à 1 avec :</p>
+<ul>
+<li data-evidence="true" id="paragraph-068fe01bbf07c399-1">0 quand il n’y a pas de relation linéaire entre les variables <em>X</em> et <em>Y</em>;</li>
+<li data-evidence="true" id="paragraph-0fa6ea0f165441b0-1">−1 quand il y a une relation linéaire négative parfaite;</li>
+<li data-evidence="true" id="paragraph-8acd8739b5e54190-1">1 quand il y a une relation linéaire positive parfaite (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#fig-coeffPearson">figure <span>4.4</span></a>).</li>
+</ul>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-coeffPearson">
+<figure class="figure" data-evidence="true" id="paragraph-039f4af3ddec7c2d-1"><p><img alt="Trois nuages de points rouges présentent chacun une droite de tendance bleue, avec la variable X en abscisse et la variable Y en ordonnée, sans unités indiquées. Les points se concentrent autour d’une droite ascendante dans le panneau a (en haut à gauche, corrélation de Pearson de 0,906) et descendante dans le panneau b (en haut à droite, corrélation de Pearson de moins 0,85). Dans le panneau c (en bas à gauche), les points forment un nuage diffus autour d’une droite presque horizontale à une ordonnée d’environ 40, sans relation linéaire apparente (corrélation de Pearson de moins 0,009)." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/3612ea990b99b0ccfb2882d4.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 4.4: Relations entre deux variables continues et coefficients de corrélation de Pearson</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-6520df62423f4af7-1">Concrètement, le signe du coefficient de corrélation indique si la relation est positive ou négative et la valeur absolue du coefficient indique le degré d’association entre les deux variables. Reste à savoir comment déterminer qu’une valeur de corrélation est faible, moyenne ou forte. En sciences sociales, nous utilisons habituellement les intervalles de valeurs reportés au <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#tbl-tableIntervallesCorrelation">tableau <span>4.1</span></a>. Toutefois, ces seuils sont tout à fait arbitraires. En effet, dépendamment de la discipline de recherche (sciences sociales, sciences de la santé, sciences physiques, etc.) et des variables à l’étude, l’interprétation d’une valeur de corrélation peut varier. Par exemple, en sciences sociales, une valeur de corrélation de 0,2 est considérée comme très faible alors qu’en sciences de la santé, elle pourrait être considérée comme intéressante. À l’opposé, une valeur de 0,9 en sciences physiques pourrait être considérée comme faible. Il convient alors d’utiliser ces intervalles avec précaution.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-tableIntervallesCorrelation">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-d7c944a138b24369-1">
+<caption>Tableau 4.1: Intervalles pour l’interprétation du coefficient de corrélation habituellement utilisés en sciences sociales</caption>
+<thead><tr class="header">
+<th>Corrélation</th>
+<th>Négative</th>
+<th>Positive</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Faible</td>
+<td>de −0,3 à 0,0</td>
+<td>de 0,0 à 0,3</td>
+</tr>
+<tr class="even">
+<td>Moyenne</td>
+<td>de −0,5 à −0,3</td>
+<td>de 0,3 à 0,5</td>
+</tr>
+<tr class="odd">
+<td>Forte</td>
+<td>de −1,0 à −0,5</td>
+<td>de 0,5 à 1,0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-5cc870cc216a3926-1">Le coefficient de corrélation mis au carré représente le coefficient de détermination et indique la proportion de la variance de la variable <em>Y</em> expliquée par la variable <em>X</em> et inversement. Par exemple, un coefficient de corrélation de −0,70 signale que 49 % de la variance de la variable de <em>Y</em> est expliquée par <em>X</em> (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#fig-coefCorrVar">figure <span>4.5</span></a>).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-coefCorrVar">
+<figure class="figure" data-evidence="true" id="paragraph-3b53eb7df145a991-1"><p><img alt="Le graphique présente en abscisse le coefficient de corrélation de Pearson, R, de moins un à un, et en ordonnée le coefficient de détermination, R au carré, de zéro à un ; les deux coefficients sont sans unité. Des points noirs dessinent une parabole symétrique en U, dont le minimum se trouve à l’origine et dont les deux extrémités atteignent la valeur un. Des lignes verticales en tirets délimitent six bandes colorées indiquant, de gauche à droite, une corrélation forte et négative, modérée et négative, faible et négative, faible et positive, modérée et positive, puis forte et positive." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/764d09e952630facec55303b.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 4.5: Coefficient de corrélation et proportion de la variance expliquée</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-075342411d975b38-1"><strong>Condition d’application.</strong> L’utilisation du coefficient de corrélation de Pearson nécessite que les deux variables continues soient normalement distribuées et qu’elles ne comprennent pas de valeurs aberrantes ou extrêmes. D’ailleurs, plus le nombre d’observations est réduit, plus la présence de valeurs extrêmes a une répercussion importante sur le résultat du coefficient de corrélation de Pearson. En guise d’exemple, dans le nuage de points à gauche de la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#fig-ValExtremes">figure <span>4.6</span></a>, il est possible d’identifier des valeurs extrêmes qui se démarquent nettement dans le jeu de données : six observations avec une densité de population supérieure à 20 000 habitants au km<sup>2</sup> et deux observations avec un pourcentage de 65 ans et plus supérieur à 55 %. Si l’on supprime ces observations (ce qui est défendable dans ce contexte) – soit moins d’un pour cent des observations du jeu de données initial –, la valeur du coefficient de corrélation passe de −0,158 à −0,194, signalant une augmentation du degré d’association entre les deux variables.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-ValExtremes">
+<figure class="figure" data-evidence="true" id="paragraph-c313e94f8d54c8d3-1"><p><img alt="Deux nuages de points côte à côte représentent en abscisse la proportion de personnes de 65 ans et plus, en pourcentage, et en ordonnée la densité de population, en milliers d’habitants par kilomètre carré. Les points rouges non étiquetés se concentrent aux faibles densités et les droites d’ajustement bleues sont décroissantes ; à gauche, deux points isolés se situent près de 40 000 et de 49 000, tandis qu’à droite l’échelle des densités ne va que jusqu’à 20 000. Le panneau de gauche indique 951 observations et une corrélation de Pearson de moins 0,158, contre 943 observations et moins 0,194 à droite ; chaque panneau affiche les statistiques d’asymétrie, de kurtosis et de Shapiro en haut à droite." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/537a03538976144e1fe499e2.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 4.6: Illustation de l’effet des valeurs extrêmes sur le coefficient de Pearson</figcaption></figure>
+</div>
+</div>
+</div>
+</section><section class="level3" id="sec-0433"><h3 class="anchored">
+<span class="header-section-number">4.3.3</span> Corrélations pour des variables anormalement distribuées (coefficient de Spearman, tau de Kendall)</h3>
+<p data-evidence="true" id="paragraph-cbb14dc9db790037-1">Lorsque les variables sont fortement anormalement distribuées, le coefficient de corrélation de Pearson est peu adapté pour analyser leurs relations linéaires. Il est alors conseillé d’utiliser deux statistiques non paramétriques : principalement, le coefficient de corrélation de Spearman (<em>rho</em>) et secondairement, le tau (<span class="math inline">\(\tau\)</span>) de Kendall, qui varient aussi tous deux de −1 à 1. Calculé sur les rangs des deux variables, le <strong>coefficient de Spearman</strong> est le rapport entre la covariance des deux variables de rangs sur les écarts-types des variables de rangs. En d’autres termes, il représente simplement le coefficient de Pearson calculé sur les rangs des deux variables :</p>
+<p data-evidence="true" id="paragraph-0cdf87bea44051f1-1"><span id="eq-spearman"><span class="math display">\[
+r_{xy} = \frac{cov(rg_{x}, rg_{y})}{\sigma_{rg_{x}}\sigma_{rg_{y}}}
+\tag{4.3}\]</span></span></p>
+<p data-evidence="true" id="paragraph-2c3f0b2eccc59afc-1">La syntaxe ci-dessous démontre clairement que le coefficient de Spearman est bien le coefficient de Pearson calculé sur les rangs (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-0431">section <span>4.3.1</span></a>).</p>
+<div class="cell">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.csv</a></span><span class="op">(</span><span class="st">"data/bivariee/sr_rmr_mtl_2016.csv"</span><span class="op">)</span></span>
+<span><span class="co"># Transformation des deux variables en rangs</span></span>
+<span><span class="va">df</span><span class="op">$</span><span class="va">HabKm2_rang</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rank.html">rank</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">HabKm2</span><span class="op">)</span></span>
+<span><span class="va">df</span><span class="op">$</span><span class="va">A65plus_rang</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rank.html">rank</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">A65plus</span><span class="op">)</span></span>
+<span><span class="co"># Coefficient de Spearman avec la fonction cor et la méthode spearman</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Coefficient de Spearman = "</span>, </span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">HabKm2</span>, <span class="va">df</span><span class="op">$</span><span class="va">A65plus</span>, method <span class="op">=</span> <span class="st">"spearman"</span><span class="op">)</span>,<span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Coefficient de Spearman =  -0.11953</code></pre>
+</div>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Coefficient de Pearson sur les variables transformées en rangs</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Coefficient de Pearson calculé sur les variables transformées en rangs = "</span>, </span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">HabKm2_rang</span>, <span class="va">df</span><span class="op">$</span><span class="va">A65plus_rang</span>, method <span class="op">=</span> <span class="st">"pearson"</span><span class="op">)</span>,<span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Coefficient de Pearson calculé sur les variables transformées en rangs =  -0.11953</code></pre>
+</div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Vérification avec l'équation</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Covariance divisée par le produit des écarts-types sur les rangs :"</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cov</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">HabKm2_rang</span>, <span class="va">df</span><span class="op">$</span><span class="va">A65plus_rang</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">HabKm2_rang</span><span class="op">)</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">A65plus_rang</span><span class="op">)</span><span class="op">)</span>,<span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Covariance divisée par le produit des écarts-types sur les rangs : -0.11953</code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-3f36061fb2c0c30e-1">Le <strong>tau de Kendall</strong> est une autre mesure non paramétrique calculée comme suit :</p>
+<p data-evidence="true" id="paragraph-d0c9f18b6adc6066-1"><span id="eq-tau"><span class="math display">\[
+\tau = \frac{n_{c}-n_{d}}{\frac{1}{2}n(n-1)}
+\tag{4.4}\]</span></span></p>
+<p data-evidence="true" id="paragraph-7246bdf49d094834-1">avec <span class="math inline">\(n_{c}\)</span> et <span class="math inline">\(n_{d}\)</span> qui sont respectivement les nombres de paires d’observations <strong>c</strong>oncordantes et <strong>d</strong>iscordantes; et le dénominateur étant le nombre total de paires d’observations. Des paires sont dites concordantes quand les valeurs des deux observations vont dans le même sens pour les deux variables (<span class="math inline">\(x_{i}&gt;x_{j}\)</span> et <span class="math inline">\(y_{i}&gt;y_{j}\)</span> ou <span class="math inline">\(x_{i}&lt;x_{j}\)</span> et <span class="math inline">\(y_{i}&lt;y_{j}\)</span>), et discordantes quand elles vont en sens contraire (<span class="math inline">\(x_{i}&gt;x_{j}\)</span> et <span class="math inline">\(y_{i}&lt;y_{j}\)</span> ou <span class="math inline">\(x_{i}&lt;x_{j}\)</span> et <span class="math inline">\(y_{i}&gt;y_{j}\)</span>). Contrairement au calcul du coefficient de Spearman, celui du tau Kendall peut être chronophage : plus le nombre d’observations est élevé, plus les temps de calcul et la mémoire utilisée sont importants. En effet, avec <em>n</em> = 1000, le nombre de paires d’observations (<span class="math inline">\({\mbox{0,5}\times n(n-1)}\)</span>) est de 499 500, contre près de 50 millions avec <em>n</em> = 10 000 (49 995 000).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-PearsonSpearmanKendall">
+<figure class="figure" data-evidence="true" id="paragraph-f53cb96ca8984e04-1"><p><img alt="Deux histogrammes ont la densité en ordonnée ; l’abscisse indique la densité de population en milliers d’habitants par kilomètre carré à gauche et le pourcentage de personnes de 65 ans et plus au centre. Les barres rouges se concentrent vers les faibles valeurs, avec de longues queues à droite et des courbes bleues lisses ; les statistiques d’asymétrie, de kurtosis et de Shapiro valent respectivement 1,911, 11,046 et 0,844 à gauche, contre 1,374, 6,704 et 0,92 au centre. Le nuage de points représente la densité de population en ordonnée et le pourcentage de personnes de 65 ans et plus en abscisse : les points rouges se concentrent aux faibles densités, avec quelques points hauts isolés et une droite bleue descendante ; les corrélations sont de moins 0,158 pour Pearson, moins 0,12 pour Spearman et moins 0,082 pour Kendall." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/46176356ffc8a21163cc130f.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 4.7: Comparaison des coefficients de Pearson, Spearman et Kendall sur deux variables anormalement distribuées</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-943bc070f654e6a2-1">À la lecture des deux histogrammes à la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#fig-PearsonSpearmanKendall">figure <span>4.7</span></a>, il est clair que les variables <em>densité de population</em> et <em>pourcentage de personnes ayant 65 ou plus</em> sont très anormalement distribuées. Dans ce contexte, l’utilisation du coefficient de Pearson peut nous amener à mésestimer la relation existant entre les deux variables. Notez que les coefficients de Spearman et de Kendall sont tous les deux plus faibles.</p>
+</section><section class="level3" id="sec-0434"><h3 class="anchored">
+<span class="header-section-number">4.3.4</span> Corrélations robustes (<em>Biweight midcorrelation</em>, <em>Percentage bend correlation</em> et la corrélation <em>pi</em> de Shepherd)</h3>
+<p data-evidence="true" id="paragraph-cd749baddf87edbf-1">Dans l’exemple donné à la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#fig-ValExtremes">figure <span>4.6</span></a>, nous avions identifié des valeurs extrêmes et les avons retiré du jeu de données. Cette pratique peut tout à fait se justifier quand les données sont erronées (un capteur de pollution renvoyant une valeur négative, un questionnaire rempli par un mauvais plaisantin, etc.), mais parfois les cas extrêmes font partie du phénomène à analyser. Dans ce contexte, les identifier et les retirer peut paraître arbitraire. Une solution plus élégante est d’utiliser des méthodes dites <strong>robustes</strong>, c’est-à-dire moins sensibles aux valeurs extrêmes. Pour les corrélations, la <em>Biweight midcorrelation</em> <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-wilcox1994percentage">Wilcox 1994</a>)</span> est au coefficient de Pearson ce que la médiane est à la moyenne. Il est donc pertinent de l’utiliser pour des jeux de données présentant potentiellement des valeurs extrêmes. Elle est calculée comme suit :</p>
+<p data-evidence="true" id="paragraph-097e3ef916d540f3-1"><span id="eq-bicor"><span class="math display">\[
+\begin{aligned}
+&amp;u_{i} = \frac{x_{i} - med(x)}{9 \times (med(|x_{i} - med(x)|))} \text{ et } v_{i} = \frac{y_{i} - med(y)}{9 \times (med(|y_{i} - med(y)|))}\\
+&amp;w_{i}^{(x)} = (1 - u_{i}^2)^2 I(1 - |u_{i}|) \text{ et } w_{i}^{(y)} = (1 - v_{i}^2)^2 I(1 - |v_{i}|)\\
+&amp;I(x) =
+\begin{cases}
+1, \text{si } x = 1\\
+0, \text{sinon}
+\end{cases}\\
+&amp;\tilde{x}_{i} = \frac{(x_{i} - med(x))w_{i}^{(x)}}{\sqrt{(\sum_{j=1}^m)[(x_{j} - med(x))w_{j}^{(x)}]^2}} \text{ et } \tilde{y}_{i} = \frac{(y_{i} - med(y))w_{i}^{(y)}}{\sqrt{(\sum_{j=1}^m)[(y_{j} - med(y))w_{j}^{(y)}]^2}}\\
+&amp;bicor(x,y) = \sum_{i=1}^m \tilde{x_i}\tilde{y_i}
+\end{aligned}
+\tag{4.5}\]</span></span></p>
+<p data-evidence="true" id="paragraph-9db61c2e94abbfbf-1">Comme le souligne l’<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#eq-bicor">équation <span>4.5</span></a>, la <em>Biweight midcorrelation</em> est basée sur les écarts à la médiane, plutôt que sur les écarts à la moyenne.</p>
+<p data-evidence="true" id="paragraph-852084b1545dd341-1">Assez proche de la <em>Biweight midcorrelation</em>, la <em>Percentage bend correlation</em> se base également sur la médiane des variables <em>X</em> et <em>Y</em>. Le principe général est de donner un poids plus faible dans le calcul de cette corrélation à un certain pourcentage des observations (20 % sont généralement recommandés) dont la valeur est éloignée de la médiane. Pour une description complète de la méthode, vous pouvez lire l’article de <span class="citation">Wilcox (<a href="/book/methodes-quantitatives/references#ref-wilcox1994percentage">1994</a>)</span>.</p>
+<p data-evidence="true" id="paragraph-77b38c308910e4f3-1">Enfin, une autre option est l’utilisation de la corrélation <span class="math inline">\(pi\)</span> de Sherphred <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-Schwarzkopf2012">Schwarzkopf, Haas et Rees 2012</a>)</span>. Il s’agit simplement d’une méthode en deux étapes. Premièrement, les valeurs extrêmes sont identifiées à l’aide d’une approche par <em>bootstrap</em> utilisant la distance de Mahalanobis (calculant les écarts multivariés entre les observations). Deuxièmement, le coefficient de <em>Spearman</em> est calculé sur les observations restantes.</p>
+<p data-evidence="true" id="paragraph-4b0253debbdc56c7-1">Appliquons ces corrélations aux données précédentes. Notez que ce simple code d’une dizaine de lignes permet d’explorer rapidement la corrélation entre deux variables selon six mesures de corrélation.</p>
+<div class="cell">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st"><a href="https://easystats.github.io/correlation/">"correlation"</a></span><span class="op">)</span></span>
+<span><span class="va">df1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.csv</a></span><span class="op">(</span><span class="st">"data/bivariee/sr_rmr_mtl_2016.csv"</span><span class="op">)</span></span>
+<span><span class="va">methods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Pearson"</span> , <span class="st">"Spearman"</span> , <span class="st">"Biweight"</span> , <span class="st">"Percentage"</span> , <span class="st">"Shepherd"</span><span class="op">)</span></span>
+<span><span class="va">rs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="va">methods</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">{</span></span>
+<span>  <span class="va">test</span> <span class="op">&lt;-</span> <span class="fu">correlation</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/correlation/reference/cor_test.html">cor_test</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">df1</span>, x <span class="op">=</span> <span class="st">"Hab1000Km2"</span>, y <span class="op">=</span> <span class="st">"A65plus"</span>, method <span class="op">=</span> <span class="va">m</span>, ci<span class="op">=</span><span class="fl">0.95</span><span class="op">)</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">test</span><span class="op">$</span><span class="va">r</span>, <span class="va">test</span><span class="op">$</span><span class="va">CI_low</span>, <span class="va">test</span><span class="op">$</span><span class="va">CI_high</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">dfCorr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">rs</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">dfCorr</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"r"</span> , <span class="st">"IC_2.5"</span> , <span class="st">"IC_97.5"</span><span class="op">)</span></span>
+<span><span class="va">dfCorr</span><span class="op">$</span><span class="va">method</span> <span class="op">&lt;-</span> <span class="va">methods</span></span>
+<span></span>
+<span><span class="co"># Impression du tableau avec le package stargazer</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">stargazer</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/stargazer/man/stargazer.html">stargazer</a></span><span class="op">(</span><span class="va">dfCorr</span>, type <span class="op">=</span> <span class="st">"text"</span>, summary <span class="op">=</span> <span class="cn">FALSE</span>, rownames <span class="op">=</span> <span class="cn">FALSE</span>, align <span class="op">=</span> <span class="cn">FALSE</span>, digits <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>          title <span class="op">=</span> <span class="st">"Comparaison de différentes corrélations pour les deux variables"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-robcorr">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-0f2698df45e128eb-1">
+<caption>Tableau 4.2: Comparaison de différentes corrélations pour les deux variables</caption>
+<thead><tr class="header">
+<th>r</th>
+<th>IC 2,5 %</th>
+<th>IC 97,5 %</th>
+<th>Méthode</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>-0.158</td>
+<td>-0.219</td>
+<td>-0.095</td>
+<td>Pearson</td>
+</tr>
+<tr class="even">
+<td>-0.120</td>
+<td>-0.184</td>
+<td>-0.055</td>
+<td>Spearman</td>
+</tr>
+<tr class="odd">
+<td>-0.137</td>
+<td>-0.199</td>
+<td>-0.074</td>
+<td>Biweight</td>
+</tr>
+<tr class="even">
+<td>-0.174</td>
+<td>-0.235</td>
+<td>-0.111</td>
+<td>Percentage</td>
+</tr>
+<tr class="odd">
+<td>-0.119</td>
+<td>-0.185</td>
+<td>-0.052</td>
+<td>Shepherd</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-6abbdd2b77235070-1">Il est intéressant de mentionner que ces trois corrélations sont rarement utilisées malgré leur pertinence dans de nombreux cas d’application. Nous faisons face ici à un cercle vicieux dans la recherche : les méthodes les plus connues sont les plus utilisées, car elles sont plus facilement acceptées par la communauté scientifique. Des méthodes plus élaborées nécessitent davantage de justification et de discussion, ce qui peut conduire à de multiples sessions de corrections/resoumissions pour qu’un article soit accepté, malgré le fait qu’elles puissent être plus adaptées au jeu de données à l’étude.</p>
+</section><section class="level3" id="sec-0435"><h3 class="anchored">
+<span class="header-section-number">4.3.5</span> Significativité des coefficients de corrélation</h3>
+<p data-evidence="true" id="paragraph-cc9ba7d7992a701d-1">Quelle que soit la méthode utilisée, il convient de vérifier si le coefficient de corrélation est ou non statistiquement différent de 0. En effet, nous travaillons la plupart du temps avec des données d’échantillonnage, et très rarement avec des populations complètes. En collectant un nouvel échantillon, aurions-nous obtenu des résultats différents? Le calcul de ce degré de significativité permet de quantifier le niveau de certitude quant à l’existence d’une corrélation entre les deux variables, positive ou négative. Cet objectif est réalisé en calculant la valeur de <em>t</em> et le nombre de degrés de liberté : <span class="math inline">\(t=\sqrt{\frac{n-2}{1-r^2}}\)</span> et <span class="math inline">\(dl = n-2\)</span> avec <span class="math inline">\(r\)</span> et <span class="math inline">\(n\)</span> étant respectivement le coefficient de corrélation et le nombre d’observations. De manière classique, nous utiliserons la table des valeurs critiques de la distribution de <span class="math inline">\(t\)</span> : si la valeur de <span class="math inline">\(t\)</span> est supérieure à la valeur critique (avec <em>p</em> = 0,05 et le nombre de degrés de liberté), alors le coefficient est significatif à 5 %. En d’autres termes, si la vraie corrélation entre les deux variables (calculable uniquement à partir des populations complètes) était 0, alors la probabilité de collecter notre échantillon serait inférieure à 5 %. Dans ce contexte, nous pouvons raisonnablement rejeter l’hypothèse nulle (corrélation de 0).</p>
+<p data-evidence="true" id="paragraph-e18348eae0698a93-1">La courte syntaxe ci-dessous illustre comment calculer la valeur de <span class="math inline">\(t\)</span>, le nombre de degrés de liberté et la valeur de <em>p</em> pour une corrélation donnée.</p>
+<div class="cell">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.csv</a></span><span class="op">(</span><span class="st">"data/bivariee/sr_rmr_mtl_2016.csv"</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">A65plus</span>, <span class="va">df</span><span class="op">$</span><span class="va">LogTailInc</span><span class="op">)</span>     <span class="co"># Corrélation</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span>                           <span class="co"># Nombre d'observations</span></span>
+<span><span class="va">dl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span><span class="op">-</span><span class="fl">2</span>                        <span class="co"># degrés de liberté</span></span>
+<span><span class="va">t</span> <span class="op">&lt;-</span>  <span class="va">r</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="op">(</span><span class="va">n</span><span class="op">-</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="fl">1</span><span class="op">-</span><span class="va">r</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>             <span class="co"># Valeur de T</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fl">2</span><span class="op">*</span><span class="op">(</span><span class="fl">1</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html">pt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">t</span><span class="op">)</span>, <span class="va">dl</span><span class="op">)</span><span class="op">)</span>                <span class="co"># Valeur de p</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"\nCorrélation ="</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">r</span>, <span class="fl">4</span><span class="op">)</span>,       </span>
+<span>    <span class="st">"\nValeur de t ="</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">t</span>, <span class="fl">4</span><span class="op">)</span>,</span>
+<span>    <span class="st">"\nDegrés de liberté ="</span>, <span class="va">dl</span>,</span>
+<span>    <span class="st">"\np = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">p</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span>        </span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Corrélation = -0.0693
+Valeur de t = -2.1413
+Degrés de liberté = 949
+p =  0.0325</code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-5f79c016cb6412e6-1">Plus simplement, la fonction <code>cor.test</code> permet d’obtenir en une seule ligne de code le coefficient de corrélation, l’intervalle de confiance à 95 % et les valeurs de <em>t</em> et de <em>p</em>, comme illustré dans la syntaxe ci-dessous. Si l’intervalle de confiance est à cheval sur 0, c’est-à-dire que la borne inférieure est négative et la borne supérieure positive, alors le coefficient de corrélation n’est pas significatif au seuil choisi (95 % habituellement). Dans l’exemple ci-dessous, la relation linéaire entre les deux variables est significativement négative avec une corrélation de Pearson de −0,158 (<em>p</em> = 0,000) et un intervalle de confiance à 95 % de −0,219 à −0,095.</p>
+<div class="cell">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Intervalle de confiance à 95 %</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.test.html">cor.test</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">HabKm2</span>, <span class="va">df</span><span class="op">$</span><span class="va">A65plus</span>, conf.level <span class="op">=</span> <span class="fl">.95</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's product-moment correlation
+
+data:  df$HabKm2 and df$A65plus
+t = -4.9318, df = 949, p-value = 9.616e-07
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ -0.2194457 -0.0954687
+sample estimates:
+       cor
+-0.1580801 </code></pre>
+</div>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Vous pouvez accéder à chaque sortie de la fonction cor.test comme suit :</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.test.html">cor.test</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">HabKm2</span>, <span class="va">df</span><span class="op">$</span><span class="va">A65plus</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Valeur de corrélation = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">estimate</span>,<span class="fl">3</span><span class="op">)</span>, <span class="st">"\n"</span>,</span>
+<span>    <span class="st">"Intervalle à 95 % = ["</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">conf.int</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,<span class="fl">3</span><span class="op">)</span>, <span class="st">" "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">conf.int</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,<span class="fl">3</span><span class="op">)</span>, <span class="st">"]"</span>, <span class="st">"\n"</span>,</span>
+<span>    <span class="st">"Valeur de t = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">statistic</span>,<span class="fl">3</span><span class="op">)</span>, <span class="st">"\n"</span>,</span>
+<span>    <span class="st">"Valeur de p = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">p.value</span>,<span class="fl">3</span><span class="op">)</span>,<span class="st">"\n"</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Valeur de corrélation = -0.158
+Intervalle à 95 % = [-0.219 -0.095]
+Valeur de t = -4.932
+Valeur de p = 0</code></pre>
+</div>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Corrélation de Spearman</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.test.html">cor.test</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">HabKm2</span>, <span class="va">df</span><span class="op">$</span><span class="va">A65plus</span>, method <span class="op">=</span> <span class="st">"spearman"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Spearman's rank correlation rho
+
+data:  df$HabKm2 and df$A65plus
+S = 160482182, p-value = 0.0002202
+alternative hypothesis: true rho is not equal to 0
+sample estimates:
+       rho
+-0.1195333 </code></pre>
+</div>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Corrélation de Kendall</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.test.html">cor.test</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">HabKm2</span>, <span class="va">df</span><span class="op">$</span><span class="va">A65plus</span>, method <span class="op">=</span> <span class="st">"kendall"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Kendall's rank correlation tau
+
+data:  df$HabKm2 and df$A65plus
+z = -3.7655, p-value = 0.0001662
+alternative hypothesis: true tau is not equal to 0
+sample estimates:
+        tau
+-0.08157061 </code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-5caf10cde466729d-1">On pourra aussi modifier l’intervalle de confiance, par exemple à 90 % ou 99 %. L’intervalle de confiance et le seuil de significativité doivent être définis avant l’étude. Leur choix doit s’appuyer sur les standards de la littérature du domaine étudié, du niveau de preuve attendu et de la quantité de données.</p>
+<div class="cell">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Intervalle à 90 %</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.test.html">cor.test</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">HabKm2</span>, <span class="va">df</span><span class="op">$</span><span class="va">A65plus</span>, method <span class="op">=</span> <span class="st">"pearson"</span>, conf.level <span class="op">=</span> <span class="fl">.90</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's product-moment correlation
+
+data:  df$HabKm2 and df$A65plus
+t = -4.9318, df = 949, p-value = 9.616e-07
+alternative hypothesis: true correlation is not equal to 0
+90 percent confidence interval:
+ -0.2096826 -0.1055995
+sample estimates:
+       cor
+-0.1580801 </code></pre>
+</div>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Intervalle à 99 %</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.test.html">cor.test</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">HabKm2</span>, <span class="va">df</span><span class="op">$</span><span class="va">A65plus</span>, method <span class="op">=</span> <span class="st">"pearson"</span>, conf.level <span class="op">=</span> <span class="fl">.99</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's product-moment correlation
+
+data:  df$HabKm2 and df$A65plus
+t = -4.9318, df = 949, p-value = 9.616e-07
+alternative hypothesis: true correlation is not equal to 0
+99 percent confidence interval:
+ -0.23839910 -0.07561336
+sample estimates:
+       cor
+-0.1580801 </code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-44c3ec57c838fbd2-1"><strong>Corrélation et <em>bootstrap</em>.</strong> Il est possible d’estimer la corrélation en mobilisant la notion de <em>bootstrap</em>, soit des méthodes d’inférence statistique basées sur des réplications des données initiales par rééchantillonnage. Concrètement, la méthode du <em>bootstrap</em> permet une mesure de la corrélation avec un intervalle de confiance à partir de <em>r</em> réplications, comme illustré à partir de la syntaxe ci-dessous.</p>
+<div class="cell">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st">"boot"</span><span class="op">)</span></span>
+<span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.csv</a></span><span class="op">(</span><span class="st">"data/bivariee/sr_rmr_mtl_2016.csv"</span><span class="op">)</span></span>
+<span><span class="co"># Fonction pour la corrélation</span></span>
+<span><span class="va">correlation</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">df</span>, <span class="va">i</span>, <span class="va">X</span>, <span class="va">Y</span>, <span class="va">cor.type</span> <span class="op">=</span> <span class="st">"pearson"</span><span class="op">)</span><span class="op">{</span></span>
+<span>  <span class="co"># Paramètres de la fonction :</span></span>
+<span>  <span class="co"># data : DataFrame</span></span>
+<span>  <span class="co"># X et Y : noms des variables X et Y</span></span>
+<span>  <span class="co"># cor.type : type de corrélation : c("pearson" , "spearman" , "kendall")</span></span>
+<span>  <span class="co"># i : indice qui sera utilisé par les réplications (à ne pas modifier)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">df</span><span class="op">[[</span><span class="va">X</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">df</span><span class="op">[[</span><span class="va">Y</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, method<span class="op">=</span><span class="va">cor.type</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="co"># Calcul du Bootstrap avec 5000 réplications</span></span>
+<span><span class="va">corBootstraped</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/boot/man/boot.html">boot</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">df</span>, <span class="co"># nom du tableau</span></span>
+<span>                     statistic <span class="op">=</span> <span class="va">correlation</span>, <span class="co"># appel de la fonction à répliquer </span></span>
+<span>                     R <span class="op">=</span> <span class="fl">5000</span>, <span class="co"># nombre de réplications</span></span>
+<span>                     X <span class="op">=</span> <span class="st">"A65plus"</span>,</span>
+<span>                     Y <span class="op">=</span> <span class="st">"HabKm2"</span>, </span>
+<span>                     cor.type <span class="op">=</span> <span class="st">"pearson"</span><span class="op">)</span></span>
+<span><span class="co"># Histogramme pour les valeurs de corrélation issues du Bootstrap</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">corBootstraped</span><span class="op">)</span></span>
+<span><span class="co"># Corrélation "bootstrapée"</span></span>
+<span><span class="va">corBootstraped</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+ORDINARY NONPARAMETRIC BOOTSTRAP
+
+
+Call:
+boot(data = df, statistic = correlation, R = 5000, X = "A65plus",
+    Y = "HabKm2", cor.type = "pearson")
+
+
+Bootstrap Statistics :
+      original       bias    std. error
+t1* -0.1580801 -0.000756053  0.03996929</code></pre>
+</div>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Intervalle de confiance du bootstrap à 95 %</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/boot/man/boot.ci.html">boot.ci</a></span><span class="op">(</span>boot.out <span class="op">=</span> <span class="va">corBootstraped</span>, conf <span class="op">=</span> <span class="fl">0.95</span>, type <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>BOOTSTRAP CONFIDENCE INTERVAL CALCULATIONS
+Based on 5000 bootstrap replicates
+
+CALL :
+boot.ci(boot.out = corBootstraped, conf = 0.95, type = "all")
+
+Intervals :
+Level      Normal              Basic
+95%   (-0.2357, -0.0790 )   (-0.2414, -0.0868 )
+
+Level     Percentile            BCa
+95%   (-0.2293, -0.0748 )   (-0.2161, -0.0519 )
+Calculations and Intervals on Original Scale</code></pre>
+</div>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Comparaison de l'intervalle classique basé sur la valeur de T</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.test.html">cor.test</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">HabKm2</span>, <span class="va">df</span><span class="op">$</span><span class="va">A65plus</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">estimate</span>,<span class="fl">5</span><span class="op">)</span>, <span class="st">" ["</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">conf.int</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,<span class="fl">4</span><span class="op">)</span>, <span class="st">" "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">conf.int</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,<span class="fl">4</span><span class="op">)</span>, <span class="st">"]"</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>-0.15808 [-0.2194 -0.0955]</code></pre>
+</div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-fig9">
+<figure class="figure" data-evidence="true" id="paragraph-485d5a138a9f04da-1"><p><img alt="À gauche, un histogramme des corrélations de Pearson issues du bootstrap présente t étoile (sans unité) en abscisse et la densité en ordonnée. Les barres étroites forment un seul pic près de moins zéro virgule dix-sept, avec une queue plus longue à droite qui dépasse légèrement zéro ; une verticale en pointillés marque la corrélation de moins zéro virgule cent cinquante-huit. À droite, un diagramme quantile-quantile présente les quantiles de la loi normale centrée réduite en abscisse et t étoile en ordonnée ; les cercles vides suivent la droite de référence ascendante en pointillés au centre et se situent au-dessus aux deux extrémités." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/882ff29355a85f5bc57aa140.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 4.8: Histogramme pour les valeurs de corrélation issues du Bootstrap</figcaption></figure>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-e02523d5bcabf7a9-1">Le <em>bootstrap</em> renvoie un coefficient de corrélation de Pearson de −0,158. Les intervalles de confiance obtenus à partir des différentes méthodes d’estimation (normale, basique, pourcentage et BCa) ne sont pas à cheval sur 0, indiquant que le coefficient est significatif à 5 %.</p>
+</section><section class="level3" id="sec-0436"><h3 class="anchored">
+<span class="header-section-number">4.3.6</span> Corrélation partielle</h3>
+<div class="bloc_objectif">
+<div class="bloc_objectif-header">
+<div class="bloc_objectif-icon">
+</div>
+<p data-evidence="true" id="paragraph-47bf10b8a2c7103f-1"><strong>Relation entre deux variables une fois prise en compte une autre variable dite de contrôle</strong></p>
+</div>
+<div class="bloc_objectif-body">
+<p data-evidence="true" id="paragraph-33548e45ab4b448d-1">La corrélation partielle permet d’évaluer la relation linéaire entre deux variables quantitatives continues, après avoir contrôlé une ou plusieurs autres variables quantitatives (dites variables de contrôle).</p>
+<p data-evidence="true" id="paragraph-5eace110a49b9f2e-1">En études urbaines, nous pourrions vouloir vérifier si deux variables sont ou non associées après avoir contrôlé la densité de population ou encore la distance au centre-ville.</p>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-e251a67ffab5077d-1">Le coefficient de corrélation partielle peut être calculé pour plusieurs mesures de corrélation (notamment, Pearson, Spearman et Kendall). Variant aussi de −1 à 1, il est calculé comme suit :</p>
+<p data-evidence="true" id="paragraph-9a0681d99319a15d-1"><span id="eq-corpartielle"><span class="math display">\[
+r_{ABC} = \frac{r_{AB}-r_{AC}r_{BC}}{\sqrt{(1-r_{AC}^2)(1-r_{BC}^2)}}
+\tag{4.6}\]</span></span></p>
+<p data-evidence="true" id="paragraph-d79de42d5375d59f-1">avec <em>A</em> et <em>B</em> étant les deux variables pour lesquelles nous souhaitons évaluer la relation linéaire, une fois contrôlée la variable <em>C</em>; <span class="math inline">\(r\)</span> étant le coefficient de corrélation (Pearson, Spearman ou Kendall) entre deux variables.</p>
+<p data-evidence="true" id="paragraph-910774af8ecf47bd-1">Dans l’exemple ci-dessous, nous voulons estimer la relation linéaire entre le pourcentage de personnes à faible revenu et la couverture végétale au niveau des îlots de l’île de Montréal, une fois contrôlée la densité de population. En effet, plus cette dernière est forte, plus la couverture végétale est faible (<span class="math inline">\(r\)</span> de Pearson = −0,563). La valeur du <span class="math inline">\(r\)</span> de Pearson s’élève à −0,513 entre le pourcentage de personnes à faible revenu dans la population totale de l’îlot et la couverture végétale. Une fois la densité de population contrôlée, elle chute à −0,316. Pour calculer la corrélation partielle, nous pouvons utiliser la fonction <code>pcor.test</code> du package <code>ppcor</code>.</p>
+<div class="cell">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st"><a href="https://svn.r-project.org/R-packages/trunk/foreign/">"foreign"</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st">"ppcor"</span><span class="op">)</span></span>
+<span><span class="va">dfveg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/foreign/man/read.dbf.html">read.dbf</a></span><span class="op">(</span><span class="st">"data/bivariee/IlotsVeg2006.dbf"</span><span class="op">)</span></span>
+<span><span class="co"># Corrélation entre les trois variables</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">dfveg</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"VegPct"</span>, <span class="st">"Pct_FR"</span> , <span class="st">"LogDens"</span><span class="op">)</span><span class="op">]</span>, method <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        VegPct Pct_FR LogDens
+VegPct   1.000 -0.513  -0.563
+Pct_FR  -0.513  1.000   0.513
+LogDens -0.563  0.513   1.000</code></pre>
+</div>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Corrélation partielle avec la fonction pcor.test entre :</span></span>
+<span><span class="co"># la couverture végétale de l'îlot (%) et</span></span>
+<span><span class="co"># le pourcentage de personnes à faible revenu</span></span>
+<span><span class="co"># une fois contrôlée la densité de population</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/ppcor/man/pcor.test.html">pcor.test</a></span><span class="op">(</span><span class="va">dfveg</span><span class="op">$</span><span class="va">Pct_FR</span>, <span class="va">dfveg</span><span class="op">$</span><span class="va">VegPct</span>, <span class="va">dfveg</span><span class="op">$</span><span class="va">LogDens</span>, method <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    estimate       p.value statistic     n gp  Method
+1 -0.3155194 8.093159e-235 -33.59772 10213  1 pearson</code></pre>
+</div>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Calcul de la corrélation partielle avec la formule</span></span>
+<span><span class="va">corAB</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">dfveg</span><span class="op">$</span><span class="va">VegPct</span>, <span class="va">dfveg</span><span class="op">$</span><span class="va">Pct_FR</span>, method <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span></span>
+<span><span class="va">corAC</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">dfveg</span><span class="op">$</span><span class="va">VegPct</span>, <span class="va">dfveg</span><span class="op">$</span><span class="va">LogDens</span>, method <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span></span>
+<span><span class="va">corBC</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">dfveg</span><span class="op">$</span><span class="va">Pct_FR</span>, <span class="va">dfveg</span><span class="op">$</span><span class="va">LogDens</span>, method <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span></span>
+<span><span class="va">CorP</span>  <span class="op">&lt;-</span> <span class="op">(</span><span class="va">corAB</span> <span class="op">-</span> <span class="op">(</span><span class="va">corAC</span><span class="op">*</span><span class="va">corBC</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="op">(</span><span class="fl">1</span><span class="op">-</span><span class="va">corAC</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">*</span><span class="op">(</span><span class="fl">1</span><span class="op">-</span><span class="va">corBC</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Corr. partielle avec ppcor  = "</span>, </span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/ppcor/man/pcor.test.html">pcor.test</a></span><span class="op">(</span><span class="va">dfveg</span><span class="op">$</span><span class="va">Pct_FR</span>,  <span class="va">dfveg</span><span class="op">$</span><span class="va">VegPct</span>, <span class="va">dfveg</span><span class="op">$</span><span class="va">LogDens</span>, method<span class="op">=</span><span class="st">"p"</span><span class="op">)</span><span class="op">$</span><span class="va">estimate</span>,<span class="fl">5</span><span class="op">)</span>,</span>
+<span>    <span class="st">"\nCorr. partielle (formule)  = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">CorP</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Corr. partielle avec ppcor  =  -0.31552
+Corr. partielle (formule)  =  -0.31552</code></pre>
+</div>
+</div>
+</section><section class="level3" id="sec-0437"><h3 class="anchored">
+<span class="header-section-number">4.3.7</span> Mise en œuvre dans R</h3>
+<p data-evidence="true" id="paragraph-53a3e5b2d8b4a0cf-1">Comme vous l’aurez compris, il est possible d’arriver au même résultat par différents moyens. Pour calculer les corrélations, nous avons utilisé jusqu’à présent les fonctions de base <code>cor</code> et <code>cor.test</code>. Il est aussi possible de recourir à des fonctions d’autres <em>packages</em>, dont notamment :</p>
+<ul>
+<li data-evidence="true" id="paragraph-e4f4be7ae3520977-1"><p><code>Hmisc</code>, dont la fonction <code>rcorr</code> permet de calculer des corrélations de Pearson et de Spearman (mais non celle de Kendall) avec les valeurs de <em>p</em>.</p></li>
+<li data-evidence="true" id="paragraph-692e8ef8b03cf4ff-1"><p><code>psych</code>, dont la fonction <code>corr.test</code> permet d’obtenir une matrice de corrélation (Pearson, Spearman et Kendall), les intervalles de confiance et les valeurs de <em>p</em>.</p></li>
+<li data-evidence="true" id="paragraph-f3c9161ac6f2fc81-1"><p><code>stargazer</code> pour créer de beaux tableaux d’une matrice de corrélation en <em>HTML</em>, en <em>LaTeX</em> ou en ASCII.</p></li>
+<li data-evidence="true" id="paragraph-728ce025f7a7e2a2-1"><p><code>apaTables</code> pour créer un tableau avec une matrice de corrélation dans un fichier Word.</p></li>
+<li data-evidence="true" id="paragraph-1dbade861d8a3bdd-1"><p><code>correlation</code> pour aller plus loin et explorer les corrélations bayésiennes, robustes, non linéaires ou multiniveaux.</p></li>
+</ul>
+<div class="cell">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">df1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.csv</a></span><span class="op">(</span><span class="st">"data/bivariee/sr_rmr_mtl_2016.csv"</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st"><a href="https://hbiostat.org/R/Hmisc/">"Hmisc"</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st">"stargazer"</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/dstanley4/apaTables">"apaTables"</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st"><a href="https://dplyr.tidyverse.org">"dplyr"</a></span><span class="op">)</span></span>
+<span><span class="co"># Corrélations de Pearson et Spearman et valeurs de p </span></span>
+<span><span class="co"># avec la fonction rcorr de Hmisc pour deux variables</span></span>
+<span><span class="fu">Hmisc</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Hmisc/man/rcorr.html">rcorr</a></span><span class="op">(</span><span class="va">df1</span><span class="op">$</span><span class="va">RevMedMen</span>, <span class="va">df1</span><span class="op">$</span><span class="va">Locataire</span>, type <span class="op">=</span> <span class="st">"pearson"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      x     y
+x  1.00 -0.78
+y -0.78  1.00
+
+n= 951
+
+
+P
+  x  y
+x     0
+y  0   </code></pre>
+</div>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">Hmisc</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Hmisc/man/rcorr.html">rcorr</a></span><span class="op">(</span><span class="va">df1</span><span class="op">$</span><span class="va">RevMedMen</span>, <span class="va">df1</span><span class="op">$</span><span class="va">Locataire</span>, type <span class="op">=</span> <span class="st">"spearman"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      x     y
+x  1.00 -0.91
+y -0.91  1.00
+
+n= 951
+
+
+P
+  x  y
+x     0
+y  0   </code></pre>
+</div>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Matrice de corrélation avec la fonction rcorr de Hmisc pour plus de variables</span></span>
+<span><span class="co"># Nous créons au préalable un vecteur avec les noms des variables à sélectionner</span></span>
+<span><span class="va">Vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"RevMedMen"</span> , <span class="st">"Locataire"</span>, <span class="st">"LogTailInc"</span> , <span class="st">"A65plus"</span> , <span class="st">"ImgRec"</span>, <span class="st">"HabKm2"</span>, <span class="st">"FaibleRev"</span><span class="op">)</span></span>
+<span><span class="fu">Hmisc</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Hmisc/man/rcorr.html">rcorr</a></span><span class="op">(</span><span class="va">df1</span><span class="op">[</span>, <span class="va">Vars</span><span class="op">]</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           RevMedMen Locataire LogTailInc A65plus ImgRec HabKm2 FaibleRev
+RevMedMen       1.00     -0.78      -0.46   -0.07  -0.46  -0.49     -0.74
+Locataire      -0.78      1.00       0.56    0.00   0.64   0.71      0.88
+LogTailInc     -0.46      0.56       1.00   -0.07   0.82   0.48      0.62
+A65plus        -0.07      0.00      -0.07    1.00  -0.06  -0.16     -0.01
+ImgRec         -0.46      0.64       0.82   -0.06   1.00   0.56      0.68
+HabKm2         -0.49      0.71       0.48   -0.16   0.56   1.00      0.64
+FaibleRev      -0.74      0.88       0.62   -0.01   0.68   0.64      1.00
+
+n= 951
+
+
+P
+           RevMedMen Locataire LogTailInc A65plus ImgRec HabKm2 FaibleRev
+RevMedMen            0.0000    0.0000     0.0441  0.0000 0.0000 0.0000
+Locataire  0.0000              0.0000     0.9594  0.0000 0.0000 0.0000
+LogTailInc 0.0000    0.0000               0.0325  0.0000 0.0000 0.0000
+A65plus    0.0441    0.9594    0.0325             0.0682 0.0000 0.6796
+ImgRec     0.0000    0.0000    0.0000     0.0682         0.0000 0.0000
+HabKm2     0.0000    0.0000    0.0000     0.0000  0.0000        0.0000
+FaibleRev  0.0000    0.0000    0.0000     0.6796  0.0000 0.0000          </code></pre>
+</div>
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Avec la fonction corr.test du package psych pour avoir la matrice de corrélation</span></span>
+<span><span class="co"># (Pearson, Spearman et Kendall), les intervalles de confiance et les valeurs de p</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="fu">psych</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/psych/man/corr.test.html">corr.test</a></span><span class="op">(</span><span class="va">df</span><span class="op">[</span>, <span class="va">Vars</span><span class="op">]</span>, </span>
+<span>              method <span class="op">=</span> <span class="st">"kendall"</span>,  </span>
+<span>              ci <span class="op">=</span> <span class="cn">TRUE</span>, alpha <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span>, short <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> </span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:psych::corr.test(x = df[, Vars], method = "kendall", alpha = 0.05,
+    ci = TRUE)
+Correlation matrix
+           RevMedMen Locataire LogTailInc A65plus ImgRec HabKm2 FaibleRev
+RevMedMen       1.00     -0.74      -0.43   -0.03  -0.41  -0.45     -0.79
+Locataire      -0.74      1.00       0.45   -0.03   0.47   0.56      0.75
+LogTailInc     -0.43      0.45       1.00   -0.01   0.59   0.41      0.51
+A65plus        -0.03     -0.03      -0.01    1.00  -0.02  -0.08      0.01
+ImgRec         -0.41      0.47       0.59   -0.02   1.00   0.50      0.52
+HabKm2         -0.45      0.56       0.41   -0.08   0.50   1.00      0.50
+FaibleRev      -0.79      0.75       0.51    0.01   0.52   0.50      1.00
+Sample Size
+[1] 951
+Probability values (Entries above the diagonal are adjusted for multiple tests.)
+           RevMedMen Locataire LogTailInc A65plus ImgRec HabKm2 FaibleRev
+RevMedMen        0.0      0.00        0.0    1.00      0   0.00         0
+Locataire        0.0      0.00        0.0    1.00      0   0.00         0
+LogTailInc       0.0      0.00        0.0    1.00      0   0.00         0
+A65plus          0.4      0.37        0.7    0.00      1   0.07         1
+ImgRec           0.0      0.00        0.0    0.58      0   0.00         0
+HabKm2           0.0      0.00        0.0    0.01      0   0.00         0
+FaibleRev        0.0      0.00        0.0    0.77      0   0.00         0
+
+ Confidence intervals based upon normal theory.  To get bootstrapped values, try cor.ci
+            raw.lower raw.r raw.upper raw.p lower.adj upper.adj
+RvMdM-Loctr     -0.77 -0.74     -0.71  0.00     -0.78     -0.69
+RvMdM-LgTlI     -0.49 -0.43     -0.38  0.00     -0.51     -0.36
+RvMdM-A65pl     -0.09 -0.03      0.04  0.40     -0.11      0.05
+RvMdM-ImgRc     -0.46 -0.41     -0.35  0.00     -0.48     -0.33
+RvMdM-HbKm2     -0.50 -0.45     -0.39  0.00     -0.52     -0.37
+RvMdM-FblRv     -0.81 -0.79     -0.76  0.00     -0.82     -0.75
+Loctr-LgTlI      0.40  0.45      0.50  0.00      0.38      0.52
+Loctr-A65pl     -0.09 -0.03      0.03  0.37     -0.11      0.05
+Loctr-ImgRc      0.42  0.47      0.52  0.00      0.39      0.54
+Loctr-HbKm2      0.51  0.56      0.60  0.00      0.49      0.62
+Loctr-FblRv      0.72  0.75      0.78  0.00      0.71      0.79
+LgTlI-A65pl     -0.08 -0.01      0.05  0.70     -0.09      0.06
+LgTlI-ImgRc      0.54  0.59      0.63  0.00      0.52      0.65
+LgTlI-HbKm2      0.36  0.41      0.46  0.00      0.34      0.48
+LgTlI-FblRv      0.46  0.51      0.56  0.00      0.44      0.58
+A65pl-ImgRc     -0.08 -0.02      0.05  0.58     -0.10      0.06
+A65pl-HbKm2     -0.14 -0.08     -0.02  0.01     -0.17      0.00
+A65pl-FblRv     -0.05  0.01      0.07  0.77     -0.05      0.07
+ImgRc-HbKm2      0.46  0.50      0.55  0.00      0.43      0.57
+ImgRc-FblRv      0.47  0.52      0.57  0.00      0.45      0.59
+HbKm2-FblRv      0.46  0.50      0.55  0.00      0.43      0.57</code></pre>
+</div>
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Création d'un tableau pour une matrice de corrélation</span></span>
+<span><span class="co"># changer le paramètre type pour 'html' or 'latex' si souhaité</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">df1</span><span class="op">[</span>, <span class="va">Vars</span><span class="op">]</span>, method<span class="op">=</span><span class="st">"pearson"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/stargazer/man/stargazer.html">stargazer</a></span><span class="op">(</span><span class="va">p</span>, title <span class="op">=</span> <span class="st">"Correlation Matrix"</span>, type <span class="op">=</span> <span class="st">"text"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Correlation Matrix
+=========================================================================
+           RevMedMen Locataire LogTailInc A65plus ImgRec HabKm2 FaibleRev
+-------------------------------------------------------------------------
+RevMedMen      1      -0.785     -0.461   -0.065  -0.458 -0.489  -0.743
+Locataire   -0.785       1       0.562    -0.002  0.645  0.708    0.879
+LogTailInc  -0.461     0.562       1      -0.069  0.816  0.475    0.622
+A65plus     -0.065    -0.002     -0.069      1    -0.059 -0.158  -0.013
+ImgRec      -0.458     0.645     0.816    -0.059    1    0.561    0.678
+HabKm2      -0.489     0.708     0.475    -0.158  0.561    1      0.642
+FaibleRev   -0.743     0.879     0.622    -0.013  0.678  0.642      1
+-------------------------------------------------------------------------</code></pre>
+</div>
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Créer un tableau avec la matrice de corrélation </span></span>
+<span><span class="co"># dans un fichier Word (.doc)</span></span>
+<span><span class="fu">apaTables</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/apaTables/man/apa.cor.table.html">apa.cor.table</a></span><span class="op">(</span><span class="va">df1</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"RevMedMen"</span> , <span class="st">"Locataire"</span> , <span class="st">"LogTailInc"</span><span class="op">)</span><span class="op">]</span>, </span>
+<span>                         filename <span class="op">=</span> <span class="st">"data/bivariee/TitiLaMatrice.doc"</span>,</span>
+<span>                         show.conf.interval <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>                         landscape <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+
+Means, standard deviations, and correlations with confidence intervals
+
+
+  Variable      M        SD       1            2
+  1. RevMedMen  66065.50 26635.27
+
+  2. Locataire  45.05    26.33    -.78**
+                                  [-.81, -.76]
+
+  3. LogTailInc 5.54     4.82     -.46**       .56**
+                                  [-.51, -.41] [.52, .60]
+
+
+Note. M and SD are used to represent mean and standard deviation, respectively.
+Values in square brackets indicate the 95% confidence interval.
+The confidence interval is a plausible range of population correlations
+that could have caused the sample correlation (Cumming, 2014).
+ * indicates p &lt; .05. ** indicates p &lt; .01.
+ </code></pre>
+</div>
+</div>
+<div class="bloc_astuce">
+<div class="bloc_astuce-header">
+<div class="bloc_astuce-icon">
+</div>
+<p data-evidence="true" id="paragraph-4a5081e562a1b2ea-1"><strong>Une image vaut mille mots, surtout pour une matrice de corrélation!</strong></p>
+</div>
+<div class="bloc_astuce-body">
+<p data-evidence="true" id="paragraph-ff2c856efbd47065-1">Le package <code>corrplot</code> vous permet justement de construire de belles figures avec une matrice de corrélation (figures <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#fig-corrplot1"><span>4.9</span></a> et <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#fig-corrplot2"><span>4.10</span></a>). L’intérêt de ce type de figure est de repérer rapidement des associations intéressantes lorsque nous calculons les corrélations entre un grand nombre de variables.</p>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/taiyun/corrplot">"corrplot"</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st"><a href="https://rpkgs.datanovia.com/ggpubr/">"ggpubr"</a></span><span class="op">)</span></span>
+<span><span class="va">df1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.csv</a></span><span class="op">(</span><span class="st">"data/bivariee/sr_rmr_mtl_2016.csv"</span><span class="op">)</span></span>
+<span><span class="va">Vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"RevMedMen"</span> , <span class="st">"Locataire"</span>, <span class="st">"LogTailInc"</span> , <span class="st">"A65plus"</span> , <span class="st">"ImgRec"</span>, <span class="st">"HabKm2"</span>, <span class="st">"FaibleRev"</span><span class="op">)</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">df1</span><span class="op">[</span>, <span class="va">Vars</span><span class="op">]</span>, method<span class="op">=</span><span class="st">"pearson"</span><span class="op">)</span></span>
+<span><span class="va">couleurs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/colorRamp.html">colorRampPalette</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"#053061"</span>, <span class="st">"#2166AC"</span> , <span class="st">"#4393C3"</span>, <span class="st">"#92C5DE"</span>,</span>
+<span>                               <span class="st">"#D1E5F0"</span>, <span class="st">"#FFFFFF"</span>, <span class="st">"#FDDBC7"</span>, <span class="st">"#F4A582"</span>,</span>
+<span>                               <span class="st">"#D6604D"</span>, <span class="st">"#B2182B"</span>, <span class="st">"#67001F"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">corrplot</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/corrplot/man/corrplot.html">corrplot</a></span><span class="op">(</span><span class="va">p</span>, addrect <span class="op">=</span> <span class="fl">3</span>, method<span class="op">=</span><span class="st">"number"</span>,</span>
+<span>                   diag <span class="op">=</span> <span class="cn">FALSE</span>, col<span class="op">=</span><span class="fu">couleurs</span><span class="op">(</span><span class="fl">100</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-corrplot1">
+<figure class="figure" data-evidence="true" id="paragraph-f195a7bff0436613-1"><p><img alt="Une matrice de corrélation de 7 lignes sur 7 colonnes porte les mêmes étiquettes en haut et à gauche : RevMedMen, Locataire, LogTailInc, A65plus, ImgRec, HabKm2 et FaibleRev. Un quadrillage gris délimite les cases carrées où les coefficients sans unité sont inscrits symétriquement de part et d’autre de la diagonale vide ; l’échelle verticale à droite va du bleu foncé à −1 au rouge foncé à 1, en passant par le blanc à 0. La corrélation positive la plus forte relie Locataire à FaibleRev (0,88), et la corrélation négative la plus forte relie RevMedMen à Locataire (−0,78)." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/c7f33a30d16826ea1e510281.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 4.9: Matrice de corrélation avec corrplot (chiffres)</figcaption></figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fig2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/corrplot/man/corrplot.mixed.html">corrplot.mixed</a></span><span class="op">(</span><span class="va">p</span>, lower<span class="op">=</span><span class="st">"number"</span>, lower.col <span class="op">=</span> <span class="st">"black"</span>, </span>
+<span>                      upper <span class="op">=</span> <span class="st">"ellipse"</span>, upper.col<span class="op">=</span><span class="fu">couleurs</span><span class="op">(</span><span class="fl">100</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-corrplot2">
+<figure class="figure" data-evidence="true" id="paragraph-7d89b99e0051422e-1"><p><img alt="Cette matrice de corrélation présente les mêmes sept variables en lignes et en colonnes, nommées en rouge sur la diagonale : RevMedMen, Locataire, LogTailInc, A65plus, ImgRec, HabKm2 et FaibleRev. Sous la diagonale, les nombres en noir donnent les corrélations sans unité : la plus forte corrélation positive est de 0,88 entre Locataire et FaibleRev, et la plus forte corrélation négative est de −0,78 entre RevMedMen et Locataire. Au-dessus de la diagonale, les ellipses étroites montent vers la droite pour les fortes corrélations positives et descendent pour les fortes corrélations négatives, tandis que les formes proches de zéro sont presque circulaires ; l’échelle verticale à droite va du bleu à −1 au rouge à 1, en passant par le blanc à 0." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/03f78e169fd89e2ce9655cd4.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 4.10: Matrice de corrélation avec corrplot (chiffres et ellipses)</figcaption></figure>
+</div>
+</div>
+</div>
+</section><section class="level3" id="sec-0438"><h3 class="anchored">
+<span class="header-section-number">4.3.8</span> Comment rapporter des valeurs de corrélations?</h3>
+<p data-evidence="true" id="paragraph-9248b491b18b6dbf-1">Bien qu’il n’y ait pas qu’une seule manière de reporter des corrélations, voici quelques lignes directrices pour vous guider :</p>
+<ul>
+<li data-evidence="true" id="paragraph-260cdad9796dc9a5-1"><p>Signaler si la corrélation est faible, modérée ou forte.</p></li>
+<li data-evidence="true" id="paragraph-2c6324daa0b25b03-1"><p>Indiquer si la corrélation est positive ou négative. Toutefois, ce n’est pas une obligation, car nous pouvons rapidement le constater avec le signe du coefficient.</p></li>
+<li data-evidence="true" id="paragraph-965c6aaf0da2c01b-1"><p>Mettre le <em>r</em> et le <em>p</em> en italique et en minuscules.</p></li>
+<li data-evidence="true" id="paragraph-3f4fe9b8ed4975a3-1"><p>Deux décimales uniquement pour le <span class="math inline">\(r\)</span> (sauf si une plus grande précision se justifie dans le domaine d’étude).</p></li>
+<li data-evidence="true" id="paragraph-90b03e28f5e319e2-1"><p>Trois décimales pour la valeur de <em>p</em>. Si elle est inférieure à 0,001, écrire plutôt <em>p</em> &lt; 0,001.</p></li>
+<li data-evidence="true" id="paragraph-4525e313062ac232-1"><p>Indiquer éventuellement le nombre de degrés de liberté, soit <span class="math inline">\(r(dl)=...\)</span></p></li>
+</ul>
+<p data-evidence="true" id="paragraph-536ddb252cee934f-1">Voici des exemples :</p>
+<ul>
+<li data-evidence="true" id="paragraph-9c0ee46ad08e964f-1"><p>La corrélation entre les variables <em>revenu médian des ménages</em> et <em>pourcentage de locataires</em> est fortement négative (<em>r</em> = −0,78, <em>p</em> &lt; 0,001).</p></li>
+<li data-evidence="true" id="paragraph-4611d286482b1319-1"><p>La corrélation entre les variables <em>revenu médian des ménages</em> et <em>pourcentage de locataires</em> est forte (<em>r</em>(949) = −0,78, <em>p</em> &lt; 0,001).</p></li>
+<li data-evidence="true" id="paragraph-937708927701be7e-1"><p>La corrélation entre les variables <em>densité de population</em> et <em>revenu médian des ménages</em> est modérée (<em>r</em> = −0,49, <em>p</em> &lt; 0,001).</p></li>
+<li data-evidence="true" id="paragraph-a753c8006f2d7eb7-1"><p>La corrélation entre les variables <em>densité de population</em> et <em>pourcentage de 65 ans et plus</em> n’est pas significative (<em>r</em> = −0,08, <em>p</em> = 0,07).</p></li>
+</ul>
+<p data-evidence="true" id="paragraph-52bc6fad2fcc6859-1">Pour un texte en anglais, référez-vous à : <a href="https://www.socscistatistics.com/tutorials/correlation/default.aspx">https://www.socscistatistics.com/tutorials/correlation/default.aspx</a>.</p>
+</section></section><section class="level2" id="sec-044"><h2 class="anchored">
+<span class="header-section-number">4.4</span> Régression linéaire simple</h2>
+<div class="bloc_objectif">
+<div class="bloc_objectif-header">
+<div class="bloc_objectif-icon">
+</div>
+<p data-evidence="true" id="paragraph-9241e6478df741fa-1"><strong>Comment expliquer et prédire une variable continue en fonction d’une autre variable?</strong></p>
+</div>
+<div class="bloc_objectif-body">
+<p data-evidence="true" id="paragraph-820593423a455753-1">Répondre à cette question relève de la statistique inférentielle. Il s’agit en effet d’établir une équation simple du type <span class="math inline">\(Y = a + bX\)</span> pour expliquer et prédire les valeurs d’une variable dépendante (<em>Y</em>) à partir d’une variable indépendante (<em>X</em>). L’équation de la régression est construite grâce à un jeu de données (un échantillon). À partir de cette équation, il est possible de prédire la valeur attendue de <em>Y</em> pour n’importe quelle valeur de <em>X</em>. Nous appelons cette équation un modèle, car elle cherche à représenter la réalité de façon simplifiée.</p>
+<p data-evidence="true" id="paragraph-989c956fd1bf3dde-1">La régression linéaire simple relève ainsi de la statistique inférentielle et se distingue ainsi de la <strong>covariance</strong> (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-042">section <span>4.2</span></a>) et de la <strong>corrélation</strong> (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-043">section <span>4.3</span></a>) qui relèvent quant à eux de la statistique bivariée descriptive et exploratoire.</p>
+<p data-evidence="true" id="paragraph-c7ca195021d5e20b-1">Par exemple, la régression linéaire simple pourrait être utilisée pour expliquer les notes d’un groupe d’étudiants et d’étudiantes à un examen (variable dépendante <em>Y</em>) en fonction du nombre d’heures consacrées à la révision des notes de cours (variable indépendante <em>X</em>). Une fois l’équation de régression déterminée et si le modèle est efficace, nous pourrons prédire les notes des personnes inscrites au cours la session suivante en fonction du temps qu’ils ou qu’elles prévoient passer à étudier, et ce, avant l’examen.</p>
+<p data-evidence="true" id="paragraph-49336b50babe9cc4-1">Formulons un exemple d’application de la régression linéaire simple en études urbaines. Dans le cadre d’une étude sur les îlots de chaleur urbains, la température de surface (variable dépendante) pourrait être expliquée par la proportion de la superficie de l’îlot couverte par de la végétation (variable indépendante). Nous supposons alors que plus cette proportion est importante, plus la température est faible et inversement, soit une relation linéaire négative. Si le modèle est efficace, nous pourrions prédire la température moyenne des îlots d’une autre municipalité pour laquelle nous ne disposons pas d’une carte de température, et repérer ainsi les îlots de chaleur potentiels. Bien entendu, il est peu probable que nous arrivions à prédire efficacement la température moyenne des îlots avec uniquement la couverture végétale comme variable explicative. En effet, bien d’autres caractéristiques de la forme urbaine peuvent influencer ce phénomène comme la densité du bâti, la couleur des toits, les occupations du sol présentes, l’effet des canyons urbains, etc. Il faudrait alors inclure non pas une, mais plusieurs variables explicatives (indépendantes).</p>
+<p data-evidence="true" id="paragraph-28e7bb14ac694b4c-1">Ainsi, nous distinguons la <strong>régression linéaire simple</strong> (une seule variable indépendante) de la <strong>régression linéaire multiple</strong> (plusieurs variables indépendantes); cette dernière est largement abordée au <a href="/book/methodes-quantitatives/07-regressionlineaire">chapitre <span>7</span></a>.</p>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-bf57a7798f1298ce-1">Dans cette section, nous décrivons succinctement la régression linéaire simple. Concrètement, nous voyons comment déterminer la droite de régression, interpréter ses différents paramètres du modèle et évaluer la qualité d’ajustement du modèle. Nous n’abordons ni les hypothèses liées au modèle de régression linéaire des moindres carrés ordinaires (MCO) ni les conditions d’application. Ces éléments sont expliqués au <a href="/book/methodes-quantitatives/07-regressionlineaire">chapitre <span>7</span></a>, consacré à la régression linéaire multiple.</p>
+<div class="bloc_attention">
+<div class="bloc_attention-header">
+<div class="bloc_attention-icon">
+</div>
+<p data-evidence="true" id="paragraph-83c906793a9bfd6c-1"><strong>Corrélation, régression simple et causalité : attention aux raccourcis!</strong></p>
+</div>
+<div class="bloc_attention-body">
+<p data-evidence="true" id="paragraph-f428f9e9f6f248a1-1">Si une variable <em>X</em> explique et prédit efficacement une variable <em>Y</em>, cela ne veut pas dire pour autant qu’<em>X</em> cause <em>Y</em>. Autrement dit, la corrélation, soit le degré d’association entre deux variables, ne signifie pas qu’il existe un lien de causalité entre elles.</p>
+<p data-evidence="true" id="paragraph-de70dfd388ca46eb-1">Premièrement, la variable explicative (<em>X</em>, indépendante) doit absolument précéder la variable à expliquer (<em>Y</em>, dépendante). Par exemple, l’âge (<em>X</em>) peut influencer le sentiment de sécurité (<em>Y</em>). Mais, le sentiment de sécurité ne peut en aucun cas influencer l’âge. Par conséquent, l’âge ne peut conceptuellement pas être la variable dépendante dans cette relation.</p>
+<p data-evidence="true" id="paragraph-cdbde37927fffd5a-1">Deuxièmement, bien qu’une variable puisse expliquer efficacement une autre variable, elle peut être un <strong>facteur confondant</strong>. Prenons deux exemples bien connus :</p>
+<ul>
+<li data-evidence="true" id="paragraph-a3c7dc07a7f2b088-1"><p>Avoir les doigts jaunes est associé au cancer du poumon. Bien entendu, les doigts jaunes ne causent pas le cancer : c’est un facteur confondant puisque fumer augmente les risques du cancer du poumon et jaunit aussi les doigts.</p></li>
+<li data-evidence="true" id="paragraph-8a2f44ab487f2350-1">
+<p>Dans un article intitulé <em>Chocolate Consumption, Cognitive Function, and Nobel Laureates</em>, Messerli <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-Messerli">2012</a>)</span> a trouvé une corrélation positive entre la consommation de chocolat par habitant et le nombre de prix Nobel pour dix millions d’habitants pour 23 pays. Ce résultat a d’ailleurs été rapporté par de nombreux médias, sans pour autant que Messerli <span class="citation">(<a href="/book/methodes-quantitatives/references#ref-Messerli">2012</a>)</span> et les journalistes concluent à un lien de causalité entre les deux variables :</p>
+<ul>
+<li><p><a href="https://ici.radio-canada.ca/nouvelle/582457/chocolat-consommateurs-nobels">Radio Canada</a></p></li>
+<li><p><a href="https://www.lapresse.ca/vivre/sante/nutrition/201210/11/01-4582347-etude-plus-un-pays-mange-de-chocolat-plus-il-a-de-prix-nobel.php">La Presse</a></p></li>
+<li><p><a href="https://www.lepoint.fr/insolite/le-chocolat-dope-aussi-l-obtention-de-prix-nobel-12-10-2012-1516159_48.php">Le Point</a>.</p></li>
+</ul>
+</li>
+</ul>
+<p data-evidence="true" id="paragraph-2b5807483a218f8a-1">Les chercheurs et les chercheuses savent bien que la consommation de chocolat ne permet pas d’obtenir des résultats intéressants et de les publier dans des revues prestigieuses; c’est plutôt le café ! Plus sérieusement, il est probable que les pays les plus riches investissent davantage dans la recherche et obtiennent ainsi plus de prix Nobel. Dans les pays les plus riches, il est aussi probable que l’on consomme plus de chocolat, considéré comme un produit de luxe dans les pays les plus pauvres.</p>
+<p data-evidence="true" id="paragraph-6fdb1fecbeddca7d-1">Pour approfondir le sujet sur la confusion entre corrélation, régression simple et causalité, vous pouvez visionner cette courte <a href="https://www.youtube.com/embed/A-_naeATJ6o">vidéo ludique de vulgarisation</a>.</p>
+<p data-evidence="true" id="paragraph-81dc5bafe799fbdf-1">L’association entre deux variables peut aussi être simplement le fruit du hasard. Si nous explorons de très grandes quantités de données (avec un nombre impressionnant d’observations et de variables), soit une démarche relevant du forage ou de la fouille de données (<em>data mining</em> en anglais), le hasard fera que nous risquons d’obtenir des corrélations surprenantes entre certaines variables. Prenons un exemple concret : admettons que nous ayons collecté 100 variables et que nous calculons les corrélations entre chaque paire de variables. Nous obtenons une matrice de corrélation de 100 x 100, à laquelle nous pouvons enlever la diagonale et une moitié de la matrice, ce qui nous laisse un total de 4950 corrélations différentes. Admettons que nous choisissions un seuil de significativité de 5 %, nous devons alors nous attendre à ce que le hasard produise des résultats significatifs dans 5 % des cas. Sur 4950 corrélations, cela signifie qu’environ 247 corrélations seront significatives, et ce, indépendamment de la nature des données. Nous pouvons aisément illustrer ce fait avec la syntaxe suivante :</p>
+<div class="cell">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st"><a href="https://hbiostat.org/R/Hmisc/">"Hmisc"</a></span><span class="op">)</span></span>
+<span><span class="va">nbVars</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="co"># nous utilisons 100 variables générées aléatoirement pour l'expérience</span></span>
+<span><span class="va">nbExperiment</span> <span class="op">&lt;-</span> <span class="fl">1000</span> <span class="co"># nous reproduirons 1000 fois l'expérience avec les 100 variables</span></span>
+<span><span class="co"># Le nombre de variables significatives par expérience est enregistré dans Results</span></span>
+<span><span class="va">Results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co"># Itérons pour chaque expérimentation (1000 fois)</span></span>
+<span><span class="kw">for</span><span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="va">nbExperiment</span><span class="op">)</span><span class="op">{</span></span>
+<span>  <span class="va">Datas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="co"># Générons 100 variables aléatoires normalement distribuées</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">j</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="va">nbVars</span><span class="op">)</span><span class="op">{</span></span>
+<span>    <span class="va">Datas</span><span class="op">[[</span><span class="va">j</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">150</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">DF</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html">do.call</a></span><span class="op">(</span><span class="st">"cbind"</span>, <span class="va">datas</span><span class="op">)</span></span>
+<span>  <span class="co"># Calculons la matrice de corrélation pour les 100 variables</span></span>
+<span>  <span class="va">cor_mat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Hmisc/man/rcorr.html">rcorr</a></span><span class="op">(</span><span class="va">DF</span><span class="op">)</span></span>
+<span>  <span class="co"># Comptons combien de fois les corrélations étaient significatives</span></span>
+<span>  <span class="va">Sign</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">cor_mat</span><span class="op">$</span><span class="va">P</span><span class="op">&lt;</span><span class="fl">0.05</span><span class="op">)</span></span>
+<span>  <span class="va">NbPairs</span> <span class="op">&lt;-</span> <span class="va">Sign</span><span class="op">[[</span><span class="st">"TRUE"</span><span class="op">]</span><span class="op">]</span><span class="op">/</span><span class="fl">2</span></span>
+<span>  <span class="co"># Ajoutons les résultats dans Results</span></span>
+<span>  <span class="va">Results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">Results</span>, <span class="va">NbPairs</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="co"># Transformons Results en un DataFrame</span></span>
+<span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>Values <span class="op">=</span> <span class="va">Results</span><span class="op">)</span></span>
+<span><span class="co"># Affichons le résultat dans un graphique</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">Values</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_histogram.html">geom_histogram</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>y <span class="op">=</span><span class="va">..density..</span><span class="op">)</span>, </span>
+<span>                 colour <span class="op">=</span> <span class="st">"black"</span>, </span>
+<span>                 fill <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_function.html">stat_function</a></span><span class="op">(</span>fun <span class="op">=</span> <span class="va">dnorm</span>, args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">Values</span><span class="op">)</span>, </span>
+<span>                sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">Values</span><span class="op">)</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span><span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">Values</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"red"</span>, size <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span><span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotate.html">annotate</a></span><span class="op">(</span><span class="st">"text"</span>, x<span class="op">=</span><span class="fl">0</span>, y <span class="op">=</span> <span class="fl">0.028</span>, </span>
+<span>           label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">"Nombre moyen de corrélations significatives\n</span></span>
+<span><span class="st">                         sur 1000 réplications : "</span>,</span>
+<span>                         <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">Values</span><span class="op">)</span>,<span class="fl">0</span><span class="op">)</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span>, hjust<span class="op">=</span><span class="st">"left"</span><span class="op">)</span><span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">xlab</a></span><span class="op">(</span><span class="st">"Nombre de corrélations significatives"</span><span class="op">)</span><span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ylab</a></span><span class="op">(</span><span class="st">"densité"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="quarto-figure quarto-figure-center anchored" id="fig-replicationhist">
+<figure class="figure" data-evidence="true" id="paragraph-a9c24e9f844e8125-1"><p><img alt="Un histogramme présente le nombre de corrélations significatives en abscisse (graduations de 200 à 300) et la densité en ordonnée (de 0 à 0,03). Les barres blanches à contours foncés forment une distribution approximativement en cloche, sur laquelle se superpose une courbe bleue lisse. Une ligne verticale rouge marque 248, valeur indiquée comme le nombre moyen de corrélations significatives sur 1 000 réplications." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/99deba11af483a009080c84e.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 4.11: Corrélations significatives obtenues aléatoirement</figcaption></figure>
+</div>
+</div>
+</div>
+<section class="level3" id="sec-0441"><h3 class="anchored">
+<span class="header-section-number">4.4.1</span> Principe de base de la régression linéaire simple</h3>
+<p data-evidence="true" id="paragraph-cff90eb29e5ed8f8-1">La régression linéaire simple vise à déterminer une droite (une fonction linéaire) qui résume le mieux la relation linéaire entre une variable dépendante (<em>Y</em>) et une variable indépendante (<em>X</em>) : <span id="eq-regsimple"><span class="math display">\[
+\widehat{y_i} = \beta_{0} + \beta_{1}x_{i}
+\tag{4.7}\]</span></span></p>
+<p data-evidence="true" id="paragraph-ba725a76ab9e5c03-1">avec <span class="math inline">\(\widehat{y_i}\)</span> et <span class="math inline">\(x_{i}\)</span> qui sont respectivement la valeur prédite de la variable dépendante et la valeur de la variable indépendante pour l’observation <span class="math inline">\(i\)</span>. <span class="math inline">\(\beta_{0}\)</span> est la constante (<em>intercept</em> en anglais) et représente la valeur prédite de la variable <em>Y</em> quand <em>X</em> est égale à 0. <span class="math inline">\(\beta_{1}\)</span> est le coefficient de régression pour la variable <em>X</em>, soit la pente de la droite. Ce coefficient nous informe sur la relation entre les deux variables : s’il est positif, la relation est positive; s’il est négatif, la relation est négative; s’il est proche de 0, la relation est nulle (la droite est alors horizontale). Plus la valeur absolue de <span class="math inline">\(\beta_{1}\)</span> est élevée, plus la pente est forte et plus la variable <em>Y</em> varie à chaque changement d’une unité de la variable <em>X</em>.</p>
+<p data-evidence="true" id="paragraph-8997b34c2d7b15e2-1">Considérons un exemple fictif de dix municipalités d’une région métropolitaine pour lesquelles nous disposons de deux variables : le pourcentage de personnes occupées se rendant au travail principalement à vélo et la distance entre chaque municipalité et le centre-ville de la région métropolitaine (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#tbl-regfictives">tableau <span>4.3</span></a>).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-regfictives">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-cbc2a3ebc089ef4d-1">
+<caption>Tableau 4.3: Données fictives sur l’utilisation du vélo par municipalité</caption>
+<thead><tr class="header">
+<th>Municipalité</th>
+<th>Vélo</th>
+<th>KMCV</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>12,5</td>
+<td>14,135</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>13,5</td>
+<td>10,065</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>15,8</td>
+<td>7,762</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>15,9</td>
+<td>11,239</td>
+</tr>
+<tr class="odd">
+<td>E</td>
+<td>17,6</td>
+<td>7,706</td>
+</tr>
+<tr class="even">
+<td>F</td>
+<td>18,5</td>
+<td>7,195</td>
+</tr>
+<tr class="odd">
+<td>G</td>
+<td>21,2</td>
+<td>7,953</td>
+</tr>
+<tr class="even">
+<td>H</td>
+<td>23,0</td>
+<td>4,293</td>
+</tr>
+<tr class="odd">
+<td>I</td>
+<td>25,3</td>
+<td>5,225</td>
+</tr>
+<tr class="even">
+<td>J</td>
+<td>30,2</td>
+<td>2,152</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-3b0064477cb8f3d8-1">D’emblée, à la lecture du nuage de points (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#fig-reg">figure <span>4.12</span></a>), nous décelons une forte relation linéaire négative entre les deux variables : plus la distance entre la municipalité et le centre-ville de la région métropolitaine augmente, plus le pourcentage de cyclistes est faible, ce qui est confirmé par le coefficient de corrélation (<em>r</em> = −0,90). La droite de régression (en rouge à la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#fig-reg">figure <span>4.12</span></a>) qui résume le mieux la relation entre <code>Vélo</code> (variable dépendante) et <code>KmCV</code> (variable indépendante) s’écrit alors : <strong>Vélo = 30,603 − 1,448 x KmCV</strong>.</p>
+<p data-evidence="true" id="paragraph-8054476a06096df0-1">La valeur du coefficient de régression (<span class="math inline">\(\beta_{1}\)</span>) est de −1,448. Le signe de ce coefficient décrit une relation négative entre les deux variables. Ainsi, à chaque ajout d’une unité de la distance entre la municipalité et le centre-ville (exprimée en kilomètres), le pourcentage de cyclistes diminue de 1,448. Retenez que l’unité de mesure de la variable dépendante est très importante pour bien interpréter le coefficient de régression. En effet, si la distance au centre-ville n’était pas exprimée en kilomètres, mais plutôt en mètres, <span class="math inline">\(\beta_1\)</span> serait égal à −0,001448. Dans la même optique, l’ajout de 10 km de distance entre une municipalité et le centre-ville fait diminuer le pourcentage de cyclistes de −14,48 points de pourcentage.</p>
+<p data-evidence="true" id="paragraph-6b9e3b35ee269de3-1">Avec, cette équation de régression, il est possible de prédire le pourcentage de cyclistes pour n’importe quelle municipalité de la région métropolitaine. Par exemple, pour des distances de 5, 10 ou 20 kilomètres, les pourcentages de cyclistes seraient de :</p>
+<ul>
+<li data-evidence="true" id="paragraph-06615a8db0bd2452-1"><span class="math inline">\(\widehat{y_i} = \mbox{30,603} + (\mbox{-1,448} \times \mbox{5 km) = 23,363}\)</span></li>
+<li data-evidence="true" id="paragraph-c901674886c7ae83-1"><span class="math inline">\(\widehat{y_i} = \mbox{30,603} + (\mbox{-1,448} \times \mbox{10 km) = 8,883}\)</span></li>
+<li data-evidence="true" id="paragraph-c3473b458abf7ebc-1"><span class="math inline">\(\widehat{y_i} = \mbox{30,603} + (\mbox{-1,448} \times \mbox{20 km) = 1,643}\)</span></li>
+</ul>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-reg">
+<figure class="figure" data-evidence="true" id="paragraph-883a2c64b94adfad-1"><p><img alt="Nuage de points avec, en abscisse, la distance de la municipalité au centre-ville de la région métropolitaine en kilomètres et, en ordonnée, l’utilisation du vélo en pourcentage. Dix points noirs non étiquetés se répartissent de part et d’autre d’une droite de régression rouge qui descend à mesure que la distance augmente. L’annotation indique : l’utilisation du vélo égale 30,603 moins 1,448 fois la distance en kilomètres ; r au carré égale 0,813 et r égale moins 0,902." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/986ce9c8403436d527038850.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 4.12: Relation linéaire entre l’utilisation du vélo et la distance au centre-ville</figcaption></figure>
+</div>
+</div>
+</div>
+</section><section class="level3" id="sec-0442"><h3 class="anchored">
+<span class="header-section-number">4.4.2</span> Formulation de la droite de régression des moindres carrés ordinaires</h3>
+<p data-evidence="true" id="paragraph-e2ef7955620933ed-1">Reste à savoir comment sont estimés les différents paramètres de l’équation, soit <span class="math inline">\(\beta_0\)</span> et <span class="math inline">\(\beta_1\)</span>. À la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#fig-reg2">figure <span>4.13</span></a>, les points noirs représentent les valeurs observées (<span class="math inline">\(y_i\)</span>) et les points bleus, les valeurs prédites (<span class="math inline">\(\widehat{y_i}\)</span>) par l’équation du modèle. Les traits noirs verticaux représentent, pour chaque observation <span class="math inline">\(i\)</span>, l’écart entre la valeur observée et la valeur prédite, dénommé résidu (<span class="math inline">\(\epsilon_i\)</span>, prononcez epsilon de <em>i</em> ou plus simplement le résidu pour <em>i</em> ou le terme d’erreur de <em>i</em>). Si un point est au-dessus de la droite de régression, la valeur observée est alors supérieure à la valeur prédite (<span class="math inline">\(y_i &gt; \widehat{y_i}\)</span>) et inversement, si le point est au-dessous de la droite (<span class="math inline">\(y_i &lt; \widehat{y_i}\)</span>). Plus cet écart (<span class="math inline">\(\epsilon_i\)</span>) est important, plus l’observation s’éloigne de la prédiction du modèle et, par extension, moins bon est le modèle. Au <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#tbl-regfictives2">tableau <span>4.4</span></a>, vous constaterez que la somme des résidus est égale à zéro. La méthode des moindres carrés ordinaires (MCO) vise à minimiser les écarts au carré entre les valeurs observées (<span class="math inline">\(y_i\)</span>) et prédites (<span class="math inline">\(\beta_0+\beta_1 x_i\)</span>, soit <span class="math inline">\(\widehat{y_i}\)</span>) :</p>
+<p data-evidence="true" id="paragraph-362ba8f957dd0771-1"><span id="eq-mco"><span class="math display">\[
+min\sum_{i=1}^n{(y_i-(\beta_0+\beta_1 x_i))^2}
+\tag{4.8}\]</span></span></p>
+<p data-evidence="true" id="paragraph-26e83290bd525047-1">Pour minimiser ces écarts, le coefficient de régression <span class="math inline">\(\beta_1\)</span> représente le rapport entre la covariance entre <em>X</em> et <em>Y</em> et la variance de <em>Y</em> (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#eq-b1">équation <span>4.9</span></a>), tandis que la constante <span class="math inline">\(\beta_0\)</span> est la moyenne de la variable <em>Y</em> moins le produit de la moyenne de <em>X</em> et de son coefficient de régression (<a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#eq-b0">équation <span>4.10</span></a>).</p>
+<p data-evidence="true" id="paragraph-b34897a4b09a2524-1"><span id="eq-b1"><span class="math display">\[
+\beta_1 = \frac{\sum_{i=1}^n (x_{i}-\bar{x})(y_{i}-\bar{y})}{\sum_{i=1}^n (x_i-\bar{x})^2} = \frac{cov(X,Y)}{var(X)}
+\tag{4.9}\]</span></span></p>
+<p data-evidence="true" id="paragraph-cbbae133e4605c39-1"><span id="eq-b0"><span class="math display">\[
+\beta_0 = \widehat{Y}-\beta_1 \widehat{X}
+\tag{4.10}\]</span></span></p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center anchored" id="fig-reg2">
+<figure class="figure" data-evidence="true" id="paragraph-a98c4722ffa676c8-1"><p><img alt="Un nuage de points présente en abscisse la distance de chaque municipalité au centre-ville de la région métropolitaine (km) et en ordonnée la variable Vélo (%). Les points noirs indiquent les observations et les points bleus les prédictions sur la droite de régression rouge décroissante : Vélo égale 30,603 moins 1,448 fois KmCV (r au carré égale 0,813 et r égale moins 0,902). Des segments verticaux relient observations et prédictions ; les flèches signalent la municipalité I, à 5,225 km, où la valeur observée de 25,3 % dépasse la valeur prédite de 23,038 %, soit un résidu de 2,262 points de pourcentage." class="img-fluid figure-img" loading="lazy" src="/book-assets/methodes-quantitatives/ab355c0ec1f579b44b762f33.png"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small></p>
+<figcaption class="figure-caption">Figure 4.13: Droite de régression, valeurs observées, prédites et résidus</figcaption></figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-regfictives2">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-acd1b5d4cc54471d-1">
+<caption>Tableau 4.4: Valeurs observées, prédites et résidus</caption>
+<thead><tr class="header">
+<th>Municipalité</th>
+<th>Vélo</th>
+<th>KmCV</th>
+<th>Valeur prédite</th>
+<th>Résidu</th>
+<th>Résidu au carré</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>12,5</td>
+<td>14,135</td>
+<td>10,138</td>
+<td>2,362</td>
+<td>5,579</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>13,5</td>
+<td>10,065</td>
+<td>16,031</td>
+<td>-2,531</td>
+<td>6,406</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>15,8</td>
+<td>7,762</td>
+<td>19,365</td>
+<td>-3,565</td>
+<td>12,709</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>15,9</td>
+<td>11,239</td>
+<td>14,331</td>
+<td>1,569</td>
+<td>2,462</td>
+</tr>
+<tr class="odd">
+<td>E</td>
+<td>17,6</td>
+<td>7,706</td>
+<td>19,446</td>
+<td>-1,846</td>
+<td>3,408</td>
+</tr>
+<tr class="even">
+<td>F</td>
+<td>18,5</td>
+<td>7,195</td>
+<td>20,186</td>
+<td>-1,686</td>
+<td>2,843</td>
+</tr>
+<tr class="odd">
+<td>G</td>
+<td>21,2</td>
+<td>7,953</td>
+<td>19,089</td>
+<td>2,111</td>
+<td>4,456</td>
+</tr>
+<tr class="even">
+<td>H</td>
+<td>23,0</td>
+<td>4,293</td>
+<td>24,388</td>
+<td>-1,388</td>
+<td>1,927</td>
+</tr>
+<tr class="odd">
+<td>I</td>
+<td>25,3</td>
+<td>5,225</td>
+<td>23,038</td>
+<td>2,262</td>
+<td>5,117</td>
+</tr>
+<tr class="even">
+<td>J</td>
+<td>30,2</td>
+<td>2,152</td>
+<td>27,488</td>
+<td>2,712</td>
+<td>7,355</td>
+</tr>
+<tr class="odd">
+<td>Somme</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>0,000</td>
+<td>52,262</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section><section class="level3" id="sec-0443"><h3 class="anchored">
+<span class="header-section-number">4.4.3</span> Mesure de la qualité d’ajustement du modèle</h3>
+<p data-evidence="true" id="paragraph-a3919fdfa597538e-1">Les trois mesures les plus courantes pour évaluer la qualité d’ajustement d’un modèle de régression linéaire simple sont l’erreur quadratique moyenne (<em>root-mean-square error</em> en anglais, <em>RMSE</em>), le coefficient de détermination (<em>R<sup>2</sup></em>) et la statistique <em>F</em> de Fisher. Pour mieux appréhender le calcul de ces trois mesures, rappelons que l’équation de régression s’écrit :</p>
+<p data-evidence="true" id="paragraph-8c24dbdd5011f75d-1"><span id="eq-reg2"><span class="math display">\[
+y_i = \beta_0 + \beta_1 x_1+ \epsilon_i \Rightarrow Y= \beta_0 + \beta_1 X + \epsilon
+\tag{4.11}\]</span></span></p>
+<p data-evidence="true" id="paragraph-b568b48e729391a4-1">Elle comprend ainsi une partie de <em>Y</em> qui est expliquée par le modèle et une autre partie non expliquée, soit <span class="math inline">\(\epsilon\)</span>, appelée habituellement le terme d’erreur. Ce terme d’erreur pourrait représenter d’autres variables explicatives qui n’ont pas été prises en compte pour prédire la variable indépendante ou une forme de variation aléatoire inexplicable présente lors de la mesure.</p>
+<p data-evidence="true" id="paragraph-e47816ceeb3efec2-1"><span id="eq-reg3"><span class="math display">\[
+Y  = \underbrace{\beta_0 + \beta_1 X}_{\mbox{partie expliquée par le modèle}}+ \underbrace{\epsilon}_{\mbox{partie non expliquée}}
+\tag{4.12}\]</span></span></p>
+<p data-evidence="true" id="paragraph-914d88c3bce5ec82-1">Par exemple, pour la municipalité <em>A</em> au <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#tbl-regfictives2">tableau <span>4.4</span></a>, nous avons : <span class="math inline">\(y_A = \widehat{y}_A - \epsilon_A \Rightarrow \mbox{12,5} = \mbox{10,138}+\mbox{2,362}\)</span>. Souvenez-vous que la variance d’une variable est la somme des écarts à la moyenne, divisée par le nombre d’observations. Par extension, il est alors possible de décomposer la variance de <em>Y</em> comme suit :</p>
+<p data-evidence="true" id="paragraph-967c46b4b666b4bd-1"><span id="eq-reg4"><span class="math display">\[
+\underbrace{\sum_{i=1}^n (y_{i}-\bar{y})^2}_{\mbox{variance de Y}} = \underbrace{\sum_{i=1}^n (\widehat{y}_i-\bar{y})^2}_{\mbox{var. expliquée}} + \underbrace{\sum_{i=1}^n (y_{i}-\widehat{y})^2}_{\mbox{var. non expliquée}} \Rightarrow
+SCT = SCE + SCR
+\tag{4.13}\]</span></span></p>
+<p data-evidence="true" id="paragraph-5974687cdd6976c3-1">avec :</p>
+<ul>
+<li data-evidence="true" id="paragraph-fc2c12c35c0db926-1"><p><em>SCT</em> est la somme des écarts au carré des valeurs observées à la moyenne (<em>total sum of squares</em> en anglais)</p></li>
+<li data-evidence="true" id="paragraph-6a9ef43b9cb89c09-1"><p><em>SCE</em> est la somme des écarts au carré des valeurs prédites à la moyenne (<em>regression sum of squares</em> en anglais)</p></li>
+<li data-evidence="true" id="paragraph-653267a3ec49e11d-1"><p><em>SCR</em> est la somme des carrés des résidus (<em>sum of squared errors</em> en anglais).</p></li>
+</ul>
+<p data-evidence="true" id="paragraph-d7944589f41c9516-1">Autrement dit, la variance totale est égale à la variance expliquée plus la variance non expliquée. Au <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#tbl-computeR">tableau <span>4.5</span></a>, vous pouvez repérer les valeurs de <em>SCT</em>, <em>SCE</em> et <em>SCR</em> et constater que 279,30 = 227,04 + 52,26 et 27,93 = 22,70 + 5,23.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-computeR">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-0e79102158b65ed7-1">
+<caption>Tableau 4.5: Calcul du coefficient de détermination</caption>
+<thead><tr class="header">
+<th>Municipalité</th>
+<th><span class="math inline">\(y_i\)</span></th>
+<th><span class="math inline">\(\widehat{y}_i\)</span></th>
+<th><span class="math inline">\(\epsilon_i\)</span></th>
+<th><span class="math inline">\((y_i-\bar{y})^2\)</span></th>
+<th><span class="math inline">\((\widehat{y}_i-y_i)^2\)</span></th>
+<th><span class="math inline">\(\epsilon_i^2\)</span></th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>12,50</td>
+<td>10,14</td>
+<td>2,36</td>
+<td>46,92</td>
+<td>84,86</td>
+<td>5,58</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>13,50</td>
+<td>16,03</td>
+<td>-2,53</td>
+<td>34,22</td>
+<td>11,02</td>
+<td>6,41</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>15,80</td>
+<td>19,37</td>
+<td>-3,57</td>
+<td>12,60</td>
+<td>0,00</td>
+<td>12,71</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>15,90</td>
+<td>14,33</td>
+<td>1,57</td>
+<td>11,90</td>
+<td>25,19</td>
+<td>2,46</td>
+</tr>
+<tr class="odd">
+<td>E</td>
+<td>17,60</td>
+<td>19,45</td>
+<td>-1,85</td>
+<td>3,06</td>
+<td>0,01</td>
+<td>3,41</td>
+</tr>
+<tr class="even">
+<td>F</td>
+<td>18,50</td>
+<td>20,19</td>
+<td>-1,69</td>
+<td>0,72</td>
+<td>0,70</td>
+<td>2,84</td>
+</tr>
+<tr class="odd">
+<td>G</td>
+<td>21,20</td>
+<td>19,09</td>
+<td>2,11</td>
+<td>3,42</td>
+<td>0,07</td>
+<td>4,46</td>
+</tr>
+<tr class="even">
+<td>H</td>
+<td>23,00</td>
+<td>24,39</td>
+<td>-1,39</td>
+<td>13,32</td>
+<td>25,38</td>
+<td>1,93</td>
+</tr>
+<tr class="odd">
+<td>I</td>
+<td>25,30</td>
+<td>23,04</td>
+<td>2,26</td>
+<td>35,40</td>
+<td>13,60</td>
+<td>5,12</td>
+</tr>
+<tr class="even">
+<td>J</td>
+<td>30,20</td>
+<td>27,49</td>
+<td>2,71</td>
+<td>117,72</td>
+<td>66,22</td>
+<td>7,36</td>
+</tr>
+<tr class="odd">
+<td>N</td>
+<td>10,00</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td>Somme</td>
+<td>193,50</td>
+<td>–</td>
+<td>0,00</td>
+<td>279,30</td>
+<td>227,04</td>
+<td>52,26</td>
+</tr>
+<tr class="odd">
+<td>Moyenne</td>
+<td>19,35</td>
+<td>–</td>
+<td>0,00</td>
+<td>27,93</td>
+<td>22,70</td>
+<td>5,23</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-6ece27c17fb2bc82-1"><strong>Calcul de l’erreur quadratique moyenne</strong></p>
+<p data-evidence="true" id="paragraph-470fb46114de10d8-1">La somme des résidus au carré (<em>SCR</em>) divisée par le nombre d’observations représente donc le carré moyen des erreurs (en anglais, <em>mean square error - MSE</em>), soit la variance résiduelle du modèle (52,26 / 10 = 5,23). Plus sa valeur est faible, plus le modèle est efficace pour prédire la variable indépendante. L’erreur quadratique moyenne (en anglais, <em>root-mean-square error - RMSE</em>) est simplement la racine carrée de la somme des résidus au carré divisée par le nombre d’observations (<span class="math inline">\(n\)</span>) :</p>
+<p data-evidence="true" id="paragraph-00569e74bacfe482-1"><span id="eq-reg5"><span class="math display">\[
+RMSE = \sqrt{\frac{\sum_{i=1}^n (y_{i}-\widehat{y})^2}{n}}
+\tag{4.14}\]</span></span></p>
+<p data-evidence="true" id="paragraph-6eca8da495dbea5f-1">Elle représente ainsi une <strong>mesure absolue des erreurs</strong> qui est exprimée dans l’unité de mesure de la variable dépendante. Dans le cas présent, nous avons : <span class="math inline">\(\sqrt{5,23}=2,29\)</span>. Cela signifie qu’en moyenne, l’écart absolu (ou erreur absolue) entre les valeurs observées et prédites est de 2,29 points de pourcentage. De nouveau, une plus faible valeur de <strong>RMSE</strong> indique un meilleur ajustement du modèle. Mais surtout, le RMSE permet d’évaluer avec quelle précision le modèle prédit la variable dépendante. Il est donc particulièrement important si l’objectif principal du modèle est de prédire des valeurs sur un échantillon d’observations pour lequel la variable dépendante est inconnue.</p>
+<p data-evidence="true" id="paragraph-e771db56cf3885e8-1"><strong>Calcul du coefficient de détermination</strong></p>
+<p data-evidence="true" id="paragraph-efcc2996d87c4a24-1">Nous avons largement démontré que la variance totale est égale à la variance expliquée plus la variance non expliquée. La qualité du modèle peut donc être évaluée avec le coefficient de détermination (<em>R<sup>2</sup></em>), soit le rapport entre les variances expliquée et totale :</p>
+<p data-evidence="true" id="paragraph-8c85f404f4e4aff6-1"><span id="eq-reg6"><span class="math display">\[
+R^2 = \frac{SCE}{SCT} \mbox{ avec } R^2 \in \left[0,1\right]
+\tag{4.15}\]</span></span></p>
+<p data-evidence="true" id="paragraph-39d513c1d16ad3a1-1">Comparativement au RMSE qui est une mesure absolue, le coefficient de détermination est une <strong>mesure relative</strong> qui varie de 0 à 1. Il exprime la proportion de la variance de <em>Y</em> qui est expliquée par la variable <em>X</em>; autrement dit, plus sa valeur est élevée, plus <em>X</em> influence/est capable de prédire <em>Y</em>. Dans le cas présent, nous avons : R<sup>2</sup> = 227,04 / 279,3 = 0,8129, ce qui signale que 81,3 % de la variance du pourcentage de cyclistes est expliquée par la distance entre la municipalité et le centre-ville de la région métropolitaine. Tel que signalé dans la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-0432">section <span>4.3.2</span></a>, la racine carrée du coefficient de détermination (<em>R<sup>2</sup></em>) est égale au coefficient de corrélation (<span class="math inline">\(r\)</span>) entre les deux variables.</p>
+<p data-evidence="true" id="paragraph-82d3ccfa6137df78-1"><strong>Calcul de la statistique <em>F</em> de Fisher</strong></p>
+<p data-evidence="true" id="paragraph-9bbe211741157542-1">La statistique <em>F</em> de Fisher permet de vérifier la significativité globale du modèle.</p>
+<p data-evidence="true" id="paragraph-b7c3561e2b1077ac-1"><span id="eq-reg7"><span class="math display">\[
+F = (n-2)\frac{R^2}{1-R^2} = (n-2)\frac{SCE}{SCR}
+\tag{4.16}\]</span></span></p>
+<p data-evidence="true" id="paragraph-20ab64e2340b6752-1">L’hypothèse nulle (<em>H<sub>0</sub></em> avec <span class="math inline">\(\beta_1=0\)</span>) est rejetée si la valeur calculée de <em>F</em> est supérieure à la valeur critique de la table <em>F</em> avec <em>1, n-2</em> degrés de liberté et un seuil <span class="math inline">\(\alpha\)</span> (<em>p</em> = 0,05 habituellement) (voir la table des valeurs critiques de <em>F</em>, <a href="/book/methodes-quantitatives/14-Annexes#sec-142">section <span>14.2</span></a>). Notez que nous utilisons rarement la table <em>F</em> puisqu’avec la fonction <code>pf(f obtenu, 1, n-2, lower.tail = FALSE)</code>, nous obtenons obtient directement la valeur de <em>p</em> associée à la valeur de <em>F</em>. Concrètement, si le test <em>F</em> est significatif (avec <em>p</em> &lt; 0,05), plus la valeur de <em>F</em> est élevée, plus le modèle est efficace (et plus le <em>R<sup>2</sup></em> sera également élevé).</p>
+<p data-evidence="true" id="paragraph-0176f04859dd970a-1">Notez que la fonction <code>summary</code> renvoie les résultats du modèle, dont notamment le test <em>F</em> de Fisher.</p>
+<div class="cell">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># utiliser la fonction summary</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">modele</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = Velo ~ KmCV, data = data)
+
+Residuals:
+    Min      1Q  Median      3Q     Max
+-3.5652 -1.8062  0.0906  2.2241  2.7125
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)
+(Intercept)  30.6032     2.0729  14.763 4.36e-07 ***
+KmCV         -1.4478     0.2456  -5.895 0.000364 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2.556 on 8 degrees of freedom
+Multiple R-squared:  0.8129,    Adjusted R-squared:  0.7895
+F-statistic: 34.75 on 1 and 8 DF,  p-value: 0.0003637</code></pre>
+</div>
+</div>
+<p data-evidence="true" id="paragraph-9591b85cefe95a6e-1">Dans le cas présent, <span class="math inline">\(F = (10 - 2)\frac{\mbox{0,8129}}{\mbox{1-0,8129}} = (10-2)\frac{\mbox{227,04}}{\mbox{52,26}} = \mbox{34,75}\)</span> avec une valeur de <span class="math inline">\(\mbox{p &lt; 0,001}\)</span>. Par conséquent, le modèle est significatif.</p>
+</section><section class="level3" id="sec-0444"><h3 class="anchored">
+<span class="header-section-number">4.4.4</span> Mise en œuvre dans R</h3>
+<p data-evidence="true" id="paragraph-b95e3a70173b2fe0-1">Comment calculer une régression linéaire simple dans R. Rien de plus simple avec la fonction <code>lm(formula = y ~ x, data= DataFrame)</code>.</p>
+<div class="cell">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">df1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.csv</a></span><span class="op">(</span><span class="st">"data/bivariee/Reg.csv"</span>, stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">## Création d'un objet pour le modèle</span></span>
+<span><span class="va">monmodele</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">Velo</span> <span class="op">~</span> <span class="va">KmCV</span>, <span class="va">df1</span><span class="op">)</span></span>
+<span><span class="co">## Résultats du modèle avec la fonction summary</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">monmodele</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = Velo ~ KmCV, data = df1)
+
+Residuals:
+    Min      1Q  Median      3Q     Max
+-3.5652 -1.8062  0.0906  2.2241  2.7125
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)
+(Intercept)  30.6032     2.0729  14.763 4.36e-07 ***
+KmCV         -1.4478     0.2456  -5.895 0.000364 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2.556 on 8 degrees of freedom
+Multiple R-squared:  0.8129,    Adjusted R-squared:  0.7895
+F-statistic: 34.75 on 1 and 8 DF,  p-value: 0.0003637</code></pre>
+</div>
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">## Calcul du MSE et du RMSE</span></span>
+<span><span class="va">MSE</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">monmodele</span><span class="op">$</span><span class="va">residuals</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">RMSE</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">MSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"MSE = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">MSE</span>, <span class="fl">2</span><span class="op">)</span>, <span class="st">"; RMSE = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">RMSE</span>,<span class="fl">2</span><span class="op">)</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>MSE = 5.23; RMSE = 2.29</code></pre>
+</div>
+</div>
+</section><section class="level3" id="sec-0445"><h3 class="anchored">
+<span class="header-section-number">4.4.5</span> Comment rapporter une régression linéaire simple</h3>
+<p data-evidence="true" id="paragraph-88389f073a7da6db-1">Nous avons calculé une régression linéaire simple pour prédire le pourcentage d’actifs occupés utilisant le vélo pour se rendre au travail en fonction de la distance entre la municipalité et le centre-ville de la région métropolitaine (en kilomètres). Le modèle obtient un <em>F</em> de Fisher significatif (<em>F</em>(1,8) = 34,75, <em>p</em> &lt; 0,001) et un <em>R<sup>2</sup></em> de 0,813. Le pourcentage de cyclistes peut être prédit par l’équation suivante : 30,603 - 1,448 x (distance au centre-ville en km).</p>
+</section></section><section class="level2" id="sec-045"><h2 class="anchored">
+<span class="header-section-number">4.5</span> Quiz de révision du chapitre</h2>
+<div class="card" id="Chapitre4_QuantiQuanti">
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-43c62f173bd5e628-1">
+D’après le nuage de points, les variables X et Y partagent une relation :
+</div>
+<img alt="Nuage de points dont l’axe horizontal, intitulé « Variable X », est gradué de 30 à 70 et l’axe vertical, intitulé « Variable Y », de 20 à 50 ; aucune unité n’est indiquée. Des disques noirs sur un fond gris quadrillé de blanc forment un nuage approximativement linéaire qui monte de la gauche vers la droite. Aucun point ni aucune région ne porte d’étiquette, et aucune droite de régression n’est tracée." data-evidence="true" id="paragraph-37227f9ba6c7ff8d-1" loading="lazy" src="/book-assets/methodes-quantitatives/eab7271cd339763ce50c5b65.jpg"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small><div data-evidence="true" id="paragraph-47793086c33bdf22-1">
+Relisez au besoin la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-041">section <span>4.1</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-465f398de1d3b05d-1">
+<tbody><tr>
+<td>
+linéaire positive
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+linéaire négative
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+curvilinéaire
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+absence de relation
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-d12125c2841454c3-1">
+D’après le nuage de points, les deux variables partagent une relation :
+</div>
+<img alt="Nuage de points dont l’axe horizontal est intitulé « Variable X » (graduations de 20 à 80) et l’axe vertical « Variable Y » (graduations de 20 à 60) ; aucune unité n’est indiquée. Les points noirs forment un U inversé : ils montent jusqu’à un sommet vers 42 en abscisse et 58 en ordonnée, puis redescendent vers la droite. Aucun point ni aucune région ne porte d’étiquette." data-evidence="true" id="paragraph-fb6ff8dba62fe98f-1" loading="lazy" src="/book-assets/methodes-quantitatives/ad6f3d0ddc1946af81f18d0a.jpg"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small><div data-evidence="true" id="paragraph-47793086c33bdf22-2">
+Relisez au besoin la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-041">section <span>4.1</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-465f398de1d3b05d-2">
+<tbody><tr>
+<td>
+linéaire positive
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+linéaire négative
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+curvilinéaire
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+absence de relation
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-af111f0fe2fd97d8-1">
+La valeur de la covariance peut être positive ou négative. Plus sa valeur absolue est élevée :
+</div>
+<img alt="La figure est une équation : la covariance de x et de y est égale à la somme, pour i allant de un à n, du produit de deux différences, x indice i moins x barre et y indice i moins y barre, le tout divisé par la quantité n moins un. Cela équivaut à la covariation divisée par la quantité n moins un." data-evidence="true" id="paragraph-dce98e53af4b3135-1" loading="lazy" src="/book-assets/methodes-quantitatives/1af5ab8d90039be4b762a36c.jpg"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small><div data-evidence="true" id="paragraph-76cc289fb2426442-1">
+Relisez au besoin la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-0422">section <span>4.2.2</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-3efd22bf7f4e4666-1">
+<tbody><tr>
+<td>
+plus la relation linéaire entre les deux variables est importante
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+plus la relation linéaire entre les deux variables est faible
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+curvilinéaire
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+absence de relation
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-b3f4b1302428b879-1">
+Les coefficients de corrélation (Pearson, Speaman, etc.) varient de à :
+</div>
+<div data-evidence="true" id="paragraph-8ee2ab0479037537-1">
+Relisez au besoin la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-0433">section <span>4.3.3</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-3af357e2a838447f-1">
+<tbody><tr>
+<td>
+0 à 1
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+moins l’infini à plus l’infini
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+0 à 100
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+-1 à 1
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-cb4bf86ed0a8224c-1">
+Cette statistique est tributaire des unités de mesure des deux variables. Cet inconvénient s’applique à :
+</div>
+<div data-evidence="true" id="paragraph-76cc289fb2426442-2">
+Relisez au besoin la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-0422">section <span>4.2.2</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-55521f3ae53bfccc-1">
+<tbody><tr>
+<td>
+la corrélation de Pearson
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+la corrélation de Spearman
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+la covariance
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+la corrélation de Kendall
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-bd62cf8859842961-1">
+À la lecture du nuage de points, la corrélation de Pearson entre les deux variables est proche de :
+</div>
+<img alt="Nuage de points avec la variable X en abscisse et la variable Y en ordonnée, sans unités indiquées. Les points rouges sont les plus denses autour de 50 en abscisse et de 40 en ordonnée ; une droite bleue presque horizontale traverse le nuage juste sous l’ordonnée 40. Aucun point ni aucune région ne porte d’étiquette." data-evidence="true" id="paragraph-3f3e723539c1c860-1" loading="lazy" src="/book-assets/methodes-quantitatives/7391463d0faefd561b98f7b8.jpg"/><small class="badge neutral" data-en="AI-generated description" data-fr="Description générée par IA">Description générée par IA</small><div data-evidence="true" id="paragraph-47793086c33bdf22-3">
+Relisez au besoin la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-041">section <span>4.1</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-f1dd1b91ad2a418b-1">
+<tbody><tr>
+<td>
+0
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+-1
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+1
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-efdd2ab4ff9ff2cb-1">
+Le coefficient de Spearman est le coefficient de Pearson calculé sur des variables transformées en :
+</div>
+<div data-evidence="true" id="paragraph-8ee2ab0479037537-2">
+Relisez au besoin la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-0433">section <span>4.3.3</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-df3bf962e922c29a-1">
+<tbody><tr>
+<td>
+rangs
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+scores Z (variables centrées réduites)
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+sur une échelle 0 à 100
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-f9249d4e1153160c-1">
+Dans une régression linéaire, le résidu pour une observation est :
+</div>
+<div data-evidence="true" id="paragraph-f71e1d48edd12bf8-1">
+Relisez au besoin la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-0442">section <span>4.4.2</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-42918071b2a63548-1">
+<tbody><tr>
+<td>
+la différence entre la variance de Y et la variance expliquée
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+la différence entre la valeur observée et la valeur prédite
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+le carré de la différence entre la valeur observée et la valeur prédite
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-c84b0ed866acb64f-1">
+Le coefficient de détermination (R2) varie de :
+</div>
+<div data-evidence="true" id="paragraph-cac6cbb5875298c9-1">
+Relisez au besoin la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-0443">section <span>4.4.3</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-d8f3b844ac6d7c4c-1">
+<tbody><tr>
+<td>
+-1 à 1
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+-100 à 100
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+0 à 1
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card quizlib-question">
+<div class="quizlib-question-title" data-evidence="true" id="paragraph-54e0db6a86998210-1">
+Un facteur confondant est une sorte de fondant au chocolat?
+</div>
+<div data-evidence="true" id="paragraph-af882bcfa995d680-1">
+Relire le deuxième encadré à la <a href="/book/methodes-quantitatives/04-bivarieeQuantiQuanti#sec-044">section <span>4.4</span></a>.
+</div>
+<div class="quizlib-question-answers">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-03f4902dd52cc84e-1">
+<tbody><tr>
+<td>
+Vrai
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+Faux
+</td>
+<td>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<div class="card" id="quiz-result">
+<p><span id="quiz-percent"></span></p>
+</div>
+</div>
+<div class="references csl-bib-body hanging-indent" id="refs">
+<div class="csl-entry" data-evidence="true" id="ref-Messerli">
+Messerli, Franz H. 2012. <span>« Chocolate consumption, cognitive Function, and Nobel laureates. »</span> <em>The new England Journal of Medicine</em> 367 (16): 1563‑1564. <a href="https://doi.org/10.1056/nejmon1211064">https://doi.org/10.1056/nejmon1211064</a>.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-PhamApparicioSeguin2012">
+Pham, Thi-Thanh-Hien, Philippe Apparicio, Anne-Marie Séguin, Shawn Landry et Martin Gagnon. 2012. <span>« Spatial distribution of vegetation in Montreal: an uneven distribution or environmental inequity? »</span> <em>Landscape and urban planning</em> 107 (3): 214‑224. <a href="https://dx.doi.org/10.1016/j.landurbplan.2012.06.002">http://dx.doi.org/10.1016/j.landurbplan.2012.06.002</a>.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-Schwarzkopf2012">
+Schwarzkopf, Dietrich, Benjamin de Haas et Geraint Rees. 2012. <span>« Better ways to improve standards in brain-behavior correlation analysis. »</span> <em>Frontiers in Human Neuroscience</em> 6: 200. <a href="https://www.frontiersin.org/articles/10.3389/fnhum.2012.00200">https://www.frontiersin.org/articles/10.3389/fnhum.2012.00200</a>.
+</div>
+<div class="csl-entry" data-evidence="true" id="ref-wilcox1994percentage">
+Wilcox, Rand R. 1994. <span>« The percentage bend correlation coefficient. »</span> <em>Psychometrika</em> 59 (4): 601‑616. <a href="https://doi.org/10.1007/BF02294395">https://doi.org/10.1007/BF02294395</a>.
+</div>
+</div>
+</section></main>

@@ -1,0 +1,1517 @@
+<main class="content" id="quarto-document-content"><div class="quarto-title" data-evidence="true" id="paragraph-9df12fc595a8354d-1">
+<h1 class="title"><span class="quarto-section-identifier" id="sec-chap14"><span class="chapter-number">14</span>  <span class="chapter-title">Annexes</span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+<section class="level2" id="sec-141"><h2 class="anchored">
+<span class="header-section-number">14.1</span> Table des valeurs critiques de khi-deux</h2>
+<p data-evidence="true" id="paragraph-a1c46228cd503696-1">La courte syntaxe R ci-dessous permet de générer le <a href="/book/methodes-quantitatives/14-Annexes#tbl-tableCritiqueKhi2">tableau <span>14.1</span></a> avec les valeurs critiques du khi-deux pour différents degrés de signification (valeurs de <em>p</em>).</p>
+<div class="cell">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">stargazer</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># vecteur pour les degrés de liberté de 1 à 30, puis 40 et 50</span></span>
+<span><span class="va">dl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">30</span>, <span class="fl">40</span>, <span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">250</span>, <span class="fl">500</span><span class="op">)</span> </span>
+<span><span class="co"># la fonction qchisq permet d'obtenir la valeur théorique en fonction </span></span>
+<span><span class="co"># d'une valeur de p et d'un nombre de degrés de liberté</span></span>
+<span><span class="va">tableKhi2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="va">dl</span>,</span>
+<span>                p0.10 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Chisquare.html">qchisq</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fl">0.90</span>,  df <span class="op">=</span> <span class="va">dl</span>, lower.tail <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>                p0.05 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Chisquare.html">qchisq</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fl">0.95</span>,  df <span class="op">=</span> <span class="va">dl</span>, lower.tail <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>                p0.01 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Chisquare.html">qchisq</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fl">0.99</span>,  df <span class="op">=</span> <span class="va">dl</span>, lower.tail <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>                p0.001 <span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Chisquare.html">qchisq</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fl">0.999</span>, df <span class="op">=</span> <span class="va">dl</span>, lower.tail <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># Impression du tableau avec la library stargazer</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/stargazer/man/stargazer.html">stargazer</a></span><span class="op">(</span><span class="va">tableKhi2</span>, type <span class="op">=</span> <span class="st">"text"</span>, summary <span class="op">=</span> <span class="cn">FALSE</span>, rownames <span class="op">=</span> <span class="cn">FALSE</span>, align <span class="op">=</span> <span class="cn">TRUE</span>, digits <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>           title <span class="op">=</span> <span class="st">"Distribution des valeurs critiques du Khi2"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-tableCritiqueKhi2">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-081ce298a0aafd14-1">
+<caption>Tableau 14.1: Distribution des valeurs critiques du khi-deux</caption>
+<thead><tr class="header">
+<th>dl</th>
+<th>p = 0,10</th>
+<th>p = 0,05</th>
+<th>p = 0,01</th>
+<th>p = 0,001</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>2,71</td>
+<td>3,84</td>
+<td>6,64</td>
+<td>10,83</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>4,61</td>
+<td>5,99</td>
+<td>9,21</td>
+<td>13,82</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>6,25</td>
+<td>7,82</td>
+<td>11,35</td>
+<td>16,27</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>7,78</td>
+<td>9,49</td>
+<td>13,28</td>
+<td>18,47</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>9,24</td>
+<td>11,07</td>
+<td>15,09</td>
+<td>20,52</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>10,64</td>
+<td>12,59</td>
+<td>16,81</td>
+<td>22,46</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>12,02</td>
+<td>14,07</td>
+<td>18,48</td>
+<td>24,32</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>13,36</td>
+<td>15,51</td>
+<td>20,09</td>
+<td>26,12</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>14,68</td>
+<td>16,92</td>
+<td>21,67</td>
+<td>27,88</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>15,99</td>
+<td>18,31</td>
+<td>23,21</td>
+<td>29,59</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>17,27</td>
+<td>19,68</td>
+<td>24,73</td>
+<td>31,26</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>18,55</td>
+<td>21,03</td>
+<td>26,22</td>
+<td>32,91</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>19,81</td>
+<td>22,36</td>
+<td>27,69</td>
+<td>34,53</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>21,06</td>
+<td>23,68</td>
+<td>29,14</td>
+<td>36,12</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>22,31</td>
+<td>25,00</td>
+<td>30,58</td>
+<td>37,70</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>23,54</td>
+<td>26,30</td>
+<td>32,00</td>
+<td>39,25</td>
+</tr>
+<tr class="odd">
+<td>17</td>
+<td>24,77</td>
+<td>27,59</td>
+<td>33,41</td>
+<td>40,79</td>
+</tr>
+<tr class="even">
+<td>18</td>
+<td>25,99</td>
+<td>28,87</td>
+<td>34,80</td>
+<td>42,31</td>
+</tr>
+<tr class="odd">
+<td>19</td>
+<td>27,20</td>
+<td>30,14</td>
+<td>36,19</td>
+<td>43,82</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>28,41</td>
+<td>31,41</td>
+<td>37,57</td>
+<td>45,31</td>
+</tr>
+<tr class="odd">
+<td>21</td>
+<td>29,61</td>
+<td>32,67</td>
+<td>38,93</td>
+<td>46,80</td>
+</tr>
+<tr class="even">
+<td>22</td>
+<td>30,81</td>
+<td>33,92</td>
+<td>40,29</td>
+<td>48,27</td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td>32,01</td>
+<td>35,17</td>
+<td>41,64</td>
+<td>49,73</td>
+</tr>
+<tr class="even">
+<td>24</td>
+<td>33,20</td>
+<td>36,42</td>
+<td>42,98</td>
+<td>51,18</td>
+</tr>
+<tr class="odd">
+<td>25</td>
+<td>34,38</td>
+<td>37,65</td>
+<td>44,31</td>
+<td>52,62</td>
+</tr>
+<tr class="even">
+<td>26</td>
+<td>35,56</td>
+<td>38,88</td>
+<td>45,64</td>
+<td>54,05</td>
+</tr>
+<tr class="odd">
+<td>27</td>
+<td>36,74</td>
+<td>40,11</td>
+<td>46,96</td>
+<td>55,48</td>
+</tr>
+<tr class="even">
+<td>28</td>
+<td>37,92</td>
+<td>41,34</td>
+<td>48,28</td>
+<td>56,89</td>
+</tr>
+<tr class="odd">
+<td>29</td>
+<td>39,09</td>
+<td>42,56</td>
+<td>49,59</td>
+<td>58,30</td>
+</tr>
+<tr class="even">
+<td>30</td>
+<td>40,26</td>
+<td>43,77</td>
+<td>50,89</td>
+<td>59,70</td>
+</tr>
+<tr class="odd">
+<td>40</td>
+<td>51,80</td>
+<td>55,76</td>
+<td>63,69</td>
+<td>73,40</td>
+</tr>
+<tr class="even">
+<td>50</td>
+<td>63,17</td>
+<td>67,50</td>
+<td>76,15</td>
+<td>86,66</td>
+</tr>
+<tr class="odd">
+<td>100</td>
+<td>118,50</td>
+<td>124,34</td>
+<td>135,81</td>
+<td>149,45</td>
+</tr>
+<tr class="even">
+<td>250</td>
+<td>279,05</td>
+<td>287,88</td>
+<td>304,94</td>
+<td>324,83</td>
+</tr>
+<tr class="odd">
+<td>500</td>
+<td>540,93</td>
+<td>553,13</td>
+<td>576,49</td>
+<td>603,45</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section><section class="level2" id="sec-142"><h2 class="anchored">
+<span class="header-section-number">14.2</span> Table des valeurs critiques de Fisher</h2>
+<p data-evidence="true" id="paragraph-51c6b4ae7291fa01-1">La courte syntaxe R ci-dessous permet de générer les tableaux <a href="/book/methodes-quantitatives/14-Annexes#tbl-CritiqueF1"><span>14.2</span></a>, <a href="/book/methodes-quantitatives/14-Annexes#tbl-CritiqueF2"><span>14.3</span></a> et <a href="/book/methodes-quantitatives/14-Annexes#tbl-CritiqueF3"><span>14.4</span></a> avec les valeurs critiques de <em>F</em> avec <em>p</em> = 0,05.</p>
+<div class="cell">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">stargazer</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">dl1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, <span class="fl">15</span>, <span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">40</span>, <span class="fl">50</span>, <span class="fl">60</span>, <span class="fl">70</span>, <span class="fl">80</span>, <span class="fl">90</span>, <span class="fl">100</span>, <span class="fl">200</span>, <span class="fl">300</span>, <span class="fl">400</span>, <span class="fl">500</span>, <span class="fl">1000</span><span class="op">)</span></span>
+<span><span class="va">dl2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">40</span>, <span class="fl">50</span>, <span class="fl">60</span>, <span class="fl">70</span>, <span class="fl">80</span>, <span class="fl">90</span>, <span class="fl">100</span>, <span class="fl">200</span>, <span class="fl">300</span>, <span class="fl">500</span>, <span class="fl">1000</span>, <span class="fl">2000</span><span class="op">)</span></span>
+<span><span class="va">matrice</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span>ncol <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">dl1</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">dl2</span><span class="op">)</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="kw">for</span><span class="op">(</span><span class="va">r</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">dl1</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span>
+<span>  <span class="kw">for</span><span class="op">(</span><span class="va">c</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">dl2</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span>
+<span>    <span class="va">matrice</span><span class="op">[</span><span class="va">c</span>,<span class="va">r</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Fdist.html">qf</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fl">0.05</span>, <span class="va">dl1</span><span class="op">[</span><span class="va">r</span><span class="op">]</span>, <span class="va">dl2</span><span class="op">[</span><span class="va">c</span><span class="op">]</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">tableF_p0.05</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>dl2 <span class="op">=</span> <span class="va">dl2</span>, <span class="va">matrice</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">tableF_p0.05</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"dl2"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"dl1="</span>,<span class="va">dl1</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/stargazer/man/stargazer.html">stargazer</a></span><span class="op">(</span><span class="va">tableF_p0.05</span>, type <span class="op">=</span> <span class="st">"text"</span>, summary <span class="op">=</span> <span class="cn">FALSE</span>, rownames <span class="op">=</span> <span class="cn">FALSE</span>, align <span class="op">=</span> <span class="cn">TRUE</span>, digits <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>          title <span class="op">=</span> <span class="st">"Distribution des valeurs critiques de F avec p = 0,05"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-CritiqueF1">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-88cb5fe23fe37b25-1">
+<caption>Tableau 14.2: Distribution des valeurs critiques de F avec p = 0,05</caption>
+<thead><tr class="header">
+<th>dl2</th>
+<th>dl1=1</th>
+<th>dl1=2</th>
+<th>dl1=3</th>
+<th>dl1=4</th>
+<th>dl1=5</th>
+<th>dl1=6</th>
+<th>dl1=7</th>
+<th>dl1=8</th>
+<th>dl1=9</th>
+<th>dl1=10</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>161,45</td>
+<td>199,50</td>
+<td>215,71</td>
+<td>224,58</td>
+<td>230,16</td>
+<td>233,99</td>
+<td>236,77</td>
+<td>238,88</td>
+<td>240,54</td>
+<td>241,88</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>18,51</td>
+<td>19,00</td>
+<td>19,16</td>
+<td>19,25</td>
+<td>19,30</td>
+<td>19,33</td>
+<td>19,35</td>
+<td>19,37</td>
+<td>19,38</td>
+<td>19,40</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>10,13</td>
+<td>9,55</td>
+<td>9,28</td>
+<td>9,12</td>
+<td>9,01</td>
+<td>8,94</td>
+<td>8,89</td>
+<td>8,85</td>
+<td>8,81</td>
+<td>8,79</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>7,71</td>
+<td>6,94</td>
+<td>6,59</td>
+<td>6,39</td>
+<td>6,26</td>
+<td>6,16</td>
+<td>6,09</td>
+<td>6,04</td>
+<td>6,00</td>
+<td>5,96</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>6,61</td>
+<td>5,79</td>
+<td>5,41</td>
+<td>5,19</td>
+<td>5,05</td>
+<td>4,95</td>
+<td>4,88</td>
+<td>4,82</td>
+<td>4,77</td>
+<td>4,74</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>5,99</td>
+<td>5,14</td>
+<td>4,76</td>
+<td>4,53</td>
+<td>4,39</td>
+<td>4,28</td>
+<td>4,21</td>
+<td>4,15</td>
+<td>4,10</td>
+<td>4,06</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>5,59</td>
+<td>4,74</td>
+<td>4,35</td>
+<td>4,12</td>
+<td>3,97</td>
+<td>3,87</td>
+<td>3,79</td>
+<td>3,73</td>
+<td>3,68</td>
+<td>3,64</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>5,32</td>
+<td>4,46</td>
+<td>4,07</td>
+<td>3,84</td>
+<td>3,69</td>
+<td>3,58</td>
+<td>3,50</td>
+<td>3,44</td>
+<td>3,39</td>
+<td>3,35</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>5,12</td>
+<td>4,26</td>
+<td>3,86</td>
+<td>3,63</td>
+<td>3,48</td>
+<td>3,37</td>
+<td>3,29</td>
+<td>3,23</td>
+<td>3,18</td>
+<td>3,14</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>4,96</td>
+<td>4,10</td>
+<td>3,71</td>
+<td>3,48</td>
+<td>3,33</td>
+<td>3,22</td>
+<td>3,14</td>
+<td>3,07</td>
+<td>3,02</td>
+<td>2,98</td>
+</tr>
+<tr class="odd">
+<td>20</td>
+<td>4,35</td>
+<td>3,49</td>
+<td>3,10</td>
+<td>2,87</td>
+<td>2,71</td>
+<td>2,60</td>
+<td>2,51</td>
+<td>2,45</td>
+<td>2,39</td>
+<td>2,35</td>
+</tr>
+<tr class="even">
+<td>30</td>
+<td>4,17</td>
+<td>3,32</td>
+<td>2,92</td>
+<td>2,69</td>
+<td>2,53</td>
+<td>2,42</td>
+<td>2,33</td>
+<td>2,27</td>
+<td>2,21</td>
+<td>2,16</td>
+</tr>
+<tr class="odd">
+<td>40</td>
+<td>4,08</td>
+<td>3,23</td>
+<td>2,84</td>
+<td>2,61</td>
+<td>2,45</td>
+<td>2,34</td>
+<td>2,25</td>
+<td>2,18</td>
+<td>2,12</td>
+<td>2,08</td>
+</tr>
+<tr class="even">
+<td>50</td>
+<td>4,03</td>
+<td>3,18</td>
+<td>2,79</td>
+<td>2,56</td>
+<td>2,40</td>
+<td>2,29</td>
+<td>2,20</td>
+<td>2,13</td>
+<td>2,07</td>
+<td>2,03</td>
+</tr>
+<tr class="odd">
+<td>60</td>
+<td>4,00</td>
+<td>3,15</td>
+<td>2,76</td>
+<td>2,53</td>
+<td>2,37</td>
+<td>2,25</td>
+<td>2,17</td>
+<td>2,10</td>
+<td>2,04</td>
+<td>1,99</td>
+</tr>
+<tr class="even">
+<td>70</td>
+<td>3,98</td>
+<td>3,13</td>
+<td>2,74</td>
+<td>2,50</td>
+<td>2,35</td>
+<td>2,23</td>
+<td>2,14</td>
+<td>2,07</td>
+<td>2,02</td>
+<td>1,97</td>
+</tr>
+<tr class="odd">
+<td>80</td>
+<td>3,96</td>
+<td>3,11</td>
+<td>2,72</td>
+<td>2,49</td>
+<td>2,33</td>
+<td>2,21</td>
+<td>2,13</td>
+<td>2,06</td>
+<td>2,00</td>
+<td>1,95</td>
+</tr>
+<tr class="even">
+<td>90</td>
+<td>3,95</td>
+<td>3,10</td>
+<td>2,71</td>
+<td>2,47</td>
+<td>2,32</td>
+<td>2,20</td>
+<td>2,11</td>
+<td>2,04</td>
+<td>1,99</td>
+<td>1,94</td>
+</tr>
+<tr class="odd">
+<td>100</td>
+<td>3,94</td>
+<td>3,09</td>
+<td>2,70</td>
+<td>2,46</td>
+<td>2,31</td>
+<td>2,19</td>
+<td>2,10</td>
+<td>2,03</td>
+<td>1,97</td>
+<td>1,93</td>
+</tr>
+<tr class="even">
+<td>200</td>
+<td>3,89</td>
+<td>3,04</td>
+<td>2,65</td>
+<td>2,42</td>
+<td>2,26</td>
+<td>2,14</td>
+<td>2,06</td>
+<td>1,98</td>
+<td>1,93</td>
+<td>1,88</td>
+</tr>
+<tr class="odd">
+<td>300</td>
+<td>3,87</td>
+<td>3,03</td>
+<td>2,63</td>
+<td>2,40</td>
+<td>2,24</td>
+<td>2,13</td>
+<td>2,04</td>
+<td>1,97</td>
+<td>1,91</td>
+<td>1,86</td>
+</tr>
+<tr class="even">
+<td>500</td>
+<td>3,86</td>
+<td>3,01</td>
+<td>2,62</td>
+<td>2,39</td>
+<td>2,23</td>
+<td>2,12</td>
+<td>2,03</td>
+<td>1,96</td>
+<td>1,90</td>
+<td>1,85</td>
+</tr>
+<tr class="odd">
+<td>1 000</td>
+<td>3,85</td>
+<td>3,00</td>
+<td>2,61</td>
+<td>2,38</td>
+<td>2,22</td>
+<td>2,11</td>
+<td>2,02</td>
+<td>1,95</td>
+<td>1,89</td>
+<td>1,84</td>
+</tr>
+<tr class="even">
+<td>2 000</td>
+<td>3,85</td>
+<td>3,00</td>
+<td>2,61</td>
+<td>2,38</td>
+<td>2,22</td>
+<td>2,10</td>
+<td>2,01</td>
+<td>1,94</td>
+<td>1,88</td>
+<td>1,84</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-CritiqueF2">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-0a77c602e80bcdba-1">
+<caption>Tableau 14.3: Distribution des valeurs critiques de F avec p = 0,05 (suite)</caption>
+<thead><tr class="header">
+<th>dl2</th>
+<th>dl1=15</th>
+<th>dl1=20</th>
+<th>dl1=30</th>
+<th>dl1=40</th>
+<th>dl1=50</th>
+<th>dl1=60</th>
+<th>dl1=70</th>
+<th>dl1=80</th>
+<th>dl1=90</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>245,95</td>
+<td>248,01</td>
+<td>250,10</td>
+<td>251,14</td>
+<td>251,77</td>
+<td>252,20</td>
+<td>252,50</td>
+<td>252,72</td>
+<td>252,90</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>19,43</td>
+<td>19,45</td>
+<td>19,46</td>
+<td>19,47</td>
+<td>19,48</td>
+<td>19,48</td>
+<td>19,48</td>
+<td>19,48</td>
+<td>19,48</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>8,70</td>
+<td>8,66</td>
+<td>8,62</td>
+<td>8,59</td>
+<td>8,58</td>
+<td>8,57</td>
+<td>8,57</td>
+<td>8,56</td>
+<td>8,56</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>5,86</td>
+<td>5,80</td>
+<td>5,75</td>
+<td>5,72</td>
+<td>5,70</td>
+<td>5,69</td>
+<td>5,68</td>
+<td>5,67</td>
+<td>5,67</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>4,62</td>
+<td>4,56</td>
+<td>4,50</td>
+<td>4,46</td>
+<td>4,44</td>
+<td>4,43</td>
+<td>4,42</td>
+<td>4,41</td>
+<td>4,41</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>3,94</td>
+<td>3,87</td>
+<td>3,81</td>
+<td>3,77</td>
+<td>3,75</td>
+<td>3,74</td>
+<td>3,73</td>
+<td>3,72</td>
+<td>3,72</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>3,51</td>
+<td>3,44</td>
+<td>3,38</td>
+<td>3,34</td>
+<td>3,32</td>
+<td>3,30</td>
+<td>3,29</td>
+<td>3,29</td>
+<td>3,28</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>3,22</td>
+<td>3,15</td>
+<td>3,08</td>
+<td>3,04</td>
+<td>3,02</td>
+<td>3,01</td>
+<td>2,99</td>
+<td>2,99</td>
+<td>2,98</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>3,01</td>
+<td>2,94</td>
+<td>2,86</td>
+<td>2,83</td>
+<td>2,80</td>
+<td>2,79</td>
+<td>2,78</td>
+<td>2,77</td>
+<td>2,76</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>2,85</td>
+<td>2,77</td>
+<td>2,70</td>
+<td>2,66</td>
+<td>2,64</td>
+<td>2,62</td>
+<td>2,61</td>
+<td>2,60</td>
+<td>2,59</td>
+</tr>
+<tr class="odd">
+<td>20</td>
+<td>2,20</td>
+<td>2,12</td>
+<td>2,04</td>
+<td>1,99</td>
+<td>1,97</td>
+<td>1,95</td>
+<td>1,93</td>
+<td>1,92</td>
+<td>1,91</td>
+</tr>
+<tr class="even">
+<td>30</td>
+<td>2,01</td>
+<td>1,93</td>
+<td>1,84</td>
+<td>1,79</td>
+<td>1,76</td>
+<td>1,74</td>
+<td>1,72</td>
+<td>1,71</td>
+<td>1,70</td>
+</tr>
+<tr class="odd">
+<td>40</td>
+<td>1,92</td>
+<td>1,84</td>
+<td>1,74</td>
+<td>1,69</td>
+<td>1,66</td>
+<td>1,64</td>
+<td>1,62</td>
+<td>1,61</td>
+<td>1,60</td>
+</tr>
+<tr class="even">
+<td>50</td>
+<td>1,87</td>
+<td>1,78</td>
+<td>1,69</td>
+<td>1,63</td>
+<td>1,60</td>
+<td>1,58</td>
+<td>1,56</td>
+<td>1,54</td>
+<td>1,53</td>
+</tr>
+<tr class="odd">
+<td>60</td>
+<td>1,84</td>
+<td>1,75</td>
+<td>1,65</td>
+<td>1,59</td>
+<td>1,56</td>
+<td>1,53</td>
+<td>1,52</td>
+<td>1,50</td>
+<td>1,49</td>
+</tr>
+<tr class="even">
+<td>70</td>
+<td>1,81</td>
+<td>1,72</td>
+<td>1,62</td>
+<td>1,57</td>
+<td>1,53</td>
+<td>1,50</td>
+<td>1,49</td>
+<td>1,47</td>
+<td>1,46</td>
+</tr>
+<tr class="odd">
+<td>80</td>
+<td>1,79</td>
+<td>1,70</td>
+<td>1,60</td>
+<td>1,54</td>
+<td>1,51</td>
+<td>1,48</td>
+<td>1,46</td>
+<td>1,45</td>
+<td>1,44</td>
+</tr>
+<tr class="even">
+<td>90</td>
+<td>1,78</td>
+<td>1,69</td>
+<td>1,59</td>
+<td>1,53</td>
+<td>1,49</td>
+<td>1,46</td>
+<td>1,44</td>
+<td>1,43</td>
+<td>1,42</td>
+</tr>
+<tr class="odd">
+<td>100</td>
+<td>1,77</td>
+<td>1,68</td>
+<td>1,57</td>
+<td>1,52</td>
+<td>1,48</td>
+<td>1,45</td>
+<td>1,43</td>
+<td>1,41</td>
+<td>1,40</td>
+</tr>
+<tr class="even">
+<td>200</td>
+<td>1,72</td>
+<td>1,62</td>
+<td>1,52</td>
+<td>1,46</td>
+<td>1,41</td>
+<td>1,39</td>
+<td>1,36</td>
+<td>1,35</td>
+<td>1,33</td>
+</tr>
+<tr class="odd">
+<td>300</td>
+<td>1,70</td>
+<td>1,61</td>
+<td>1,50</td>
+<td>1,43</td>
+<td>1,39</td>
+<td>1,36</td>
+<td>1,34</td>
+<td>1,32</td>
+<td>1,31</td>
+</tr>
+<tr class="even">
+<td>500</td>
+<td>1,69</td>
+<td>1,59</td>
+<td>1,48</td>
+<td>1,42</td>
+<td>1,38</td>
+<td>1,35</td>
+<td>1,32</td>
+<td>1,30</td>
+<td>1,29</td>
+</tr>
+<tr class="odd">
+<td>1 000</td>
+<td>1,68</td>
+<td>1,58</td>
+<td>1,47</td>
+<td>1,41</td>
+<td>1,36</td>
+<td>1,33</td>
+<td>1,31</td>
+<td>1,29</td>
+<td>1,27</td>
+</tr>
+<tr class="even">
+<td>2 000</td>
+<td>1,67</td>
+<td>1,58</td>
+<td>1,46</td>
+<td>1,40</td>
+<td>1,36</td>
+<td>1,32</td>
+<td>1,30</td>
+<td>1,28</td>
+<td>1,27</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-CritiqueF3">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-814e8ef6ce3bd2d9-1">
+<caption>Tableau 14.4: Distribution des valeurs critiques de F avec p = 0,05 (suite)</caption>
+<thead><tr class="header">
+<th>dl2</th>
+<th>dl1=100</th>
+<th>dl1=200</th>
+<th>dl1=300</th>
+<th>dl1=400</th>
+<th>dl1=500</th>
+<th>dl1=1000</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>253,04</td>
+<td>253,68</td>
+<td>253,89</td>
+<td>254,00</td>
+<td>254,06</td>
+<td>254,19</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>19,49</td>
+<td>19,49</td>
+<td>19,49</td>
+<td>19,49</td>
+<td>19,49</td>
+<td>19,49</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>8,55</td>
+<td>8,54</td>
+<td>8,54</td>
+<td>8,53</td>
+<td>8,53</td>
+<td>8,53</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>5,66</td>
+<td>5,65</td>
+<td>5,64</td>
+<td>5,64</td>
+<td>5,64</td>
+<td>5,63</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>4,41</td>
+<td>4,39</td>
+<td>4,38</td>
+<td>4,38</td>
+<td>4,37</td>
+<td>4,37</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>3,71</td>
+<td>3,69</td>
+<td>3,68</td>
+<td>3,68</td>
+<td>3,68</td>
+<td>3,67</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>3,27</td>
+<td>3,25</td>
+<td>3,24</td>
+<td>3,24</td>
+<td>3,24</td>
+<td>3,23</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>2,97</td>
+<td>2,95</td>
+<td>2,94</td>
+<td>2,94</td>
+<td>2,94</td>
+<td>2,93</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>2,76</td>
+<td>2,73</td>
+<td>2,72</td>
+<td>2,72</td>
+<td>2,72</td>
+<td>2,71</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>2,59</td>
+<td>2,56</td>
+<td>2,55</td>
+<td>2,55</td>
+<td>2,55</td>
+<td>2,54</td>
+</tr>
+<tr class="odd">
+<td>20</td>
+<td>1,91</td>
+<td>1,88</td>
+<td>1,86</td>
+<td>1,86</td>
+<td>1,86</td>
+<td>1,85</td>
+</tr>
+<tr class="even">
+<td>30</td>
+<td>1,70</td>
+<td>1,66</td>
+<td>1,65</td>
+<td>1,64</td>
+<td>1,64</td>
+<td>1,63</td>
+</tr>
+<tr class="odd">
+<td>40</td>
+<td>1,59</td>
+<td>1,55</td>
+<td>1,54</td>
+<td>1,53</td>
+<td>1,53</td>
+<td>1,52</td>
+</tr>
+<tr class="even">
+<td>50</td>
+<td>1,52</td>
+<td>1,48</td>
+<td>1,47</td>
+<td>1,46</td>
+<td>1,46</td>
+<td>1,45</td>
+</tr>
+<tr class="odd">
+<td>60</td>
+<td>1,48</td>
+<td>1,44</td>
+<td>1,42</td>
+<td>1,41</td>
+<td>1,41</td>
+<td>1,40</td>
+</tr>
+<tr class="even">
+<td>70</td>
+<td>1,45</td>
+<td>1,40</td>
+<td>1,39</td>
+<td>1,38</td>
+<td>1,37</td>
+<td>1,36</td>
+</tr>
+<tr class="odd">
+<td>80</td>
+<td>1,43</td>
+<td>1,38</td>
+<td>1,36</td>
+<td>1,35</td>
+<td>1,35</td>
+<td>1,34</td>
+</tr>
+<tr class="even">
+<td>90</td>
+<td>1,41</td>
+<td>1,36</td>
+<td>1,34</td>
+<td>1,33</td>
+<td>1,33</td>
+<td>1,31</td>
+</tr>
+<tr class="odd">
+<td>100</td>
+<td>1,39</td>
+<td>1,34</td>
+<td>1,32</td>
+<td>1,31</td>
+<td>1,31</td>
+<td>1,30</td>
+</tr>
+<tr class="even">
+<td>200</td>
+<td>1,32</td>
+<td>1,26</td>
+<td>1,24</td>
+<td>1,23</td>
+<td>1,22</td>
+<td>1,21</td>
+</tr>
+<tr class="odd">
+<td>300</td>
+<td>1,30</td>
+<td>1,23</td>
+<td>1,21</td>
+<td>1,20</td>
+<td>1,19</td>
+<td>1,17</td>
+</tr>
+<tr class="even">
+<td>500</td>
+<td>1,28</td>
+<td>1,21</td>
+<td>1,18</td>
+<td>1,17</td>
+<td>1,16</td>
+<td>1,14</td>
+</tr>
+<tr class="odd">
+<td>1 000</td>
+<td>1,26</td>
+<td>1,19</td>
+<td>1,16</td>
+<td>1,14</td>
+<td>1,13</td>
+<td>1,11</td>
+</tr>
+<tr class="even">
+<td>2 000</td>
+<td>1,25</td>
+<td>1,18</td>
+<td>1,15</td>
+<td>1,13</td>
+<td>1,12</td>
+<td>1,09</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section><section class="level2" id="sec-143"><h2 class="anchored">
+<span class="header-section-number">14.3</span> Table des valeurs critiques de <em>t</em>
+</h2>
+<p data-evidence="true" id="paragraph-f656684e9f0e1f56-1">La courte syntaxe R ci-dessous permet de générer le <a href="/book/methodes-quantitatives/14-Annexes#tbl-tableCritiqueT">tableau <span>14.5</span></a> avec les valeurs critiques de <em>t</em> avec <em>p</em> = 0,10, 0,05, 0,01 et 0,01.</p>
+<div class="cell">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">stargazer</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># vecteur pour les degrés de liberté de 1 à 30, puis 40 et 50</span></span>
+<span><span class="va">dl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">30</span>, <span class="fl">40</span>, <span class="fl">50</span>, <span class="fl">60</span>, <span class="fl">70</span>, <span class="fl">80</span>, <span class="fl">90</span>, <span class="fl">100</span>, <span class="fl">250</span>, <span class="fl">500</span>, <span class="fl">1000</span>, <span class="fl">2500</span><span class="op">)</span> </span>
+<span><span class="co"># la fonction qchisq permet d'obtenir la valeur théorique en fonction </span></span>
+<span><span class="co"># d'une valeur de p et d'un nombre de degrés de liberté</span></span>
+<span><span class="va">tableT</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="va">dl</span>,</span>
+<span>                p0.10 <span class="op">=</span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html">qt</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="op">(</span><span class="fl">0.10</span><span class="op">/</span><span class="fl">2</span><span class="op">)</span>,  df <span class="op">=</span> <span class="va">dl</span><span class="op">)</span>,<span class="fl">2</span><span class="op">)</span>,</span>
+<span>                p0.05 <span class="op">=</span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html">qt</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="op">(</span><span class="fl">0.05</span><span class="op">/</span><span class="fl">2</span><span class="op">)</span>,  df <span class="op">=</span> <span class="va">dl</span><span class="op">)</span>,<span class="fl">2</span><span class="op">)</span>,</span>
+<span>                p0.01 <span class="op">=</span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html">qt</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="op">(</span><span class="fl">0.01</span><span class="op">/</span><span class="fl">2</span><span class="op">)</span>,  df <span class="op">=</span> <span class="va">dl</span><span class="op">)</span>,<span class="fl">2</span><span class="op">)</span>,</span>
+<span>                p0.001 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html">qt</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="op">(</span><span class="fl">0.001</span><span class="op">/</span><span class="fl">2</span><span class="op">)</span>, df <span class="op">=</span> <span class="va">dl</span><span class="op">)</span>,<span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># Impression du tableau avec la library stargazer</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/stargazer/man/stargazer.html">stargazer</a></span><span class="op">(</span><span class="va">tableT</span>, type <span class="op">=</span> <span class="st">"text"</span>, summary <span class="op">=</span> <span class="cn">FALSE</span>, rownames <span class="op">=</span> <span class="cn">FALSE</span>, align <span class="op">=</span> <span class="cn">TRUE</span>, digits <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>          title<span class="op">=</span><span class="st">"Distribution des valeurs critiques de t"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div class="anchored" id="tbl-tableCritiqueT">
+<table class="table table-sm table-striped small" data-evidence="true" id="paragraph-2a5ca0e5440d602f-1">
+<caption>Tableau 14.5: Distribution des valeurs critiques de t</caption>
+<thead><tr class="header">
+<th>dl</th>
+<th>p = 0,10</th>
+<th>p = 0,05</th>
+<th>p = 0,01</th>
+<th>p = 0,001</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>6,31</td>
+<td>12,71</td>
+<td>63,66</td>
+<td>636,62</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>2,92</td>
+<td>4,30</td>
+<td>9,92</td>
+<td>31,60</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>2,35</td>
+<td>3,18</td>
+<td>5,84</td>
+<td>12,92</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>2,13</td>
+<td>2,78</td>
+<td>4,60</td>
+<td>8,61</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>2,02</td>
+<td>2,57</td>
+<td>4,03</td>
+<td>6,87</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>1,94</td>
+<td>2,45</td>
+<td>3,71</td>
+<td>5,96</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>1,89</td>
+<td>2,36</td>
+<td>3,50</td>
+<td>5,41</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>1,86</td>
+<td>2,31</td>
+<td>3,36</td>
+<td>5,04</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>1,83</td>
+<td>2,26</td>
+<td>3,25</td>
+<td>4,78</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>1,81</td>
+<td>2,23</td>
+<td>3,17</td>
+<td>4,59</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>1,80</td>
+<td>2,20</td>
+<td>3,11</td>
+<td>4,44</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>1,78</td>
+<td>2,18</td>
+<td>3,05</td>
+<td>4,32</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>1,77</td>
+<td>2,16</td>
+<td>3,01</td>
+<td>4,22</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>1,76</td>
+<td>2,14</td>
+<td>2,98</td>
+<td>4,14</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>1,75</td>
+<td>2,13</td>
+<td>2,95</td>
+<td>4,07</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>1,75</td>
+<td>2,12</td>
+<td>2,92</td>
+<td>4,01</td>
+</tr>
+<tr class="odd">
+<td>17</td>
+<td>1,74</td>
+<td>2,11</td>
+<td>2,90</td>
+<td>3,97</td>
+</tr>
+<tr class="even">
+<td>18</td>
+<td>1,73</td>
+<td>2,10</td>
+<td>2,88</td>
+<td>3,92</td>
+</tr>
+<tr class="odd">
+<td>19</td>
+<td>1,73</td>
+<td>2,09</td>
+<td>2,86</td>
+<td>3,88</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>1,72</td>
+<td>2,09</td>
+<td>2,85</td>
+<td>3,85</td>
+</tr>
+<tr class="odd">
+<td>21</td>
+<td>1,72</td>
+<td>2,08</td>
+<td>2,83</td>
+<td>3,82</td>
+</tr>
+<tr class="even">
+<td>22</td>
+<td>1,72</td>
+<td>2,07</td>
+<td>2,82</td>
+<td>3,79</td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td>1,71</td>
+<td>2,07</td>
+<td>2,81</td>
+<td>3,77</td>
+</tr>
+<tr class="even">
+<td>24</td>
+<td>1,71</td>
+<td>2,06</td>
+<td>2,80</td>
+<td>3,75</td>
+</tr>
+<tr class="odd">
+<td>25</td>
+<td>1,71</td>
+<td>2,06</td>
+<td>2,79</td>
+<td>3,73</td>
+</tr>
+<tr class="even">
+<td>26</td>
+<td>1,71</td>
+<td>2,06</td>
+<td>2,78</td>
+<td>3,71</td>
+</tr>
+<tr class="odd">
+<td>27</td>
+<td>1,70</td>
+<td>2,05</td>
+<td>2,77</td>
+<td>3,69</td>
+</tr>
+<tr class="even">
+<td>28</td>
+<td>1,70</td>
+<td>2,05</td>
+<td>2,76</td>
+<td>3,67</td>
+</tr>
+<tr class="odd">
+<td>29</td>
+<td>1,70</td>
+<td>2,05</td>
+<td>2,76</td>
+<td>3,66</td>
+</tr>
+<tr class="even">
+<td>30</td>
+<td>1,70</td>
+<td>2,04</td>
+<td>2,75</td>
+<td>3,65</td>
+</tr>
+<tr class="odd">
+<td>40</td>
+<td>1,68</td>
+<td>2,02</td>
+<td>2,70</td>
+<td>3,55</td>
+</tr>
+<tr class="even">
+<td>50</td>
+<td>1,68</td>
+<td>2,01</td>
+<td>2,68</td>
+<td>3,50</td>
+</tr>
+<tr class="odd">
+<td>60</td>
+<td>1,67</td>
+<td>2,00</td>
+<td>2,66</td>
+<td>3,46</td>
+</tr>
+<tr class="even">
+<td>70</td>
+<td>1,67</td>
+<td>1,99</td>
+<td>2,65</td>
+<td>3,44</td>
+</tr>
+<tr class="odd">
+<td>80</td>
+<td>1,66</td>
+<td>1,99</td>
+<td>2,64</td>
+<td>3,42</td>
+</tr>
+<tr class="even">
+<td>90</td>
+<td>1,66</td>
+<td>1,99</td>
+<td>2,63</td>
+<td>3,40</td>
+</tr>
+<tr class="odd">
+<td>100</td>
+<td>1,66</td>
+<td>1,98</td>
+<td>2,63</td>
+<td>3,39</td>
+</tr>
+<tr class="even">
+<td>250</td>
+<td>1,65</td>
+<td>1,97</td>
+<td>2,60</td>
+<td>3,33</td>
+</tr>
+<tr class="odd">
+<td>500</td>
+<td>1,65</td>
+<td>1,96</td>
+<td>2,59</td>
+<td>3,31</td>
+</tr>
+<tr class="even">
+<td>1 000</td>
+<td>1,65</td>
+<td>1,96</td>
+<td>2,58</td>
+<td>3,30</td>
+</tr>
+<tr class="odd">
+<td>2 500</td>
+<td>1,65</td>
+<td>1,96</td>
+<td>2,58</td>
+<td>3,29</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section></main>

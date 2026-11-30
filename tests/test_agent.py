@@ -33,7 +33,7 @@ def test_full_pdf_and_french_retrieval():
     assert index.docs['openintro-statistics-4e']['page_count']==422
     assert len(index.docs['openintro-statistics-4e']['toc'])==12
     for q,term in [('intervalle de confiance','confidence'),('écart-type','standard'),('loi de poisson','poisson')]:
-        hits=index.search(q,limit=6)
+        hits=index.search(q,doc_id='openintro-statistics-4e',limit=6)
         assert any(term in p['text'].lower() for p in hits)
 
 def test_reader_citation_and_image_share_exact_block(client):
@@ -89,7 +89,8 @@ def test_book_answer_evidence_links_and_separate_web(client,monkeypatch):
     r=post(client,'/api/ask',{'question':'Expliquez un intervalle de confiance','web':True}).json
     assert r['category']=='book' and r['language']=='fr-CA'
     assert r['evidence'][0]['key']=='S1'
-    assert 'ids=p' in r['evidence'][0]['url']
+    assert r['evidence'][0]['doc']=='methodes-quantitatives'
+    assert '?hl=' in r['evidence'][0]['url']
     assert r['web']['verified'] is True and 'External' not in r['book_answer']
 
 def test_bad_citation_rejected_and_no_web_when_disabled(client,monkeypatch):

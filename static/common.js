@@ -11,6 +11,8 @@
   }
   function language(value) {
     ui=value; save('language',ui); document.documentElement.lang=ui; $('ui-language').value=ui;
+    const brand=document.querySelector('.brand');
+    if(brand){const name=document.documentElement.dataset.siteName;brand.setAttribute('aria-label',tr(name+' home','Accueil '+name));}
     localize(); document.dispatchEvent(new CustomEvent('languagechange'));
   }
   $('ui-language').addEventListener('change',e=>language(e.target.value)); language(ui);

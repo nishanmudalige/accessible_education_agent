@@ -1,4 +1,6 @@
-# AccessÉdu — accessible education agent
+# CAMIE — Canadian Accessible Multilingual Interactive Education
+
+Éducation canadienne accessible, multilingue et interactive.
 
 An independent English ↔ Canadian French demonstration of source-grounded learning, translation and read-aloud. Suggested GitHub repository: **`access-edu-agent`**. The name stays useful when you add other subjects.
 
@@ -196,7 +198,7 @@ git status --short
 The ignore check should list `.env` and `.venv/`. Neither should appear in the staged files. Confirm no unexpected secrets are staged, then commit and create/push the repository:
 
 ```bash
-git commit -m "Create AccessEdu bilingual accessibility demo"
+git commit -m "Create CAMIE bilingual accessibility demo"
 gh repo create access-edu-agent --private --source=. --remote=origin --push
 gh repo view --web
 git remote -v
@@ -207,7 +209,7 @@ If Git asks for an identity, set it for this repository and retry the commit. Re
 ```bash
 git config user.name "Nishan Mudalige"
 git config user.email "YOUR_GITHUB_EMAIL"
-git commit -m "Create AccessEdu bilingual accessibility demo"
+git commit -m "Create CAMIE bilingual accessibility demo"
 ```
 
 The included PDF is about 20.7 MB and can be committed as an ordinary file; Git LFS is not needed for this supplied file. Check future large PDFs before pushing them.
@@ -350,7 +352,7 @@ After editing, stage the files you changed, inspect, commit and push. For exampl
 ```bash
 git add app.py ai_service.py retrieval.py templates/ static/ README.md
 git diff --cached --stat
-git commit -m "Refine AccessEdu reader and bilingual answers"
+git commit -m "Refine CAMIE reader and bilingual answers"
 git push origin main
 ```
 
