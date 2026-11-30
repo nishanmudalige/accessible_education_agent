@@ -2,6 +2,11 @@
 (() => {
  'use strict';
  const $=id=>document.getElementById(id),D=window.AccessDisplayPrefs,A=window.AccessEdu,dialog=$('accessibility-dialog');
+ const readerView=$('display-reader'),readerViewKey='accessedu-preferred-textbook-view';
+ if(readerView){
+   try{readerView.value=localStorage.getItem(readerViewKey)==='text'?'text':'page';}catch{}
+   readerView.addEventListener('change',()=>{try{localStorage.setItem(readerViewKey,readerView.value);}catch{}announce();});
+ }
  const libraryToggle=$('library-toggle');
  function syncLibrary(simple){
    if(!libraryToggle)return;
